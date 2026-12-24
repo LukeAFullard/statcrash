@@ -1,0 +1,15 @@
+241 edits, 237 change the answer
+all: 237 bugs; usual check noticed 138, statcrash noticed 179, usual only 6
+change the 5% verdict in over 2% of null data sets: 153 bugs; usual check noticed 129, statcrash noticed 142, usual only 6
+change it in 2% or fewer: 84 bugs; usual check noticed 9, statcrash noticed 37, usual only 0
+  missed rank_sum line 5: constant 1 to 0; flips 4.4% 
+  missed welch line 5: u ** 2 / (n - 1) + v ** 2 / (m - 1): Add to Sub; flips 3.8% | usual check noticed
+  missed pearson line 4: constant 2 to 1; flips 3.3% 
+  missed kruskal line 5: constant 0 to -1; flips 3.0% | usual check noticed
+  missed kruskal line 10: (ties ** 3 - ties).sum() / (N ** 3 - N): Div to Mult; flips 3.0% 
+  missed kruskal line 9: constant 12 to 11; flips 3.0% | usual check noticed
+  missed anova line 7: constant 2 to 1; flips 2.6% 
+  missed anova line 7: constant 2 to 3; flips 2.6% 
+  missed pearson line 4: 1 - r ** 2: Sub to Add; flips 2.4% | usual check noticed
+  missed kruskal line 9: constant 1 to 2; flips 2.4% | usual check noticed
+  missed kruskal line 9: constant 1 to 2; flips 2.4% | usual check noticed

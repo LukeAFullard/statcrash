@@ -1,0 +1,24 @@
+
+n = 60 (600 series each)   memory:       0    0.2    0.4    0.6    0.8   finds a real trend
+No correction                                  4%    11%    17%    31%    50%    59%
+pyMannKendall hamed_rao                        8%    14%    15%    21%    30%    62%
+pyMannKendall yue_wang                        44%    48%    47%    52%    55%    94%
+pyMannKendall yue_wang, lag=1                  5%     7%     8%    14%    29%    62%
+pyMannKendall trend_free_pre_whitening         4%    12%    20%    40%    63%    58%
+pyMannKendall pre_whitening                    4%     5%     4%     5%     6%    53%
+MannKS none                                    4%    11%    17%    31%    50%    59%
+MannKS yue_wang                                4%    10%    12%    18%    29%    57%
+MannKS auto                                    5%    10%    10%    15%    23%    60%
+MannKS block_bootstrap                         6%     9%     9%    15%    23%    64%
+
+n = 120 (600 series each)   memory:       0    0.2    0.4    0.6    0.8   finds a real trend
+No correction                                  4%     9%    19%    35%    51%    85%
+pyMannKendall hamed_rao                        8%     9%    13%    20%    26%    86%
+pyMannKendall yue_wang                        47%    46%    49%    51%    55%    99%
+pyMannKendall yue_wang, lag=1                  6%     6%     8%    16%    32%    86%
+pyMannKendall trend_free_pre_whitening         6%    10%    23%    44%    66%    84%
+pyMannKendall pre_whitening                    5%     4%     5%     6%     6%    81%
+MannKS none                                    4%     9%    19%    35%    51%    85%
+MannKS yue_wang                                3%     7%    12%    18%    28%    83%
+MannKS auto                                    4%     7%     9%    12%    19%    85%
+MannKS block_bootstrap                         6%     6%     9%    12%    19%    86%

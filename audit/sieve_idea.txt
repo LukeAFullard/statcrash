@@ -1,0 +1,11 @@
+n = 120, 600 series each                        MannKS block_bootstrap             pre_whitening           sieve bootstrap
+lag-1, 0, no trend                                                  3.7%                      3.2%                      2.8%
+lag-1, 0.4, no trend                                                9.7%                      6.2%                      5.8%
+lag-1, 0.6, no trend                                               11.3%                      6.7%                      6.7%
+lag-1, 0.8, no trend                                               18.7%                      6.7%                      8.0%
+skewed, lag-1, 0.6, no trend                                       12.0%                      7.2%                      5.7%
+two lags, no trend                                                 21.7%                     17.8%                     20.5%
+slow memory plus noise, no trend                                   25.2%                     30.2%                     31.0%
+lag-1, 0, real rise of 1                                           87.5%                     85.7%                     86.3%
+lag-1, 0.4, real rise of 1.5                                       84.3%                     70.0%                     76.8%
+lag-1, 0.6, real rise of 2.5                                       93.2%                     76.2%                     87.8%

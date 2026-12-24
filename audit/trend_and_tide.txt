@@ -1,0 +1,69 @@
+MannKS: check_seasonality: OVERCAUTIOUS: safe, but wastes the data
+  design: series; null: nothing changes over time
+  plain data (n=50): false alarms 2.7% of the time at the 5% level (99% CI 1.8% to 4.0%)
+  all kinds of data tried, on average: false alarms 4.1% of the time (99% CI 2.8% to 5.5%)
+  finds a very large trend 0% of the time, memory 0% of the time, yearly cycle 100% of the time
+
+  Overcautious with n=50, lowest 70% recorded as one value: only 0.0% false alarms where 5% is allowed, so real effects are missed
+
+  31,200 simulated data sets, 
+
+MannKS: seasonal_trend_test: no problem found
+  design: series; null: nothing changes over time
+  plain data (n=80): false alarms 3.9% of the time at the 5% level (99% CI 2.5% to 5.8%)
+  all kinds of data tried, on average: false alarms 5.6% of the time (99% CI 3.6% to 7.6%)
+  finds a very large trend 100% of the time, memory 64% of the time, yearly cycle 2% of the time
+
+  18,300 simulated data sets, 
+
+MannKS: seasonal_trend_test with nondetects: no problem found
+  design: series; null: nothing changes over time
+  plain data (n=80): false alarms 3.9% of the time at the 5% level (99% CI 2.5% to 5.8%)
+  all kinds of data tried, on average: false alarms 4.7% of the time (99% CI 2.8% to 6.6%)
+  finds a very large trend 100% of the time, memory 64% of the time, yearly cycle 2% of the time
+
+  19,300 simulated data sets, 
+
+MannKS: trend_test: no problem found
+  design: series; null: nothing changes over time
+  plain data (n=50): false alarms 4.1% of the time at the 5% level (99% CI 2.9% to 5.6%)
+  all kinds of data tried, on average: false alarms 4.4% of the time (99% CI 3.0% to 5.8%)
+  finds a very large trend 100% of the time, memory 76% of the time, yearly cycle 0% of the time
+
+  22,600 simulated data sets, 
+
+MannKS: trend_test with nondetects: no problem found
+  design: series; null: nothing changes over time
+  plain data (n=50): false alarms 4.1% of the time at the 5% level (99% CI 2.9% to 5.6%)
+  all kinds of data tried, on average: false alarms 4.9% of the time (99% CI 3.3% to 6.5%)
+  finds a very large trend 100% of the time, memory 76% of the time, yearly cycle 0% of the time
+
+  23,300 simulated data sets, 
+
+MannKS: trend_test, mk_test_method='lwp': no problem found
+  design: series; null: nothing changes over time
+  plain data (n=50): false alarms 4.1% of the time at the 5% level (99% CI 2.9% to 5.6%)
+  all kinds of data tried, on average: false alarms 4.9% of the time (99% CI 3.3% to 6.5%)
+  finds a very large trend 100% of the time, memory 76% of the time, yearly cycle 0% of the time
+
+  23,300 simulated data sets, 
+
+tide_lite: test_treatment: FALSE ALARMS on everyday data
+  design: year against history; null: the last year is an ordinary year for this site
+  plain data (): false alarms 4.4% of the time at the 5% level (99% CI 2.9% to 6.4%)
+  all kinds of data tried, on average: false alarms 5.2% of the time (99% CI 3.4% to 7.0%)
+  finds a very large shift 100% of the time
+
+  Problem 1, on everyday data
+    simplest case: heavy-tailed data
+      false alarms 3.6% of the time at the 1% level (99% CI 2.3% to 5.4%)
+    worst case found: years=10, a seasonal cycle of 2 SD, heavy-tailed data
+      false alarms 5.2% of the time at the 1% level (99% CI 3.6% to 7.3%)
+    by shape: normal: 2.2%  flat: 0.2%  heavy-tailed: 3.5%  two-humped: 0.2%  skewed: 5.0%  very skewed: 6.8%
+    see for yourself: reports p = 0.002, but the exact permutation answer is p = 0.071
+      [-0.2325, 0.5189, 1.7727, 0.9272, 1.3108, -0.8424, -0.5813, -0.762, -1.3572, -0.4489, -0.7515, -3.5825, 3.1365, 0.4083, 1.7746, 0.7569, 0.492, -0.2243, 0.5131, -0.1996, -1.248, -0.2019, -1.474, -1.0148, 0.3718, 0.4846, 0.7844, 0.6708, 1.0136, 3.0811, -0.6452, -0.2384, -0.4262, -1.5112, -0.1538, -0.2942, -3.2131, 0.4886, 1.21, 1.0158, ... 180 values]
+      [-2.2689, -1.3159, 1.1098, -0.3591, 0.6227, 0.9711, -0.5935, -0.1521, -1.8287, -0.9028, -2.0778, -1.4251]
+
+  Overcautious with values rounded to 1 SD (ties): only 0.0% false alarms where 5% is allowed, so real effects are missed
+
+  31,600 simulated data sets, 829 s

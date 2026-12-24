@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "statcrash"
+version = "0.1.0"
+description = "Crash tests for statistical methods: finds realistic data where a p-value or interval misleads"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+dev = ["pytest", "scipy", "pandas", "ruff"]
+
+[project.scripts]
+statcrash = "statcrash.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/statcrash"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 115

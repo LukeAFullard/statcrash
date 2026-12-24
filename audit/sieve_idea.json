@@ -1,0 +1,112 @@
+[
+ {
+  "n": 120,
+  "kind": "lag-1, 0",
+  "rise": 0,
+  "sims": 600,
+  "rate": {
+   "MannKS block_bootstrap": 0.03666666666666667,
+   "pre_whitening": 0.03166666666666667,
+   "sieve bootstrap": 0.028333333333333332
+  }
+ },
+ {
+  "n": 120,
+  "kind": "lag-1, 0.4",
+  "rise": 0,
+  "sims": 600,
+  "rate": {
+   "MannKS block_bootstrap": 0.09666666666666666,
+   "pre_whitening": 0.06166666666666667,
+   "sieve bootstrap": 0.058333333333333334
+  }
+ },
+ {
+  "n": 120,
+  "kind": "lag-1, 0.6",
+  "rise": 0,
+  "sims": 600,
+  "rate": {
+   "MannKS block_bootstrap": 0.11333333333333333,
+   "pre_whitening": 0.06666666666666667,
+   "sieve bootstrap": 0.06666666666666667
+  }
+ },
+ {
+  "n": 120,
+  "kind": "lag-1, 0.8",
+  "rise": 0,
+  "sims": 600,
+  "rate": {
+   "MannKS block_bootstrap": 0.18666666666666668,
+   "pre_whitening": 0.06666666666666667,
+   "sieve bootstrap": 0.08
+  }
+ },
+ {
+  "n": 120,
+  "kind": "skewed, lag-1, 0.6",
+  "rise": 0,
+  "sims": 600,
+  "rate": {
+   "MannKS block_bootstrap": 0.12,
+   "pre_whitening": 0.07166666666666667,
+   "sieve bootstrap": 0.056666666666666664
+  }
+ },
+ {
+  "n": 120,
+  "kind": "two lags",
+  "rise": 0,
+  "sims": 600,
+  "rate": {
+   "MannKS block_bootstrap": 0.21666666666666667,
+   "pre_whitening": 0.17833333333333334,
+   "sieve bootstrap": 0.205
+  }
+ },
+ {
+  "n": 120,
+  "kind": "slow memory plus noise",
+  "rise": 0,
+  "sims": 600,
+  "rate": {
+   "MannKS block_bootstrap": 0.25166666666666665,
+   "pre_whitening": 0.3016666666666667,
+   "sieve bootstrap": 0.31
+  }
+ },
+ {
+  "n": 120,
+  "kind": "lag-1, 0",
+  "rise": 1.0,
+  "sims": 600,
+  "rate": {
+   "MannKS block_bootstrap": 0.875,
+   "pre_whitening": 0.8566666666666667,
+   "sieve bootstrap": 0.8633333333333333
+  }
+ },
+ {
+  "n": 120,
+  "kind": "lag-1, 0.4",
+  "rise": 1.5,
+  "sims": 600,
+  "rate": {
+   "MannKS block_bootstrap": 0.8433333333333334,
+   "pre_whitening": 0.7,
+   "sieve bootstrap": 0.7683333333333333
+  }
+ },
+ {
+  "n": 120,
+  "kind": "lag-1, 0.6",
+  "rise": 2.5,
+  "sims": 600,
+  "rate": {
+   "MannKS block_bootstrap": 0.9316666666666666,
+   "pre_whitening": 0.7616666666666667,
+   "sieve bootstrap": 0.8783333333333333
+  }
+ }
+]

@@ -1,0 +1,62 @@
+<div><b>{{HOLD}}</b><span>of planted faults that matter were found, in a set never used for tuning</span></div>
+<div><b>{{ACC}} of 300</b><span>runs on provably sound methods ended in an accusation</span></div>
+<div><b>{{NPUB}}</b><span>methods and settings checked in SciPy, statsmodels, pingouin, pyMannKendall and scikit-posthocs</span></div>
+<!--FIGURES-->
+<section><div class="in two"><div>
+<h2>Point it at a function that returns a p-value</h2>
+<p>statcrash works out what the function tests, then hunts for realistic data with nothing to find where it still says “significant”. It boils each failure down to its simplest cause, confirms it on fresh data, and shows a small data set you can check by hand.</p>
+<p>The usual check of a new test is one simulation: normal data, 30 per group. The Cramér–von Mises test passes that easily. It fails once values are tied and the groups differ in size, which is ordinary for water-quality data.</p>
+</div><div>
+<pre><code id="use">import statcrash as sc
+
+print(sc.crash_test(my_test))  # hunt, report
+sc.assert_calibrated(my_test)  # for a test suite
+exact = sc.repair(my_test)     # corrected version
+sc.scan(my_module)             # every test in it</code></pre>
+<p class="note">Needs only numpy. <code>repair</code> uses permutation, so it does not suit series with memory.</p>
+</div></div></section>
+
+<section><div class="in two"><div>
+<h2>Why Cramér–von Mises fails, and the fix</h2>
+<p>SciPy computes the statistic with a shortcut that is only correct when no values are tied. With ties it adds spurious terms. They cancel when the groups are the same size and grow when they are not. SciPy’s documentation says ties make this p-value “likely to be conservative”; here they do the opposite.</p>
+<p>Computing the statistic from its definition, with ties counted at their midpoint, fixes it. Without ties the answer is identical to SciPy’s.</p>
+<p>A related fault in the exact version, used when both groups have 20 values or fewer, is <a href="https://github.com/scipy/scipy/issues/26849">already reported</a>. I found no report of this one, which affects larger groups. A draft report is in the package and has not been posted.</p>
+</div><div>{{FIX}}<p class="note">False alarms at the 5% level, 2,000 simulated data sets per row. The tied values sit at the bottom, like results below a detection limit.</p></div></div></section>
+
+<section><div class="in two"><div>
+<h2>MannKS and tide_lite came out well</h2>
+<p><strong>MannKS 0.8.1.</strong> No problem was found in <code>trend_test</code>, its non-detect handling, the LWP setting or <code>seasonal_trend_test</code>. <code>check_seasonality</code> is overcautious when most values are tied.</p>
+<p><strong>tide_lite.</strong> It keeps to its stated 5% ({{TIDE}} on average). At the 1% level it flags about 4% to 5% of ordinary years when the data are heavy-tailed. Its METHODS page already says so, which statcrash did not know.</p>
+</div><div>
+<h2>Autocorrelation defeats most trend tests</h2>
+<p>Values that resemble the ones before them can look like a trend. With autocorrelation of 0.8, MannKS’s block bootstrap still gives {{M:MannKS block_bootstrap}} false alarms. pyMannKendall’s trend-free pre-whitening gives {{M:pyMannKendall trend_free_pre_whitening}}, worse than no correction at all.</p>
+<p>Plain pre-whitening holds up here because this is exactly the kind of memory it assumes. With two other kinds it gave 18% and 30%.</p>
+</div></div><div class="in">
+{{MEM}}
+<p class="note">Share of trend-free monthly series called a trend at the 5% level, by lag-1 autocorrelation. 120 months, {{MEMSIMS}} series per column. The last column is a real rise of 1 SD over the record, without autocorrelation. Rates above 10% are marked.</p>
+<p><strong>A lead for MannKS.</strong> Rebuilding series from a fitted lag-1 model, instead of from blocks, cut false alarms at 0.8 from {{S:lag-1, 0.8:MannKS block_bootstrap}} to {{S:lag-1, 0.8:sieve bootstrap}} and found more real trends than pre-whitening ({{SR:sieve bootstrap}} against {{SR:pre_whitening}} in one case). It fails on other kinds of memory too, so it is an idea to develop, not a fix. The sketch is <code>audit/sieve_idea.py</code>.</p>
+</div></section>
+
+<section><div class="in">
+<h2>What else turned up in widely used packages</h2>
+<p>Of {{NPUB}} methods and settings, {{NOK}} had no problem, {{NCAUTIOUS}} were safe but overcautious, {{NCASES}} failed only in particular corners, {{NINC}} gave a different answer when only the units changed, and {{NWIDE}} gave too many false alarms more widely. These are the ones worth knowing about.</p>
+{{FINDINGS}}
+<p class="note">“On average” is the false-alarm rate over random mixtures of size, shape, rounding and non-detects, at the 5% level.</p>
+</div></section>
+
+<section><div class="in two"><div>
+<h2>How the tool itself was tested</h2>
+<p>Correct tests were broken one small edit at a time. An edit matters if it changes the verdict on more than 2% of data sets with nothing to find.</p>
+{{PLANTED}}
+<p>The average rate shown by the diamonds was added after I had seen the Ohio results. Virginia and Iowa were downloaded after that, as a fair check.</p>
+</div><div>
+<h2>What it cannot tell you</h2>
+<ul>
+<li>“No problem found” covers the kinds of data tried. It is not proof.</li>
+<li>Small excesses are let through: a 6% false-alarm rate is not reported.</li>
+<li>It checks power only crudely, so a test that is 10% less sensitive passes.</li>
+<li>Slow functions are out of reach. FractalGTA’s test takes about 3 seconds a call and was not checked.</li>
+<li>Nothing was compared with R directly, because R could not be installed here.</li>
+</ul>
+</div></div></section>
+<section><div class="in"><p class="note">Stream data: <a href="https://www.waterqualitydata.us/">Water Quality Portal</a>, USGS records of orthophosphate and ammonia, 2005 to 2020, at least 60 samples each. Versions: SciPy 1.18.1, pyMannKendall 1.4.3. “Too many” means above 7.5% at the 5% level (Bradley’s liberal criterion) or above 2% at the 1% level.</p></div></section>

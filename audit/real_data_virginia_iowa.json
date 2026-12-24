@@ -1,0 +1,4482 @@
+[
+ {
+  "record": "USGS-01674000/671",
+  "n": 69,
+  "lowest_share": 0.014492753623188406,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.04,
+   "Kolmogorov-Smirnov": 0.015,
+   "Cramer-von Mises": 0.055,
+   "Cramer-von Mises, fixed": 0.045,
+   "Ansari-Bradley": 0.055,
+   "Epps-Singleton": 0.065,
+   "Fligner-Killeen": 0.07,
+   "Levene": 0.07,
+   "Mood": 0.055
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01674000/671",
+  "n": 69,
+  "lowest_share": 0.014492753623188406,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.04,
+   "Kolmogorov-Smirnov": 0.025,
+   "Cramer-von Mises": 0.09,
+   "Cramer-von Mises, fixed": 0.035,
+   "Ansari-Bradley": 0.055,
+   "Epps-Singleton": 0.245,
+   "Fligner-Killeen": 0.065,
+   "Levene": 0.035,
+   "Mood": 0.045
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01674182/608",
+  "n": 166,
+  "lowest_share": 0.03614457831325301,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.035,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.03,
+   "Cramer-von Mises, fixed": 0.015,
+   "Ansari-Bradley": 0.05,
+   "Epps-Singleton": 0.04,
+   "Fligner-Killeen": 0.06,
+   "Levene": 0.055,
+   "Mood": 0.03
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01674182/608",
+  "n": 166,
+  "lowest_share": 0.03614457831325301,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.03,
+   "Kolmogorov-Smirnov": 0.01,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.025,
+   "Ansari-Bradley": 0.05,
+   "Epps-Singleton": 0.135,
+   "Fligner-Killeen": 0.065,
+   "Levene": 0.05,
+   "Mood": 0.055
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-02035000/671",
+  "n": 300,
+  "lowest_share": 0.06333333333333334,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.06,
+   "Kolmogorov-Smirnov": 0.025,
+   "Cramer-von Mises": 0.04,
+   "Cramer-von Mises, fixed": 0.04,
+   "Ansari-Bradley": 0.055,
+   "Epps-Singleton": 0.05,
+   "Fligner-Killeen": 0.045,
+   "Levene": 0.04,
+   "Mood": 0.065
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-02035000/671",
+  "n": 300,
+  "lowest_share": 0.06333333333333334,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.055,
+   "Kolmogorov-Smirnov": 0.01,
+   "Cramer-von Mises": 0.835,
+   "Cramer-von Mises, fixed": 0.025,
+   "Ansari-Bradley": 0.05,
+   "Epps-Singleton": 0.085,
+   "Fligner-Killeen": 0.065,
+   "Levene": 0.045,
+   "Mood": 0.04
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01664000/608",
+  "n": 68,
+  "lowest_share": 0.16176470588235295,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.06,
+   "Kolmogorov-Smirnov": 0.01,
+   "Cramer-von Mises": 0.06,
+   "Cramer-von Mises, fixed": 0.055,
+   "Ansari-Bradley": 0.045,
+   "Epps-Singleton": 0.06,
+   "Fligner-Killeen": 0.085,
+   "Levene": 0.06,
+   "Mood": 0.05
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01664000/608",
+  "n": 68,
+  "lowest_share": 0.16176470588235295,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.035,
+   "Kolmogorov-Smirnov": 0.015,
+   "Cramer-von Mises": 0.54,
+   "Cramer-von Mises, fixed": 0.035,
+   "Ansari-Bradley": 0.035,
+   "Epps-Singleton": 0.18,
+   "Fligner-Killeen": 0.07,
+   "Levene": 0.045,
+   "Mood": 0.055
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05451210/608",
+  "n": 300,
+  "lowest_share": 0.006666666666666667,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.045,
+   "Kolmogorov-Smirnov": 0.01,
+   "Cramer-von Mises": 0.045,
+   "Cramer-von Mises, fixed": 0.03,
+   "Ansari-Bradley": 0.59,
+   "Epps-Singleton": 0.04,
+   "Fligner-Killeen": 0.055,
+   "Levene": 0.05,
+   "Mood": 0.055
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05451210/608",
+  "n": 300,
+  "lowest_share": 0.006666666666666667,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.04,
+   "Kolmogorov-Smirnov": 0.01,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.02,
+   "Ansari-Bradley": 0.1,
+   "Epps-Singleton": 0.115,
+   "Fligner-Killeen": 0.065,
+   "Levene": 0.045,
+   "Mood": 0.04
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01673000/608",
+  "n": 300,
+  "lowest_share": 0.0033333333333333335,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.05,
+   "Kolmogorov-Smirnov": 0.03,
+   "Cramer-von Mises": 0.05,
+   "Cramer-von Mises, fixed": 0.05,
+   "Ansari-Bradley": 0.04,
+   "Epps-Singleton": 0.025,
+   "Fligner-Killeen": 0.06,
+   "Levene": 0.03,
+   "Mood": 0.055
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01673000/608",
+  "n": 300,
+  "lowest_share": 0.0033333333333333335,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.045,
+   "Kolmogorov-Smirnov": 0.035,
+   "Cramer-von Mises": 0.09,
+   "Cramer-von Mises, fixed": 0.06,
+   "Ansari-Bradley": 0.075,
+   "Epps-Singleton": 0.12,
+   "Fligner-Killeen": 0.055,
+   "Levene": 0.06,
+   "Mood": 0.06
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-06810000/671",
+  "n": 114,
+  "lowest_share": 0.008771929824561403,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.04,
+   "Kolmogorov-Smirnov": 0.03,
+   "Cramer-von Mises": 0.035,
+   "Cramer-von Mises, fixed": 0.035,
+   "Ansari-Bradley": 0.05,
+   "Epps-Singleton": 0.06,
+   "Fligner-Killeen": 0.055,
+   "Levene": 0.05,
+   "Mood": 0.045
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-06810000/671",
+  "n": 114,
+  "lowest_share": 0.008771929824561403,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.06,
+   "Kolmogorov-Smirnov": 0.055,
+   "Cramer-von Mises": 0.07,
+   "Cramer-von Mises, fixed": 0.07,
+   "Ansari-Bradley": 0.035,
+   "Epps-Singleton": 0.155,
+   "Fligner-Killeen": 0.06,
+   "Levene": 0.06,
+   "Mood": 0.045
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-02034000/608",
+  "n": 81,
+  "lowest_share": 0.04938271604938271,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.05,
+   "Kolmogorov-Smirnov": 0.005,
+   "Cramer-von Mises": 0.055,
+   "Cramer-von Mises, fixed": 0.035,
+   "Ansari-Bradley": 0.04,
+   "Epps-Singleton": 0.06,
+   "Fligner-Killeen": 0.04,
+   "Levene": 0.05,
+   "Mood": 0.05
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-02034000/608",
+  "n": 81,
+  "lowest_share": 0.04938271604938271,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.03,
+   "Kolmogorov-Smirnov": 0.005,
+   "Cramer-von Mises": 0.62,
+   "Cramer-von Mises, fixed": 0.025,
+   "Ansari-Bradley": 0.015,
+   "Epps-Singleton": 0.175,
+   "Fligner-Killeen": 0.055,
+   "Levene": 0.04,
+   "Mood": 0.02
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05420500/671",
+  "n": 207,
+  "lowest_share": 0.004830917874396135,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.055,
+   "Kolmogorov-Smirnov": 0.05,
+   "Cramer-von Mises": 0.055,
+   "Cramer-von Mises, fixed": 0.055,
+   "Ansari-Bradley": 0.06,
+   "Epps-Singleton": 0.045,
+   "Fligner-Killeen": 0.06,
+   "Levene": 0.055,
+   "Mood": 0.035
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05420500/671",
+  "n": 207,
+  "lowest_share": 0.004830917874396135,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.035,
+   "Kolmogorov-Smirnov": 0.04,
+   "Cramer-von Mises": 0.045,
+   "Cramer-von Mises, fixed": 0.04,
+   "Ansari-Bradley": 0.055,
+   "Epps-Singleton": 0.12,
+   "Fligner-Killeen": 0.08,
+   "Levene": 0.035,
+   "Mood": 0.07
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01653844/608",
+  "n": 98,
+  "lowest_share": 0.01020408163265306,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.065,
+   "Kolmogorov-Smirnov": 0.005,
+   "Cramer-von Mises": 0.045,
+   "Cramer-von Mises, fixed": 0.015,
+   "Ansari-Bradley": 0.475,
+   "Epps-Singleton": 0.05,
+   "Fligner-Killeen": 0.06,
+   "Levene": 0.045,
+   "Mood": 0.04
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01653844/608",
+  "n": 98,
+  "lowest_share": 0.01020408163265306,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.04,
+   "Kolmogorov-Smirnov": 0.015,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.015,
+   "Ansari-Bradley": 0.11,
+   "Epps-Singleton": 0.19,
+   "Fligner-Killeen": 0.115,
+   "Levene": 0.075,
+   "Mood": 0.07
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01654000/608",
+  "n": 158,
+  "lowest_share": 0.0379746835443038,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.05,
+   "Kolmogorov-Smirnov": 0.01,
+   "Cramer-von Mises": 0.06,
+   "Cramer-von Mises, fixed": 0.04,
+   "Ansari-Bradley": 0.095,
+   "Epps-Singleton": 0.055,
+   "Fligner-Killeen": 0.05,
+   "Levene": 0.065,
+   "Mood": 0.08
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01654000/608",
+  "n": 158,
+  "lowest_share": 0.0379746835443038,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.06,
+   "Kolmogorov-Smirnov": 0.03,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.035,
+   "Ansari-Bradley": 0.045,
+   "Epps-Singleton": 0.125,
+   "Fligner-Killeen": 0.07,
+   "Levene": 0.06,
+   "Mood": 0.05
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01645745/671",
+  "n": 163,
+  "lowest_share": 0.03067484662576687,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.035,
+   "Kolmogorov-Smirnov": 0.03,
+   "Cramer-von Mises": 0.055,
+   "Cramer-von Mises, fixed": 0.015,
+   "Ansari-Bradley": 0.07,
+   "Epps-Singleton": 0.065,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.06
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01645745/671",
+  "n": 163,
+  "lowest_share": 0.03067484662576687,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.045,
+   "Kolmogorov-Smirnov": 0.015,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.025,
+   "Ansari-Bradley": 0.03,
+   "Epps-Singleton": 0.115,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.09,
+   "Mood": 0.04
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01646305/671",
+  "n": 300,
+  "lowest_share": 0.006666666666666667,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.05,
+   "Kolmogorov-Smirnov": 0.035,
+   "Cramer-von Mises": 0.06,
+   "Cramer-von Mises, fixed": 0.06,
+   "Ansari-Bradley": 0.055,
+   "Epps-Singleton": 0.045,
+   "Fligner-Killeen": 0.065,
+   "Levene": 0.04,
+   "Mood": 0.06
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01646305/671",
+  "n": 300,
+  "lowest_share": 0.006666666666666667,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.05,
+   "Kolmogorov-Smirnov": 0.04,
+   "Cramer-von Mises": 0.055,
+   "Cramer-von Mises, fixed": 0.045,
+   "Ansari-Bradley": 0.09,
+   "Epps-Singleton": 0.135,
+   "Fligner-Killeen": 0.085,
+   "Levene": 0.07,
+   "Mood": 0.09
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01674500/671",
+  "n": 300,
+  "lowest_share": 0.02,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.065,
+   "Kolmogorov-Smirnov": 0.01,
+   "Cramer-von Mises": 0.065,
+   "Cramer-von Mises, fixed": 0.04,
+   "Ansari-Bradley": 0.055,
+   "Epps-Singleton": 0.05,
+   "Fligner-Killeen": 0.055,
+   "Levene": 0.055,
+   "Mood": 0.05
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01674500/671",
+  "n": 300,
+  "lowest_share": 0.02,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.04,
+   "Kolmogorov-Smirnov": 0.01,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.03,
+   "Ansari-Bradley": 0.04,
+   "Epps-Singleton": 0.14,
+   "Fligner-Killeen": 0.05,
+   "Levene": 0.055,
+   "Mood": 0.05
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01653844/671",
+  "n": 99,
+  "lowest_share": 0.020202020202020204,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.05,
+   "Kolmogorov-Smirnov": 0.01,
+   "Cramer-von Mises": 0.045,
+   "Cramer-von Mises, fixed": 0.04,
+   "Ansari-Bradley": 0.03,
+   "Epps-Singleton": 0.045,
+   "Fligner-Killeen": 0.04,
+   "Levene": 0.04,
+   "Mood": 0.025
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01653844/671",
+  "n": 99,
+  "lowest_share": 0.020202020202020204,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.03,
+   "Kolmogorov-Smirnov": 0.035,
+   "Cramer-von Mises": 0.735,
+   "Cramer-von Mises, fixed": 0.02,
+   "Ansari-Bradley": 0.06,
+   "Epps-Singleton": 0.18,
+   "Fligner-Killeen": 0.06,
+   "Levene": 0.03,
+   "Mood": 0.05
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01628500/671",
+  "n": 67,
+  "lowest_share": 0.014925373134328358,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.065,
+   "Kolmogorov-Smirnov": 0.025,
+   "Cramer-von Mises": 0.055,
+   "Cramer-von Mises, fixed": 0.055,
+   "Ansari-Bradley": 0.05,
+   "Epps-Singleton": 0.075,
+   "Fligner-Killeen": 0.095,
+   "Levene": 0.05,
+   "Mood": 0.05
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01628500/671",
+  "n": 67,
+  "lowest_share": 0.014925373134328358,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.045,
+   "Kolmogorov-Smirnov": 0.065,
+   "Cramer-von Mises": 0.06,
+   "Cramer-von Mises, fixed": 0.05,
+   "Ansari-Bradley": 0.06,
+   "Epps-Singleton": 0.165,
+   "Fligner-Killeen": 0.075,
+   "Levene": 0.045,
+   "Mood": 0.04
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-02035000/608",
+  "n": 300,
+  "lowest_share": 0.07,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.04,
+   "Kolmogorov-Smirnov": 0.02,
+   "Cramer-von Mises": 0.04,
+   "Cramer-von Mises, fixed": 0.04,
+   "Ansari-Bradley": 0.04,
+   "Epps-Singleton": 0.04,
+   "Fligner-Killeen": 0.125,
+   "Levene": 0.025,
+   "Mood": 0.045
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-02035000/608",
+  "n": 300,
+  "lowest_share": 0.07,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.06,
+   "Kolmogorov-Smirnov": 0.015,
+   "Cramer-von Mises": 0.885,
+   "Cramer-von Mises, fixed": 0.05,
+   "Ansari-Bradley": 0.025,
+   "Epps-Singleton": 0.1,
+   "Fligner-Killeen": 0.09,
+   "Levene": 0.06,
+   "Mood": 0.02
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05422000/608",
+  "n": 113,
+  "lowest_share": 0.008849557522123894,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.05,
+   "Kolmogorov-Smirnov": 0.005,
+   "Cramer-von Mises": 0.055,
+   "Cramer-von Mises, fixed": 0.045,
+   "Ansari-Bradley": 0.045,
+   "Epps-Singleton": 0.07,
+   "Fligner-Killeen": 0.135,
+   "Levene": 0.045,
+   "Mood": 0.055
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05422000/608",
+  "n": 113,
+  "lowest_share": 0.008849557522123894,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.05,
+   "Kolmogorov-Smirnov": 0.02,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.03,
+   "Ansari-Bradley": 0.035,
+   "Epps-Singleton": 0.185,
+   "Fligner-Killeen": 0.075,
+   "Levene": 0.06,
+   "Mood": 0.045
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-0165694286/671",
+  "n": 152,
+  "lowest_share": 0.019736842105263157,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.05,
+   "Kolmogorov-Smirnov": 0.015,
+   "Cramer-von Mises": 0.055,
+   "Cramer-von Mises, fixed": 0.03,
+   "Ansari-Bradley": 0.055,
+   "Epps-Singleton": 0.04,
+   "Fligner-Killeen": 0.065,
+   "Levene": 0.005,
+   "Mood": 0.05
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-0165694286/671",
+  "n": 152,
+  "lowest_share": 0.019736842105263157,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.055,
+   "Kolmogorov-Smirnov": 0.015,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.03,
+   "Ansari-Bradley": 0.04,
+   "Epps-Singleton": 0.05,
+   "Fligner-Killeen": 0.085,
+   "Levene": 0.01,
+   "Mood": 0.045
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01653717/608",
+  "n": 152,
+  "lowest_share": 0.006578947368421052,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.05,
+   "Kolmogorov-Smirnov": 0.02,
+   "Cramer-von Mises": 0.04,
+   "Cramer-von Mises, fixed": 0.015,
+   "Ansari-Bradley": 0.285,
+   "Epps-Singleton": 0.055,
+   "Fligner-Killeen": 0.055,
+   "Levene": 0.055,
+   "Mood": 0.05
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01653717/608",
+  "n": 152,
+  "lowest_share": 0.006578947368421052,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.04,
+   "Kolmogorov-Smirnov": 0.01,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.005,
+   "Ansari-Bradley": 0.075,
+   "Epps-Singleton": 0.09,
+   "Fligner-Killeen": 0.11,
+   "Levene": 0.075,
+   "Mood": 0.055
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05471032/608",
+  "n": 160,
+  "lowest_share": 0.00625,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.03,
+   "Kolmogorov-Smirnov": 0.005,
+   "Cramer-von Mises": 0.03,
+   "Cramer-von Mises, fixed": 0.03,
+   "Ansari-Bradley": 0.055,
+   "Epps-Singleton": 0.065,
+   "Fligner-Killeen": 0.165,
+   "Levene": 0.035,
+   "Mood": 0.05
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05471032/608",
+  "n": 160,
+  "lowest_share": 0.00625,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.045,
+   "Kolmogorov-Smirnov": 0.03,
+   "Cramer-von Mises": 0.07,
+   "Cramer-von Mises, fixed": 0.035,
+   "Ansari-Bradley": 0.04,
+   "Epps-Singleton": 0.26,
+   "Fligner-Killeen": 0.165,
+   "Levene": 0.045,
+   "Mood": 0.045
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01657394/671",
+  "n": 153,
+  "lowest_share": 0.006535947712418301,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.045,
+   "Kolmogorov-Smirnov": 0.05,
+   "Cramer-von Mises": 0.06,
+   "Cramer-von Mises, fixed": 0.045,
+   "Ansari-Bradley": 0.045,
+   "Epps-Singleton": 0.045,
+   "Fligner-Killeen": 0.045,
+   "Levene": 0.03,
+   "Mood": 0.03
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01657394/671",
+  "n": 153,
+  "lowest_share": 0.006535947712418301,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.04,
+   "Kolmogorov-Smirnov": 0.03,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.04,
+   "Ansari-Bradley": 0.055,
+   "Epps-Singleton": 0.06,
+   "Fligner-Killeen": 0.04,
+   "Levene": 0.035,
+   "Mood": 0.045
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01634000/608",
+  "n": 300,
+  "lowest_share": 0.13333333333333333,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.07,
+   "Kolmogorov-Smirnov": 0.02,
+   "Cramer-von Mises": 0.05,
+   "Cramer-von Mises, fixed": 0.035,
+   "Ansari-Bradley": 0.05,
+   "Epps-Singleton": 0.035,
+   "Fligner-Killeen": 0.18,
+   "Levene": 0.025,
+   "Mood": 0.05
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01634000/608",
+  "n": 300,
+  "lowest_share": 0.13333333333333333,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.08,
+   "Kolmogorov-Smirnov": 0.02,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.045,
+   "Ansari-Bradley": 0.055,
+   "Epps-Singleton": 0.1,
+   "Fligner-Killeen": 0.085,
+   "Levene": 0.035,
+   "Mood": 0.045
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01646580/608",
+  "n": 300,
+  "lowest_share": 0.0033333333333333335,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.04,
+   "Kolmogorov-Smirnov": 0.01,
+   "Cramer-von Mises": 0.025,
+   "Cramer-von Mises, fixed": 0.02,
+   "Ansari-Bradley": 0.225,
+   "Epps-Singleton": 0.015,
+   "Fligner-Killeen": 0.035,
+   "Levene": 0.055,
+   "Mood": 0.04
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01646580/608",
+  "n": 300,
+  "lowest_share": 0.0033333333333333335,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.06,
+   "Kolmogorov-Smirnov": 0.01,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.05,
+   "Ansari-Bradley": 0.095,
+   "Epps-Singleton": 0.1,
+   "Fligner-Killeen": 0.065,
+   "Levene": 0.06,
+   "Mood": 0.045
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05490500/608",
+  "n": 251,
+  "lowest_share": 0.00398406374501992,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.035,
+   "Kolmogorov-Smirnov": 0.015,
+   "Cramer-von Mises": 0.03,
+   "Cramer-von Mises, fixed": 0.015,
+   "Ansari-Bradley": 0.095,
+   "Epps-Singleton": 0.05,
+   "Fligner-Killeen": 0.035,
+   "Levene": 0.065,
+   "Mood": 0.035
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05490500/608",
+  "n": 251,
+  "lowest_share": 0.00398406374501992,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.04,
+   "Kolmogorov-Smirnov": 0.005,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.025,
+   "Ansari-Bradley": 0.055,
+   "Epps-Singleton": 0.125,
+   "Fligner-Killeen": 0.075,
+   "Levene": 0.05,
+   "Mood": 0.045
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-0164425950/608",
+  "n": 93,
+  "lowest_share": 0.010752688172043012,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.06,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 1.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.04,
+   "Levene": 0.04,
+   "Mood": 0.045
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 1.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-0164425950/608",
+  "n": 93,
+  "lowest_share": 0.010752688172043012,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.075,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.58,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.05,
+   "Levene": 0.045,
+   "Mood": 0.04
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 1.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05465500/608",
+  "n": 263,
+  "lowest_share": 0.0076045627376425855,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.035,
+   "Kolmogorov-Smirnov": 0.005,
+   "Cramer-von Mises": 0.04,
+   "Cramer-von Mises, fixed": 0.02,
+   "Ansari-Bradley": 0.15,
+   "Epps-Singleton": 0.03,
+   "Fligner-Killeen": 0.015,
+   "Levene": 0.01,
+   "Mood": 0.025
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05465500/608",
+  "n": 263,
+  "lowest_share": 0.0076045627376425855,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.06,
+   "Kolmogorov-Smirnov": 0.015,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.025,
+   "Ansari-Bradley": 0.055,
+   "Epps-Singleton": 0.175,
+   "Fligner-Killeen": 0.07,
+   "Levene": 0.05,
+   "Mood": 0.05
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01671020/608",
+  "n": 278,
+  "lowest_share": 0.10431654676258993,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.055,
+   "Kolmogorov-Smirnov": 0.015,
+   "Cramer-von Mises": 0.06,
+   "Cramer-von Mises, fixed": 0.035,
+   "Ansari-Bradley": 0.08,
+   "Epps-Singleton": 0.04,
+   "Fligner-Killeen": 0.055,
+   "Levene": 0.05,
+   "Mood": 0.04
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01671020/608",
+  "n": 278,
+  "lowest_share": 0.10431654676258993,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.025,
+   "Kolmogorov-Smirnov": 0.01,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.015,
+   "Ansari-Bradley": 0.05,
+   "Epps-Singleton": 0.07,
+   "Fligner-Killeen": 0.05,
+   "Levene": 0.04,
+   "Mood": 0.06
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01669520/608",
+  "n": 186,
+  "lowest_share": 0.25268817204301075,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.025,
+   "Kolmogorov-Smirnov": 0.005,
+   "Cramer-von Mises": 0.05,
+   "Cramer-von Mises, fixed": 0.015,
+   "Ansari-Bradley": 0.125,
+   "Epps-Singleton": 0.025,
+   "Fligner-Killeen": 0.04,
+   "Levene": 0.045,
+   "Mood": 0.045
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01669520/608",
+  "n": 186,
+  "lowest_share": 0.25268817204301075,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.055,
+   "Kolmogorov-Smirnov": 0.01,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.03,
+   "Ansari-Bradley": 0.04,
+   "Epps-Singleton": 0.095,
+   "Fligner-Killeen": 0.085,
+   "Levene": 0.04,
+   "Mood": 0.065
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-06485500/608",
+  "n": 67,
+  "lowest_share": 0.014925373134328358,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.025,
+   "Kolmogorov-Smirnov": 0.01,
+   "Cramer-von Mises": 0.035,
+   "Cramer-von Mises, fixed": 0.015,
+   "Ansari-Bradley": 0.035,
+   "Epps-Singleton": 0.065,
+   "Fligner-Killeen": 0.14,
+   "Levene": 0.02,
+   "Mood": 0.025
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-06485500/608",
+  "n": 67,
+  "lowest_share": 0.014925373134328358,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.025,
+   "Kolmogorov-Smirnov": 0.015,
+   "Cramer-von Mises": 0.885,
+   "Cramer-von Mises, fixed": 0.015,
+   "Ansari-Bradley": 0.055,
+   "Epps-Singleton": 0.275,
+   "Fligner-Killeen": 0.145,
+   "Levene": 0.055,
+   "Mood": 0.04
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-02039500/608",
+  "n": 69,
+  "lowest_share": 0.10144927536231885,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.045,
+   "Kolmogorov-Smirnov": 0.005,
+   "Cramer-von Mises": 0.035,
+   "Cramer-von Mises, fixed": 0.02,
+   "Ansari-Bradley": 0.03,
+   "Epps-Singleton": 0.04,
+   "Fligner-Killeen": 0.04,
+   "Levene": 0.035,
+   "Mood": 0.04
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-02039500/608",
+  "n": 69,
+  "lowest_share": 0.10144927536231885,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.035,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.99,
+   "Cramer-von Mises, fixed": 0.025,
+   "Ansari-Bradley": 0.055,
+   "Epps-Singleton": 0.205,
+   "Fligner-Killeen": 0.055,
+   "Levene": 0.06,
+   "Mood": 0.075
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01658500/608",
+  "n": 262,
+  "lowest_share": 0.1297709923664122,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.065,
+   "Kolmogorov-Smirnov": 0.015,
+   "Cramer-von Mises": 0.08,
+   "Cramer-von Mises, fixed": 0.05,
+   "Ansari-Bradley": 0.105,
+   "Epps-Singleton": 0.085,
+   "Fligner-Killeen": 0.065,
+   "Levene": 0.065,
+   "Mood": 0.055
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01658500/608",
+  "n": 262,
+  "lowest_share": 0.1297709923664122,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.02,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.01,
+   "Ansari-Bradley": 0.035,
+   "Epps-Singleton": 0.04,
+   "Fligner-Killeen": 0.045,
+   "Levene": 0.035,
+   "Mood": 0.045
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-06610505/671",
+  "n": 114,
+  "lowest_share": 0.008771929824561403,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.025,
+   "Kolmogorov-Smirnov": 0.025,
+   "Cramer-von Mises": 0.03,
+   "Cramer-von Mises, fixed": 0.03,
+   "Ansari-Bradley": 0.055,
+   "Epps-Singleton": 0.055,
+   "Fligner-Killeen": 0.09,
+   "Levene": 0.06,
+   "Mood": 0.075
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-06610505/671",
+  "n": 114,
+  "lowest_share": 0.008771929824561403,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.055,
+   "Kolmogorov-Smirnov": 0.045,
+   "Cramer-von Mises": 0.05,
+   "Cramer-von Mises, fixed": 0.05,
+   "Ansari-Bradley": 0.03,
+   "Epps-Singleton": 0.13,
+   "Fligner-Killeen": 0.07,
+   "Levene": 0.02,
+   "Mood": 0.015
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05451080/608",
+  "n": 85,
+  "lowest_share": 0.07058823529411765,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.045,
+   "Kolmogorov-Smirnov": 0.015,
+   "Cramer-von Mises": 0.045,
+   "Cramer-von Mises, fixed": 0.03,
+   "Ansari-Bradley": 0.035,
+   "Epps-Singleton": 0.03,
+   "Fligner-Killeen": 0.14,
+   "Levene": 0.01,
+   "Mood": 0.03
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05451080/608",
+  "n": 85,
+  "lowest_share": 0.07058823529411765,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.04,
+   "Kolmogorov-Smirnov": 0.015,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.035,
+   "Ansari-Bradley": 0.03,
+   "Epps-Singleton": 0.24,
+   "Fligner-Killeen": 0.12,
+   "Levene": 0.04,
+   "Mood": 0.035
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05418600/608",
+  "n": 111,
+  "lowest_share": 0.009009009009009009,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.055,
+   "Kolmogorov-Smirnov": 0.025,
+   "Cramer-von Mises": 0.045,
+   "Cramer-von Mises, fixed": 0.035,
+   "Ansari-Bradley": 0.06,
+   "Epps-Singleton": 0.065,
+   "Fligner-Killeen": 0.15,
+   "Levene": 0.035,
+   "Mood": 0.06
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05418600/608",
+  "n": 111,
+  "lowest_share": 0.009009009009009009,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.055,
+   "Kolmogorov-Smirnov": 0.03,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.03,
+   "Ansari-Bradley": 0.04,
+   "Epps-Singleton": 0.25,
+   "Fligner-Killeen": 0.15,
+   "Levene": 0.025,
+   "Mood": 0.04
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05412500/671",
+  "n": 110,
+  "lowest_share": 0.01818181818181818,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.04,
+   "Kolmogorov-Smirnov": 0.02,
+   "Cramer-von Mises": 0.03,
+   "Cramer-von Mises, fixed": 0.03,
+   "Ansari-Bradley": 0.055,
+   "Epps-Singleton": 0.035,
+   "Fligner-Killeen": 0.055,
+   "Levene": 0.035,
+   "Mood": 0.035
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05412500/671",
+  "n": 110,
+  "lowest_share": 0.01818181818181818,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.045,
+   "Kolmogorov-Smirnov": 0.05,
+   "Cramer-von Mises": 0.055,
+   "Cramer-von Mises, fixed": 0.055,
+   "Ansari-Bradley": 0.04,
+   "Epps-Singleton": 0.235,
+   "Fligner-Killeen": 0.1,
+   "Levene": 0.045,
+   "Mood": 0.065
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01653717/671",
+  "n": 152,
+  "lowest_share": 0.05263157894736842,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.03,
+   "Kolmogorov-Smirnov": 0.01,
+   "Cramer-von Mises": 0.035,
+   "Cramer-von Mises, fixed": 0.01,
+   "Ansari-Bradley": 0.025,
+   "Epps-Singleton": 0.015,
+   "Fligner-Killeen": 0.07,
+   "Levene": 0.005,
+   "Mood": 0.02
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01653717/671",
+  "n": 152,
+  "lowest_share": 0.05263157894736842,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.065,
+   "Kolmogorov-Smirnov": 0.045,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.04,
+   "Ansari-Bradley": 0.02,
+   "Epps-Singleton": 0.06,
+   "Fligner-Killeen": 0.085,
+   "Levene": 0.045,
+   "Mood": 0.03
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-06607500/671",
+  "n": 113,
+  "lowest_share": 0.12389380530973451,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.03,
+   "Kolmogorov-Smirnov": 0.02,
+   "Cramer-von Mises": 0.035,
+   "Cramer-von Mises, fixed": 0.03,
+   "Ansari-Bradley": 0.035,
+   "Epps-Singleton": 0.045,
+   "Fligner-Killeen": 0.065,
+   "Levene": 0.03,
+   "Mood": 0.015
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-06607500/671",
+  "n": 113,
+  "lowest_share": 0.12389380530973451,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.035,
+   "Kolmogorov-Smirnov": 0.025,
+   "Cramer-von Mises": 0.06,
+   "Cramer-von Mises, fixed": 0.035,
+   "Ansari-Bradley": 0.04,
+   "Epps-Singleton": 0.14,
+   "Fligner-Killeen": 0.065,
+   "Levene": 0.02,
+   "Mood": 0.045
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01668000/671",
+  "n": 300,
+  "lowest_share": 0.02666666666666667,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.025,
+   "Kolmogorov-Smirnov": 0.02,
+   "Cramer-von Mises": 0.035,
+   "Cramer-von Mises, fixed": 0.03,
+   "Ansari-Bradley": 0.045,
+   "Epps-Singleton": 0.05,
+   "Fligner-Killeen": 0.1,
+   "Levene": 0.045,
+   "Mood": 0.055
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01668000/671",
+  "n": 300,
+  "lowest_share": 0.02666666666666667,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.065,
+   "Kolmogorov-Smirnov": 0.045,
+   "Cramer-von Mises": 0.155,
+   "Cramer-von Mises, fixed": 0.065,
+   "Ansari-Bradley": 0.05,
+   "Epps-Singleton": 0.16,
+   "Fligner-Killeen": 0.125,
+   "Levene": 0.04,
+   "Mood": 0.045
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05490500/671",
+  "n": 251,
+  "lowest_share": 0.01593625498007968,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.04,
+   "Kolmogorov-Smirnov": 0.035,
+   "Cramer-von Mises": 0.04,
+   "Cramer-von Mises, fixed": 0.04,
+   "Ansari-Bradley": 0.04,
+   "Epps-Singleton": 0.07,
+   "Fligner-Killeen": 0.065,
+   "Levene": 0.07,
+   "Mood": 0.055
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05490500/671",
+  "n": 251,
+  "lowest_share": 0.01593625498007968,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.035,
+   "Kolmogorov-Smirnov": 0.025,
+   "Cramer-von Mises": 0.025,
+   "Cramer-von Mises, fixed": 0.025,
+   "Ansari-Bradley": 0.04,
+   "Epps-Singleton": 0.15,
+   "Fligner-Killeen": 0.055,
+   "Levene": 0.045,
+   "Mood": 0.055
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01645940/671",
+  "n": 163,
+  "lowest_share": 0.012269938650306749,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.055,
+   "Kolmogorov-Smirnov": 0.03,
+   "Cramer-von Mises": 0.065,
+   "Cramer-von Mises, fixed": 0.045,
+   "Ansari-Bradley": 0.04,
+   "Epps-Singleton": 0.035,
+   "Fligner-Killeen": 0.125,
+   "Levene": 0.05,
+   "Mood": 0.035
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01645940/671",
+  "n": 163,
+  "lowest_share": 0.012269938650306749,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.065,
+   "Kolmogorov-Smirnov": 0.045,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.035,
+   "Ansari-Bradley": 0.045,
+   "Epps-Singleton": 0.085,
+   "Fligner-Killeen": 0.11,
+   "Levene": 0.035,
+   "Mood": 0.025
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01632900/608",
+  "n": 227,
+  "lowest_share": 0.07929515418502203,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.075,
+   "Kolmogorov-Smirnov": 0.02,
+   "Cramer-von Mises": 0.07,
+   "Cramer-von Mises, fixed": 0.06,
+   "Ansari-Bradley": 0.05,
+   "Epps-Singleton": 0.07,
+   "Fligner-Killeen": 0.075,
+   "Levene": 0.035,
+   "Mood": 0.065
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01632900/608",
+  "n": 227,
+  "lowest_share": 0.07929515418502203,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.04,
+   "Kolmogorov-Smirnov": 0.005,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.02,
+   "Ansari-Bradley": 0.055,
+   "Epps-Singleton": 0.15,
+   "Fligner-Killeen": 0.1,
+   "Levene": 0.05,
+   "Mood": 0.065
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01655305/608",
+  "n": 98,
+  "lowest_share": 0.01020408163265306,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.085,
+   "Kolmogorov-Smirnov": 0.005,
+   "Cramer-von Mises": 0.025,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.75,
+   "Epps-Singleton": 0.05,
+   "Fligner-Killeen": 0.055,
+   "Levene": 0.0,
+   "Mood": 0.04
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01655305/608",
+  "n": 98,
+  "lowest_share": 0.01020408163265306,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.06,
+   "Kolmogorov-Smirnov": 0.01,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.075,
+   "Epps-Singleton": 0.15,
+   "Fligner-Killeen": 0.06,
+   "Levene": 0.095,
+   "Mood": 0.03
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01674182/671",
+  "n": 166,
+  "lowest_share": 0.018072289156626505,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.05,
+   "Kolmogorov-Smirnov": 0.025,
+   "Cramer-von Mises": 0.065,
+   "Cramer-von Mises, fixed": 0.055,
+   "Ansari-Bradley": 0.06,
+   "Epps-Singleton": 0.06,
+   "Fligner-Killeen": 0.06,
+   "Levene": 0.055,
+   "Mood": 0.065
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01674182/671",
+  "n": 166,
+  "lowest_share": 0.018072289156626505,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.045,
+   "Kolmogorov-Smirnov": 0.02,
+   "Cramer-von Mises": 0.24,
+   "Cramer-von Mises, fixed": 0.035,
+   "Ansari-Bradley": 0.065,
+   "Epps-Singleton": 0.105,
+   "Fligner-Killeen": 0.07,
+   "Levene": 0.05,
+   "Mood": 0.055
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-02024752/671",
+  "n": 123,
+  "lowest_share": 0.024390243902439025,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.035,
+   "Kolmogorov-Smirnov": 0.015,
+   "Cramer-von Mises": 0.04,
+   "Cramer-von Mises, fixed": 0.025,
+   "Ansari-Bradley": 0.06,
+   "Epps-Singleton": 0.04,
+   "Fligner-Killeen": 0.06,
+   "Levene": 0.05,
+   "Mood": 0.05
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-02024752/671",
+  "n": 123,
+  "lowest_share": 0.024390243902439025,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.055,
+   "Kolmogorov-Smirnov": 0.015,
+   "Cramer-von Mises": 0.15,
+   "Cramer-von Mises, fixed": 0.04,
+   "Ansari-Bradley": 0.02,
+   "Epps-Singleton": 0.165,
+   "Fligner-Killeen": 0.025,
+   "Levene": 0.015,
+   "Mood": 0.025
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05471032/671",
+  "n": 158,
+  "lowest_share": 0.06962025316455696,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.045,
+   "Kolmogorov-Smirnov": 0.02,
+   "Cramer-von Mises": 0.055,
+   "Cramer-von Mises, fixed": 0.05,
+   "Ansari-Bradley": 0.06,
+   "Epps-Singleton": 0.07,
+   "Fligner-Killeen": 0.125,
+   "Levene": 0.04,
+   "Mood": 0.055
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05471032/671",
+  "n": 158,
+  "lowest_share": 0.06962025316455696,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.045,
+   "Kolmogorov-Smirnov": 0.045,
+   "Cramer-von Mises": 0.175,
+   "Cramer-von Mises, fixed": 0.055,
+   "Ansari-Bradley": 0.055,
+   "Epps-Singleton": 0.22,
+   "Fligner-Killeen": 0.115,
+   "Levene": 0.025,
+   "Mood": 0.07
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01657322/608",
+  "n": 153,
+  "lowest_share": 0.006535947712418301,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.035,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 1.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.045,
+   "Levene": 0.04,
+   "Mood": 0.055
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 1.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01657322/608",
+  "n": 153,
+  "lowest_share": 0.006535947712418301,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.06,
+   "Kolmogorov-Smirnov": 0.005,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.005,
+   "Ansari-Bradley": 0.795,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.055,
+   "Levene": 0.055,
+   "Mood": 0.055
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 1.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-02037618/671",
+  "n": 279,
+  "lowest_share": 0.053763440860215055,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.065,
+   "Kolmogorov-Smirnov": 0.015,
+   "Cramer-von Mises": 0.055,
+   "Cramer-von Mises, fixed": 0.055,
+   "Ansari-Bradley": 0.06,
+   "Epps-Singleton": 0.065,
+   "Fligner-Killeen": 0.055,
+   "Levene": 0.055,
+   "Mood": 0.05
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-02037618/671",
+  "n": 279,
+  "lowest_share": 0.053763440860215055,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.06,
+   "Kolmogorov-Smirnov": 0.02,
+   "Cramer-von Mises": 0.305,
+   "Cramer-von Mises, fixed": 0.05,
+   "Ansari-Bradley": 0.06,
+   "Epps-Singleton": 0.115,
+   "Fligner-Killeen": 0.08,
+   "Levene": 0.085,
+   "Mood": 0.07
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01621050/608",
+  "n": 186,
+  "lowest_share": 0.0967741935483871,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.05,
+   "Kolmogorov-Smirnov": 0.02,
+   "Cramer-von Mises": 0.04,
+   "Cramer-von Mises, fixed": 0.035,
+   "Ansari-Bradley": 0.04,
+   "Epps-Singleton": 0.06,
+   "Fligner-Killeen": 0.24,
+   "Levene": 0.045,
+   "Mood": 0.04
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01621050/608",
+  "n": 186,
+  "lowest_share": 0.0967741935483871,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.04,
+   "Kolmogorov-Smirnov": 0.025,
+   "Cramer-von Mises": 0.78,
+   "Cramer-von Mises, fixed": 0.04,
+   "Ansari-Bradley": 0.065,
+   "Epps-Singleton": 0.195,
+   "Fligner-Killeen": 0.175,
+   "Levene": 0.03,
+   "Mood": 0.065
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01657394/608",
+  "n": 153,
+  "lowest_share": 0.006535947712418301,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.05,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.02,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 1.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.035,
+   "Levene": 0.04,
+   "Mood": 0.035
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 1.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01657394/608",
+  "n": 153,
+  "lowest_share": 0.006535947712418301,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.05,
+   "Kolmogorov-Smirnov": 0.005,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.005,
+   "Ansari-Bradley": 0.73,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.045,
+   "Levene": 0.035,
+   "Mood": 0.045
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 1.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05474000/671",
+  "n": 113,
+  "lowest_share": 0.008849557522123894,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.025,
+   "Kolmogorov-Smirnov": 0.05,
+   "Cramer-von Mises": 0.045,
+   "Cramer-von Mises, fixed": 0.045,
+   "Ansari-Bradley": 0.09,
+   "Epps-Singleton": 0.075,
+   "Fligner-Killeen": 0.05,
+   "Levene": 0.005,
+   "Mood": 0.075
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05474000/671",
+  "n": 113,
+  "lowest_share": 0.008849557522123894,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.02,
+   "Kolmogorov-Smirnov": 0.05,
+   "Cramer-von Mises": 0.04,
+   "Cramer-von Mises, fixed": 0.035,
+   "Ansari-Bradley": 0.035,
+   "Epps-Singleton": 0.13,
+   "Fligner-Killeen": 0.035,
+   "Levene": 0.055,
+   "Mood": 0.035
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-02024752/608",
+  "n": 122,
+  "lowest_share": 0.08196721311475409,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.09,
+   "Kolmogorov-Smirnov": 0.02,
+   "Cramer-von Mises": 0.085,
+   "Cramer-von Mises, fixed": 0.045,
+   "Ansari-Bradley": 0.045,
+   "Epps-Singleton": 0.06,
+   "Fligner-Killeen": 0.035,
+   "Levene": 0.015,
+   "Mood": 0.045
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-02024752/608",
+  "n": 122,
+  "lowest_share": 0.08196721311475409,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.06,
+   "Kolmogorov-Smirnov": 0.01,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.035,
+   "Ansari-Bradley": 0.03,
+   "Epps-Singleton": 0.07,
+   "Fligner-Killeen": 0.03,
+   "Levene": 0.015,
+   "Mood": 0.04
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01654500/671",
+  "n": 280,
+  "lowest_share": 0.014285714285714285,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.04,
+   "Kolmogorov-Smirnov": 0.03,
+   "Cramer-von Mises": 0.04,
+   "Cramer-von Mises, fixed": 0.04,
+   "Ansari-Bradley": 0.03,
+   "Epps-Singleton": 0.045,
+   "Fligner-Killeen": 0.03,
+   "Levene": 0.02,
+   "Mood": 0.05
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01654500/671",
+  "n": 280,
+  "lowest_share": 0.014285714285714285,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.055,
+   "Kolmogorov-Smirnov": 0.03,
+   "Cramer-von Mises": 0.35,
+   "Cramer-von Mises, fixed": 0.04,
+   "Ansari-Bradley": 0.07,
+   "Epps-Singleton": 0.13,
+   "Fligner-Killeen": 0.045,
+   "Levene": 0.05,
+   "Mood": 0.05
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01645704/608",
+  "n": 300,
+  "lowest_share": 0.0033333333333333335,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.045,
+   "Kolmogorov-Smirnov": 0.005,
+   "Cramer-von Mises": 0.04,
+   "Cramer-von Mises, fixed": 0.02,
+   "Ansari-Bradley": 0.04,
+   "Epps-Singleton": 0.025,
+   "Fligner-Killeen": 0.13,
+   "Levene": 0.05,
+   "Mood": 0.045
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01645704/608",
+  "n": 300,
+  "lowest_share": 0.0033333333333333335,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.065,
+   "Kolmogorov-Smirnov": 0.025,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.04,
+   "Ansari-Bradley": 0.05,
+   "Epps-Singleton": 0.165,
+   "Fligner-Killeen": 0.14,
+   "Levene": 0.07,
+   "Mood": 0.07
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-0204309906/608",
+  "n": 160,
+  "lowest_share": 0.00625,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.04,
+   "Kolmogorov-Smirnov": 0.035,
+   "Cramer-von Mises": 0.05,
+   "Cramer-von Mises, fixed": 0.05,
+   "Ansari-Bradley": 0.015,
+   "Epps-Singleton": 0.055,
+   "Fligner-Killeen": 0.095,
+   "Levene": 0.02,
+   "Mood": 0.025
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-0204309906/608",
+  "n": 160,
+  "lowest_share": 0.00625,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.065,
+   "Kolmogorov-Smirnov": 0.06,
+   "Cramer-von Mises": 0.08,
+   "Cramer-von Mises, fixed": 0.07,
+   "Ansari-Bradley": 0.04,
+   "Epps-Singleton": 0.17,
+   "Fligner-Killeen": 0.095,
+   "Levene": 0.04,
+   "Mood": 0.04
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-06609500/608",
+  "n": 113,
+  "lowest_share": 0.008849557522123894,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.055,
+   "Kolmogorov-Smirnov": 0.035,
+   "Cramer-von Mises": 0.05,
+   "Cramer-von Mises, fixed": 0.04,
+   "Ansari-Bradley": 0.045,
+   "Epps-Singleton": 0.075,
+   "Fligner-Killeen": 0.36,
+   "Levene": 0.05,
+   "Mood": 0.035
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-06609500/608",
+  "n": 113,
+  "lowest_share": 0.008849557522123894,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.03,
+   "Kolmogorov-Smirnov": 0.015,
+   "Cramer-von Mises": 0.965,
+   "Cramer-von Mises, fixed": 0.03,
+   "Ansari-Bradley": 0.035,
+   "Epps-Singleton": 0.19,
+   "Fligner-Killeen": 0.25,
+   "Levene": 0.05,
+   "Mood": 0.06
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01652860/671",
+  "n": 152,
+  "lowest_share": 0.006578947368421052,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.05,
+   "Kolmogorov-Smirnov": 0.02,
+   "Cramer-von Mises": 0.065,
+   "Cramer-von Mises, fixed": 0.025,
+   "Ansari-Bradley": 0.18,
+   "Epps-Singleton": 0.07,
+   "Fligner-Killeen": 0.065,
+   "Levene": 0.065,
+   "Mood": 0.035
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01652860/671",
+  "n": 152,
+  "lowest_share": 0.006578947368421052,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.065,
+   "Kolmogorov-Smirnov": 0.02,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.015,
+   "Ansari-Bradley": 0.03,
+   "Epps-Singleton": 0.09,
+   "Fligner-Killeen": 0.03,
+   "Levene": 0.04,
+   "Mood": 0.03
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01667500/608",
+  "n": 300,
+  "lowest_share": 0.06333333333333334,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.05,
+   "Kolmogorov-Smirnov": 0.015,
+   "Cramer-von Mises": 0.05,
+   "Cramer-von Mises, fixed": 0.03,
+   "Ansari-Bradley": 0.12,
+   "Epps-Singleton": 0.075,
+   "Fligner-Killeen": 0.055,
+   "Levene": 0.05,
+   "Mood": 0.07
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01667500/608",
+  "n": 300,
+  "lowest_share": 0.06333333333333334,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.035,
+   "Kolmogorov-Smirnov": 0.01,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.025,
+   "Ansari-Bradley": 0.045,
+   "Epps-Singleton": 0.115,
+   "Fligner-Killeen": 0.045,
+   "Levene": 0.025,
+   "Mood": 0.04
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-0165690673/608",
+  "n": 152,
+  "lowest_share": 0.006578947368421052,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.04,
+   "Kolmogorov-Smirnov": 0.005,
+   "Cramer-von Mises": 0.03,
+   "Cramer-von Mises, fixed": 0.005,
+   "Ansari-Bradley": 0.985,
+   "Epps-Singleton": 0.03,
+   "Fligner-Killeen": 0.04,
+   "Levene": 0.03,
+   "Mood": 0.03
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-0165690673/608",
+  "n": 152,
+  "lowest_share": 0.006578947368421052,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.035,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.24,
+   "Epps-Singleton": 0.17,
+   "Fligner-Killeen": 0.06,
+   "Levene": 0.055,
+   "Mood": 0.05
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-0165694286/608",
+  "n": 152,
+  "lowest_share": 0.006578947368421052,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.065,
+   "Kolmogorov-Smirnov": 0.02,
+   "Cramer-von Mises": 0.055,
+   "Cramer-von Mises, fixed": 0.02,
+   "Ansari-Bradley": 0.365,
+   "Epps-Singleton": 0.055,
+   "Fligner-Killeen": 0.05,
+   "Levene": 0.07,
+   "Mood": 0.055
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-0165694286/608",
+  "n": 152,
+  "lowest_share": 0.006578947368421052,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.06,
+   "Kolmogorov-Smirnov": 0.005,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.015,
+   "Ansari-Bradley": 0.06,
+   "Epps-Singleton": 0.185,
+   "Fligner-Killeen": 0.08,
+   "Levene": 0.045,
+   "Mood": 0.04
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05412500/608",
+  "n": 110,
+  "lowest_share": 0.00909090909090909,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.05,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.05,
+   "Cramer-von Mises, fixed": 0.03,
+   "Ansari-Bradley": 0.145,
+   "Epps-Singleton": 0.085,
+   "Fligner-Killeen": 0.04,
+   "Levene": 0.03,
+   "Mood": 0.035
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05412500/608",
+  "n": 110,
+  "lowest_share": 0.00909090909090909,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.055,
+   "Kolmogorov-Smirnov": 0.025,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.03,
+   "Ansari-Bradley": 0.025,
+   "Epps-Singleton": 0.185,
+   "Fligner-Killeen": 0.07,
+   "Levene": 0.04,
+   "Mood": 0.045
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01669520/671",
+  "n": 187,
+  "lowest_share": 0.0053475935828877,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.05,
+   "Kolmogorov-Smirnov": 0.03,
+   "Cramer-von Mises": 0.055,
+   "Cramer-von Mises, fixed": 0.05,
+   "Ansari-Bradley": 0.04,
+   "Epps-Singleton": 0.06,
+   "Fligner-Killeen": 0.04,
+   "Levene": 0.04,
+   "Mood": 0.035
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01669520/671",
+  "n": 187,
+  "lowest_share": 0.0053475935828877,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.02,
+   "Kolmogorov-Smirnov": 0.03,
+   "Cramer-von Mises": 0.185,
+   "Cramer-von Mises, fixed": 0.03,
+   "Ansari-Bradley": 0.06,
+   "Epps-Singleton": 0.19,
+   "Fligner-Killeen": 0.075,
+   "Levene": 0.06,
+   "Mood": 0.075
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01621050/671",
+  "n": 186,
+  "lowest_share": 0.005376344086021506,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.065,
+   "Kolmogorov-Smirnov": 0.035,
+   "Cramer-von Mises": 0.05,
+   "Cramer-von Mises, fixed": 0.05,
+   "Ansari-Bradley": 0.02,
+   "Epps-Singleton": 0.085,
+   "Fligner-Killeen": 0.22,
+   "Levene": 0.045,
+   "Mood": 0.04
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01621050/671",
+  "n": 186,
+  "lowest_share": 0.005376344086021506,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.03,
+   "Kolmogorov-Smirnov": 0.03,
+   "Cramer-von Mises": 0.03,
+   "Cramer-von Mises, fixed": 0.03,
+   "Ansari-Bradley": 0.025,
+   "Epps-Singleton": 0.255,
+   "Fligner-Killeen": 0.21,
+   "Levene": 0.06,
+   "Mood": 0.03
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01644343/608",
+  "n": 98,
+  "lowest_share": 0.01020408163265306,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.03,
+   "Kolmogorov-Smirnov": 0.025,
+   "Cramer-von Mises": 0.04,
+   "Cramer-von Mises, fixed": 0.035,
+   "Ansari-Bradley": 0.03,
+   "Epps-Singleton": 0.045,
+   "Fligner-Killeen": 0.06,
+   "Levene": 0.0,
+   "Mood": 0.035
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01644343/608",
+  "n": 98,
+  "lowest_share": 0.01020408163265306,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.055,
+   "Kolmogorov-Smirnov": 0.045,
+   "Cramer-von Mises": 0.075,
+   "Cramer-von Mises, fixed": 0.05,
+   "Ansari-Bradley": 0.035,
+   "Epps-Singleton": 0.185,
+   "Fligner-Killeen": 0.085,
+   "Levene": 0.07,
+   "Mood": 0.05
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-02037618/608",
+  "n": 281,
+  "lowest_share": 0.07829181494661921,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.08,
+   "Kolmogorov-Smirnov": 0.045,
+   "Cramer-von Mises": 0.065,
+   "Cramer-von Mises, fixed": 0.055,
+   "Ansari-Bradley": 0.04,
+   "Epps-Singleton": 0.05,
+   "Fligner-Killeen": 0.07,
+   "Levene": 0.015,
+   "Mood": 0.04
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-02037618/608",
+  "n": 281,
+  "lowest_share": 0.07829181494661921,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.03,
+   "Kolmogorov-Smirnov": 0.02,
+   "Cramer-von Mises": 0.56,
+   "Cramer-von Mises, fixed": 0.04,
+   "Ansari-Bradley": 0.035,
+   "Epps-Singleton": 0.13,
+   "Fligner-Killeen": 0.12,
+   "Levene": 0.065,
+   "Mood": 0.04
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-02042500/671",
+  "n": 275,
+  "lowest_share": 0.0036363636363636364,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.01,
+   "Kolmogorov-Smirnov": 0.01,
+   "Cramer-von Mises": 0.015,
+   "Cramer-von Mises, fixed": 0.01,
+   "Ansari-Bradley": 0.07,
+   "Epps-Singleton": 0.045,
+   "Fligner-Killeen": 0.03,
+   "Levene": 0.025,
+   "Mood": 0.065
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-02042500/671",
+  "n": 275,
+  "lowest_share": 0.0036363636363636364,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.035,
+   "Kolmogorov-Smirnov": 0.02,
+   "Cramer-von Mises": 0.095,
+   "Cramer-von Mises, fixed": 0.035,
+   "Ansari-Bradley": 0.04,
+   "Epps-Singleton": 0.135,
+   "Fligner-Killeen": 0.05,
+   "Levene": 0.04,
+   "Mood": 0.035
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01658500/671",
+  "n": 262,
+  "lowest_share": 0.007633587786259542,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.06,
+   "Kolmogorov-Smirnov": 0.02,
+   "Cramer-von Mises": 0.065,
+   "Cramer-von Mises, fixed": 0.065,
+   "Ansari-Bradley": 0.095,
+   "Epps-Singleton": 0.065,
+   "Fligner-Killeen": 0.065,
+   "Levene": 0.055,
+   "Mood": 0.07
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01658500/671",
+  "n": 262,
+  "lowest_share": 0.007633587786259542,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.035,
+   "Kolmogorov-Smirnov": 0.015,
+   "Cramer-von Mises": 0.695,
+   "Cramer-von Mises, fixed": 0.035,
+   "Ansari-Bradley": 0.05,
+   "Epps-Singleton": 0.125,
+   "Fligner-Killeen": 0.07,
+   "Levene": 0.045,
+   "Mood": 0.05
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01652860/608",
+  "n": 152,
+  "lowest_share": 0.006578947368421052,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.065,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.02,
+   "Cramer-von Mises, fixed": 0.005,
+   "Ansari-Bradley": 1.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.06,
+   "Levene": 0.05,
+   "Mood": 0.055
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 1.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01652860/608",
+  "n": 152,
+  "lowest_share": 0.006578947368421052,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.065,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.705,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.05,
+   "Levene": 0.055,
+   "Mood": 0.02
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 1.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05451210/671",
+  "n": 300,
+  "lowest_share": 0.016666666666666666,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.045,
+   "Kolmogorov-Smirnov": 0.03,
+   "Cramer-von Mises": 0.05,
+   "Cramer-von Mises, fixed": 0.045,
+   "Ansari-Bradley": 0.055,
+   "Epps-Singleton": 0.075,
+   "Fligner-Killeen": 0.245,
+   "Levene": 0.055,
+   "Mood": 0.06
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05451210/671",
+  "n": 300,
+  "lowest_share": 0.016666666666666666,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.05,
+   "Kolmogorov-Smirnov": 0.04,
+   "Cramer-von Mises": 0.055,
+   "Cramer-von Mises, fixed": 0.05,
+   "Ansari-Bradley": 0.06,
+   "Epps-Singleton": 0.135,
+   "Fligner-Killeen": 0.18,
+   "Levene": 0.05,
+   "Mood": 0.05
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01655305/671",
+  "n": 98,
+  "lowest_share": 0.01020408163265306,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.04,
+   "Kolmogorov-Smirnov": 0.015,
+   "Cramer-von Mises": 0.015,
+   "Cramer-von Mises, fixed": 0.015,
+   "Ansari-Bradley": 0.055,
+   "Epps-Singleton": 0.025,
+   "Fligner-Killeen": 0.095,
+   "Levene": 0.07,
+   "Mood": 0.055
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01655305/671",
+  "n": 98,
+  "lowest_share": 0.01020408163265306,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.06,
+   "Kolmogorov-Smirnov": 0.065,
+   "Cramer-von Mises": 0.09,
+   "Cramer-von Mises, fixed": 0.06,
+   "Ansari-Bradley": 0.045,
+   "Epps-Singleton": 0.245,
+   "Fligner-Killeen": 0.095,
+   "Levene": 0.025,
+   "Mood": 0.035
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01628500/608",
+  "n": 67,
+  "lowest_share": 0.014925373134328358,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.065,
+   "Kolmogorov-Smirnov": 0.025,
+   "Cramer-von Mises": 0.065,
+   "Cramer-von Mises, fixed": 0.06,
+   "Ansari-Bradley": 0.02,
+   "Epps-Singleton": 0.07,
+   "Fligner-Killeen": 0.03,
+   "Levene": 0.03,
+   "Mood": 0.055
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01628500/608",
+  "n": 67,
+  "lowest_share": 0.014925373134328358,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.04,
+   "Kolmogorov-Smirnov": 0.015,
+   "Cramer-von Mises": 0.42,
+   "Cramer-von Mises, fixed": 0.04,
+   "Ansari-Bradley": 0.03,
+   "Epps-Singleton": 0.21,
+   "Fligner-Killeen": 0.045,
+   "Levene": 0.035,
+   "Mood": 0.02
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-06609500/671",
+  "n": 113,
+  "lowest_share": 0.008849557522123894,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.03,
+   "Kolmogorov-Smirnov": 0.045,
+   "Cramer-von Mises": 0.04,
+   "Cramer-von Mises, fixed": 0.04,
+   "Ansari-Bradley": 0.055,
+   "Epps-Singleton": 0.025,
+   "Fligner-Killeen": 0.095,
+   "Levene": 0.035,
+   "Mood": 0.045
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-06609500/671",
+  "n": 113,
+  "lowest_share": 0.008849557522123894,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.05,
+   "Kolmogorov-Smirnov": 0.035,
+   "Cramer-von Mises": 0.04,
+   "Cramer-von Mises, fixed": 0.04,
+   "Ansari-Bradley": 0.015,
+   "Epps-Singleton": 0.155,
+   "Fligner-Killeen": 0.08,
+   "Levene": 0.02,
+   "Mood": 0.025
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-06610505/608",
+  "n": 85,
+  "lowest_share": 0.16470588235294117,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.065,
+   "Kolmogorov-Smirnov": 0.025,
+   "Cramer-von Mises": 0.05,
+   "Cramer-von Mises, fixed": 0.035,
+   "Ansari-Bradley": 0.045,
+   "Epps-Singleton": 0.055,
+   "Fligner-Killeen": 0.24,
+   "Levene": 0.02,
+   "Mood": 0.045
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-06610505/608",
+  "n": 85,
+  "lowest_share": 0.16470588235294117,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.06,
+   "Kolmogorov-Smirnov": 0.035,
+   "Cramer-von Mises": 0.4,
+   "Cramer-von Mises, fixed": 0.06,
+   "Ansari-Bradley": 0.055,
+   "Epps-Singleton": 0.19,
+   "Fligner-Killeen": 0.195,
+   "Levene": 0.06,
+   "Mood": 0.055
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-02034000/671",
+  "n": 81,
+  "lowest_share": 0.012345679012345678,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.05,
+   "Kolmogorov-Smirnov": 0.03,
+   "Cramer-von Mises": 0.055,
+   "Cramer-von Mises, fixed": 0.055,
+   "Ansari-Bradley": 0.03,
+   "Epps-Singleton": 0.055,
+   "Fligner-Killeen": 0.025,
+   "Levene": 0.0,
+   "Mood": 0.015
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-02034000/671",
+  "n": 81,
+  "lowest_share": 0.012345679012345678,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.03,
+   "Kolmogorov-Smirnov": 0.02,
+   "Cramer-von Mises": 0.055,
+   "Cramer-von Mises, fixed": 0.02,
+   "Ansari-Bradley": 0.04,
+   "Epps-Singleton": 0.115,
+   "Fligner-Killeen": 0.06,
+   "Levene": 0.07,
+   "Mood": 0.055
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-02041650/608",
+  "n": 300,
+  "lowest_share": 0.0033333333333333335,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.04,
+   "Kolmogorov-Smirnov": 0.035,
+   "Cramer-von Mises": 0.045,
+   "Cramer-von Mises, fixed": 0.045,
+   "Ansari-Bradley": 0.065,
+   "Epps-Singleton": 0.04,
+   "Fligner-Killeen": 0.1,
+   "Levene": 0.025,
+   "Mood": 0.065
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-02041650/608",
+  "n": 300,
+  "lowest_share": 0.0033333333333333335,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.04,
+   "Kolmogorov-Smirnov": 0.025,
+   "Cramer-von Mises": 0.075,
+   "Cramer-von Mises, fixed": 0.03,
+   "Ansari-Bradley": 0.045,
+   "Epps-Singleton": 0.13,
+   "Fligner-Killeen": 0.08,
+   "Levene": 0.075,
+   "Mood": 0.035
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05420500/608",
+  "n": 207,
+  "lowest_share": 0.004830917874396135,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.075,
+   "Kolmogorov-Smirnov": 0.04,
+   "Cramer-von Mises": 0.085,
+   "Cramer-von Mises, fixed": 0.07,
+   "Ansari-Bradley": 0.08,
+   "Epps-Singleton": 0.09,
+   "Fligner-Killeen": 0.16,
+   "Levene": 0.055,
+   "Mood": 0.07
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05420500/608",
+  "n": 207,
+  "lowest_share": 0.004830917874396135,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.05,
+   "Kolmogorov-Smirnov": 0.035,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.045,
+   "Ansari-Bradley": 0.06,
+   "Epps-Singleton": 0.165,
+   "Fligner-Killeen": 0.15,
+   "Levene": 0.025,
+   "Mood": 0.085
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01646305/608",
+  "n": 300,
+  "lowest_share": 0.006666666666666667,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.05,
+   "Kolmogorov-Smirnov": 0.02,
+   "Cramer-von Mises": 0.035,
+   "Cramer-von Mises, fixed": 0.03,
+   "Ansari-Bradley": 0.06,
+   "Epps-Singleton": 0.06,
+   "Fligner-Killeen": 0.045,
+   "Levene": 0.04,
+   "Mood": 0.05
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01646305/608",
+  "n": 300,
+  "lowest_share": 0.006666666666666667,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.06,
+   "Kolmogorov-Smirnov": 0.02,
+   "Cramer-von Mises": 1.0,
+   "Cramer-von Mises, fixed": 0.055,
+   "Ansari-Bradley": 0.025,
+   "Epps-Singleton": 0.12,
+   "Fligner-Killeen": 0.05,
+   "Levene": 0.035,
+   "Mood": 0.02
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01667500/671",
+  "n": 300,
+  "lowest_share": 0.006666666666666667,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.04,
+   "Kolmogorov-Smirnov": 0.02,
+   "Cramer-von Mises": 0.04,
+   "Cramer-von Mises, fixed": 0.03,
+   "Ansari-Bradley": 0.07,
+   "Epps-Singleton": 0.05,
+   "Fligner-Killeen": 0.11,
+   "Levene": 0.045,
+   "Mood": 0.065
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01667500/671",
+  "n": 300,
+  "lowest_share": 0.006666666666666667,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.075,
+   "Kolmogorov-Smirnov": 0.035,
+   "Cramer-von Mises": 0.1,
+   "Cramer-von Mises, fixed": 0.085,
+   "Ansari-Bradley": 0.075,
+   "Epps-Singleton": 0.135,
+   "Fligner-Killeen": 0.13,
+   "Levene": 0.065,
+   "Mood": 0.075
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01664000/671",
+  "n": 68,
+  "lowest_share": 0.014705882352941176,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.045,
+   "Kolmogorov-Smirnov": 0.015,
+   "Cramer-von Mises": 0.045,
+   "Cramer-von Mises, fixed": 0.04,
+   "Ansari-Bradley": 0.04,
+   "Epps-Singleton": 0.06,
+   "Fligner-Killeen": 0.045,
+   "Levene": 0.035,
+   "Mood": 0.04
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-01664000/671",
+  "n": 68,
+  "lowest_share": 0.014705882352941176,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.035,
+   "Kolmogorov-Smirnov": 0.025,
+   "Cramer-von Mises": 0.065,
+   "Cramer-von Mises, fixed": 0.045,
+   "Ansari-Bradley": 0.05,
+   "Epps-Singleton": 0.225,
+   "Fligner-Killeen": 0.06,
+   "Levene": 0.05,
+   "Mood": 0.05
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05418600/671",
+  "n": 111,
+  "lowest_share": 0.009009009009009009,
+  "split": 0.5,
+  "rate": {
+   "Mann-Whitney": 0.055,
+   "Kolmogorov-Smirnov": 0.04,
+   "Cramer-von Mises": 0.055,
+   "Cramer-von Mises, fixed": 0.055,
+   "Ansari-Bradley": 0.03,
+   "Epps-Singleton": 0.025,
+   "Fligner-Killeen": 0.055,
+   "Levene": 0.035,
+   "Mood": 0.045
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ },
+ {
+  "record": "USGS-05418600/671",
+  "n": 111,
+  "lowest_share": 0.009009009009009009,
+  "split": 0.2,
+  "rate": {
+   "Mann-Whitney": 0.025,
+   "Kolmogorov-Smirnov": 0.015,
+   "Cramer-von Mises": 0.02,
+   "Cramer-von Mises, fixed": 0.02,
+   "Ansari-Bradley": 0.045,
+   "Epps-Singleton": 0.145,
+   "Fligner-Killeen": 0.07,
+   "Levene": 0.02,
+   "Mood": 0.065
+  },
+  "no_answer": {
+   "Mann-Whitney": 0.0,
+   "Kolmogorov-Smirnov": 0.0,
+   "Cramer-von Mises": 0.0,
+   "Cramer-von Mises, fixed": 0.0,
+   "Ansari-Bradley": 0.0,
+   "Epps-Singleton": 0.0,
+   "Fligner-Killeen": 0.0,
+   "Levene": 0.0,
+   "Mood": 0.0
+  }
+ }
+]

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Statcrash results</title>
+<meta name="claude:search" content="Results of statcrash, a crash-test tool for statistical methods in Python. A chart shows how often eight SciPy two-sample tests, and one corrected version, give false alarms on real stream nutrient records that were split at random. Below it: the cause and a fix for the Cramér–von Mises fault, an audit of widely used packages, how the tool was checked, and how to run it. Green and white report page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1412);--ink:light-dark(#10211d,#e4eeea);--mute:light-dark(#4b5f59,#9fb3ac);--line:light-dark(#cfdad6,#29403a);--code:light-dark(#eef4f1,#12211d);--bad:light-dark(#c23a24,#ff8672);--link:light-dark(#00604f,#8fdcc4);
+--deep:#00463c;--pale:#e6f5c8;--coral:#ff6f59}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,b.big{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 14px;max-width:22ch}
+h2{font-size:clamp(23px,3vw,30px);line-height:1.12;margin:0 0 12px;max-width:26ch}
+p{margin:0 0 12px;max-width:66ch}a{color:var(--link)}
+.in{max-width:1120px;margin:auto;padding:0 20px}
+header{background:var(--deep);color:#fff;padding:40px 0 0}
+header p{color:#d5e6df}
+.pick span{display:flex;gap:6px}.pick{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;margin:20px 0 6px}
+.pick button{font:600 14px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #6f9c90;background:none;color:#fff;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--pale);color:#10211d;border-color:var(--pale)}
+:focus-visible{outline:3px solid #ffb3a6;outline-offset:2px}
+.fig{position:relative}svg{display:block;width:100%;overflow:visible}
+svg text{font:14px Inter,system-ui,sans-serif;fill:#fff}svg .q{fill:#b7cfc6;font-size:13px}svg .m{font-weight:600}
+#tip{position:absolute;pointer-events:none;background:#fff;color:#10211d;font-size:13px;line-height:1.4;padding:8px 10px;border-radius:6px;max-width:230px;display:none;z-index:2}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;border-top:1px solid #3d7568;margin-top:18px;padding:20px 0 28px}
+.row b{display:block;font-size:32px;line-height:1.1;color:var(--pale)}.row span{font-size:14px;color:#d5e6df}
+section{padding:44px 0 34px;border-top:1px solid var(--line)}header+section{border:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}th{font-weight:600;color:var(--mute);font-size:14px}
+td.bad{color:var(--bad);font-weight:600}
+.note{color:var(--mute);font-size:14px}table+p,.scroll+p{margin-top:12px}
+pre{background:var(--code);padding:16px;border-radius:8px;font-size:13.5px;line-height:1.5;margin:0 0 12px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+details{margin:10px 0 18px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;text-decoration:underline}
+header details{color:#fff}header th,header td{border-color:#3d7568;color:#fff}
+li{margin-bottom:7px;max-width:70ch}ul{padding-left:20px;margin:0}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}pre code{overflow-wrap:normal}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr);gap:20px}}
+@media(max-width:600px){table{font-size:14px}.scroll .name{position:sticky;left:0;width:36vw;background:var(--bg)}header .scroll .name{background:var(--deep)}.row{gap:14px}.row b{font-size:25px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-weight:400}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<header><div class="in">
+<h1>A standard SciPy test cried wolf 60% of the time on real stream data. A small fix brings it to 3%</h1>
+<p>Orthophosphate and ammonia records from USGS stream sites were each split in two at random, 200 times over. There is no difference to find, so a sound test should say “significant” about 5% of the time. Each dot is one record, the white bar is their average, and the diamond is what statcrash found on made-up data alone.</p>
+<div class="pick"><span role="group" aria-label="Which records"><button data-g="0" data-v="0">Virginia and Iowa</button><button data-g="0" data-v="1">Ohio</button></span><span role="group" aria-label="How each record was split"><button data-g="1" data-v="3">Split 20 / 80</button><button data-g="1" data-v="4">Split 50 / 50</button></span></div>
+<div class="fig"><svg id="c" role="img" aria-label="False-alarm rate of eight SciPy tests, and one corrected test, on stream records. The averages are in the table below."></svg><div id="tip"></div></div>
+<details><summary>Show the averages as a table</summary><div class="scroll"><table><thead><tr><th>Test, mean false alarms</th><th>Made-up data</th><th>Virginia, Iowa 20/80</th><th>Virginia, Iowa 50/50</th><th>Ohio 20/80</th><th>Ohio 50/50</th></tr></thead><tbody id="tb"></tbody></table></div></details>
+<div class="row">@@FIGURES@@</div>
+</div></header>
+@@BODY@@
+<script>{
+const T=@@TESTS@@,P=@@PRED@@,D=@@RECORDS@@; // P: average on made-up data. // D: Virginia and Iowa, then Ohio; each row is [record, samples, share at lowest value, [rates 20/80], [rates 50/50]]
+const svg=document.getElementById('c'),tip=document.getElementById('tip'),pick=[0,3];
+const mean=(R,i,k)=>R.reduce((s,r)=>s+r[k][i],0)/R.length,top=(R,i,k)=>Math.max(...R.map(r=>r[k][i]));
+const order=T.map((_,i)=>i).sort((a,b)=>mean(D[0],b,3)-mean(D[0],a,3));
+const pc=v=>(v*100).toFixed(v<.0995?1:0)+'%';
+document.getElementById('tb').innerHTML=order.map(i=>`<tr><td class="name">${T[i]}</td><td>${pc(P[i])}</td>`+D.map(R=>[3,4].map(k=>`<td>${pc(mean(R,i,k))}</td>`).join('')).join('')+'</tr>').join('');
+const draw=()=>{const R=D[pick[0]],k=pick[1],W=svg.clientWidth;if(!W)return;const nar=W<620,L=nar?8:196,E=W-(nar?12:20),rh=nar?52:42,t0=28,H=t0+rh*T.length+26;
+svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';const x=v=>L+(E-L)*v;let s='';
+for(const g of nar?[0,.25,.5,.75,1]:[0,.2,.4,.6,.8,1])s+=`<line x1="${x(g)}" x2="${x(g)}" y1="${t0}" y2="${H-24}" stroke="#2a6a5c"/><text class="q" x="${x(g)}" y="${H-6}" text-anchor="${g==1?'end':g==0&&nar?'start':'middle'}">${g*100}%</text>`;
+s+=`<line x1="${x(.05)}" x2="${x(.05)}" y1="${t0-6}" y2="${H-24}" stroke="#e6f5c8" stroke-width="2"/><text class="q" x="${x(.05)+6}" y="${t0-10}">5%, the promised rate</text>`;
+order.forEach((i,r)=>{const y=t0+rh*r+(nar?36:rh/2),m=mean(R,i,k),bad=m>.075,c=bad?'#ff6f59':'#e6f5c8',seen={};
+s+=nar?`<text class="m" x="${L}" y="${y-15}">${T[i]}, mean ${pc(m)}</text>`:`<text class="m" x="${L-16}" y="${y-1}" text-anchor="end">${T[i]}</text><text class="q" x="${L-16}" y="${y+15}" text-anchor="end">mean ${pc(m)}</text>`;
+R.forEach((d,j)=>{const v=d[k][i],b=Math.round(x(v)/7),q=seen[b]=(seen[b]||0)+1,o=(q%2?-1:1)*Math.floor(q/2)*3.2,l=nar?8:15;
+s+=`<circle cx="${x(v)}" cy="${y+Math.max(-l,Math.min(l,o))}" r="4" fill="${c}" fill-opacity=".8" stroke="#00463c" data-i="${i}" data-j="${j}"/>`});
+s+=`<line x1="${x(m)}" x2="${x(m)}" y1="${y-(nar?11:16)}" y2="${y+(nar?11:16)}" stroke="#fff" stroke-width="3"/>`;const px=x(P[i]);s+=`<path d="M${px-7} ${y}L${px} ${y-8}L${px+7} ${y}L${px} ${y+8}Z" fill="#00463c" stroke="#fff" stroke-width="2"/>`});
+svg.innerHTML=s};
+const show=e=>{const b=svg.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top;let best=null,d=16;
+for(const c of svg.querySelectorAll('circle')){const q=Math.hypot(c.getAttribute('cx')-px,c.getAttribute('cy')-py);if(q<d){d=q;best=c}}
+if(!best){tip.style.display='none';return}
+const r=D[pick[0]][best.dataset.j],i=best.dataset.i,k=pick[1];tip.innerHTML=`<strong>${pc(r[k][i])}</strong> false alarms, ${T[i]}<br>${r[0].replace('/00671',' orthophosphate').replace('/671',' orthophosphate').replace('/00608',' ammonia').replace('/608',' ammonia')}<br>${r[1]} samples, ${Math.round(r[2]*100)}% at the lowest value`;
+tip.style.display='block';tip.style.left=Math.max(0,Math.min(px+12,b.width-235))+'px';tip.style.top=(py+14)+'px'};
+svg.addEventListener('pointermove',show);svg.addEventListener('pointerdown',show);svg.addEventListener('pointerleave',()=>tip.style.display='none');
+const bs=[...document.querySelectorAll('.pick button')],mark=()=>bs.forEach(b=>b.setAttribute('aria-pressed',pick[b.dataset.g]==b.dataset.v));
+bs.forEach(b=>b.onclick=()=>{pick[b.dataset.g]=+b.dataset.v;mark();draw()});mark();
+const ro=new ResizeObserver(draw);ro.observe(svg);
+}</script></body></html>

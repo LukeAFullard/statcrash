@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Statcrash results</title>
+<meta name="claude:search" content="Results of statcrash, a crash-test tool for statistical methods in Python. A chart shows how often eight SciPy two-sample tests, and one corrected version, give false alarms on real stream nutrient records that were split at random. Below it: the cause and a fix for the Cramér–von Mises fault, an audit of widely used packages, how the tool was checked, and how to run it. Green and white report page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1412);--ink:light-dark(#10211d,#e4eeea);--mute:light-dark(#4b5f59,#9fb3ac);--line:light-dark(#cfdad6,#29403a);--code:light-dark(#eef4f1,#12211d);--bad:light-dark(#c23a24,#ff8672);--link:light-dark(#00604f,#8fdcc4);
+--deep:#00463c;--pale:#e6f5c8;--coral:#ff6f59}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,b.big{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 14px;max-width:22ch}
+h2{font-size:clamp(23px,3vw,30px);line-height:1.12;margin:0 0 12px;max-width:26ch}
+p{margin:0 0 12px;max-width:66ch}a{color:var(--link)}
+.in{max-width:1120px;margin:auto;padding:0 20px}
+header{background:var(--deep);color:#fff;padding:40px 0 0}
+header p{color:#d5e6df}
+.pick span{display:flex;gap:6px}.pick{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;margin:20px 0 6px}
+.pick button{font:600 14px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #6f9c90;background:none;color:#fff;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--pale);color:#10211d;border-color:var(--pale)}
+:focus-visible{outline:3px solid #ffb3a6;outline-offset:2px}
+.fig{position:relative}svg{display:block;width:100%;overflow:visible}
+svg text{font:14px Inter,system-ui,sans-serif;fill:#fff}svg .q{fill:#b7cfc6;font-size:13px}svg .m{font-weight:600}
+#tip{position:absolute;pointer-events:none;background:#fff;color:#10211d;font-size:13px;line-height:1.4;padding:8px 10px;border-radius:6px;max-width:230px;display:none;z-index:2}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;border-top:1px solid #3d7568;margin-top:18px;padding:20px 0 28px}
+.row b{display:block;font-size:32px;line-height:1.1;color:var(--pale)}.row span{font-size:14px;color:#d5e6df}
+section{padding:44px 0 34px;border-top:1px solid var(--line)}header+section{border:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}th{font-weight:600;color:var(--mute);font-size:14px}
+td.bad{color:var(--bad);font-weight:600}
+.note{color:var(--mute);font-size:14px}table+p,.scroll+p{margin-top:12px}
+pre{background:var(--code);padding:16px;border-radius:8px;font-size:13.5px;line-height:1.5;margin:0 0 12px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+details{margin:10px 0 18px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;text-decoration:underline}
+header details{color:#fff}header th,header td{border-color:#3d7568;color:#fff}
+li{margin-bottom:7px;max-width:70ch}ul{padding-left:20px;margin:0}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}pre code{overflow-wrap:normal}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr);gap:20px}}
+@media(max-width:600px){table{font-size:14px}.scroll .name{position:sticky;left:0;width:36vw;background:var(--bg)}header .scroll .name{background:var(--deep)}.row{gap:14px}.row b{font-size:25px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-weight:400}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<header><div class="in">
+<h1>A standard SciPy test cried wolf 60% of the time on real stream data. A small fix brings it to 3%</h1>
+<p>Orthophosphate and ammonia records from USGS stream sites were each split in two at random, 200 times over. There is no difference to find, so a sound test should say “significant” about 5% of the time. Each dot is one record, the white bar is their average, and the diamond is what statcrash found on made-up data alone.</p>
+<div class="pick"><span role="group" aria-label="Which records"><button data-g="0" data-v="0">Virginia and Iowa</button><button data-g="0" data-v="1">Ohio</button></span><span role="group" aria-label="How each record was split"><button data-g="1" data-v="3">Split 20 / 80</button><button data-g="1" data-v="4">Split 50 / 50</button></span></div>
+<div class="fig"><svg id="c" role="img" aria-label="False-alarm rate of eight SciPy tests, and one corrected test, on stream records. The averages are in the table below."></svg><div id="tip"></div></div>
+<details><summary>Show the averages as a table</summary><div class="scroll"><table><thead><tr><th>Test, mean false alarms</th><th>Made-up data</th><th>Virginia, Iowa 20/80</th><th>Virginia, Iowa 50/50</th><th>Ohio 20/80</th><th>Ohio 50/50</th></tr></thead><tbody id="tb"></tbody></table></div></details>
+<div class="row"><div><b>97%</b><span>of planted faults that matter were found, in a set never used for tuning</span></div>
+<div><b>0 of 300</b><span>runs on provably sound methods ended in an accusation</span></div>
+<div><b>82</b><span>methods and settings checked in SciPy, statsmodels, pingouin, pyMannKendall and scikit-posthocs</span></div></div>
+</div></header>
+<section><div class="in two"><div>
+<h2>Point it at a function that returns a p-value</h2>
+<p>statcrash works out what the function tests, then hunts for realistic data with nothing to find where it still says “significant”. It boils each failure down to its simplest cause, confirms it on fresh data, and shows a small data set you can check by hand.</p>
+<p>The usual check of a new test is one simulation: normal data, 30 per group. The Cramér–von Mises test passes that easily. It fails once values are tied and the groups differ in size, which is ordinary for water-quality data.</p>
+</div><div>
+<pre><code id="use">import statcrash as sc
+
+print(sc.crash_test(my_test))  # hunt, report
+sc.assert_calibrated(my_test)  # for a test suite
+exact = sc.repair(my_test)     # corrected version
+sc.scan(my_module)             # every test in it</code></pre>
+<p class="note">Needs only numpy. <code>repair</code> uses permutation, so it does not suit series with memory.</p>
+</div></div></section>
+
+<section><div class="in two"><div>
+<h2>Why Cramér–von Mises fails, and the fix</h2>
+<p>SciPy computes the statistic with a shortcut that is only correct when no values are tied. With ties it adds spurious terms. They cancel when the groups are the same size and grow when they are not. SciPy’s documentation says ties make this p-value “likely to be conservative”; here they do the opposite.</p>
+<p>Computing the statistic from its definition, with ties counted at their midpoint, fixes it. Without ties the answer is identical to SciPy’s.</p>
+<p>A related fault in the exact version, used when both groups have 20 values or fewer, is <a href="https://github.com/scipy/scipy/issues/26849">already reported</a>. I found no report of this one, which affects larger groups. A draft report is in the package and has not been posted.</p>
+</div><div><table class=""><thead><tr><th>Group sizes</th><th>Values tied</th><th>SciPy now</th><th>Fixed</th></tr></thead><tbody><tr><td>100 / 40</td><td>0%</td><td>6.1%</td><td>6.1%</td></tr><tr><td>100 / 40</td><td>30%</td><td class=bad>40.6%</td><td>4.5%</td></tr><tr><td>100 / 40</td><td>50%</td><td class=bad>100.0%</td><td>2.1%</td></tr><tr><td>100 / 40</td><td>70%</td><td class=bad>100.0%</td><td>0.3%</td></tr><tr><td>70 / 70</td><td>0%</td><td>4.9%</td><td>4.9%</td></tr><tr><td>70 / 70</td><td>30%</td><td>5.3%</td><td>4.3%</td></tr><tr><td>70 / 70</td><td>50%</td><td>4.4%</td><td>2.6%</td></tr><tr><td>70 / 70</td><td>70%</td><td>2.8%</td><td>0.5%</td></tr></tbody></table><p class="note">False alarms at the 5% level, 2,000 simulated data sets per row. The tied values sit at the bottom, like results below a detection limit.</p></div></div></section>
+
+<section><div class="in two"><div>
+<h2>MannKS and tide_lite came out well</h2>
+<p><strong>MannKS 0.8.1.</strong> No problem was found in <code>trend_test</code>, its non-detect handling, the LWP setting or <code>seasonal_trend_test</code>. <code>check_seasonality</code> is overcautious when most values are tied.</p>
+<p><strong>tide_lite.</strong> It keeps to its stated 5% (5.2% on average). At the 1% level it flags about 4% to 5% of ordinary years when the data are heavy-tailed. Its METHODS page already says so, which statcrash did not know.</p>
+</div><div>
+<h2>Autocorrelation defeats most trend tests</h2>
+<p>Values that resemble the ones before them can look like a trend. With autocorrelation of 0.8, MannKS’s block bootstrap still gives 19% false alarms. pyMannKendall’s trend-free pre-whitening gives 66%, worse than no correction at all.</p>
+<p>Plain pre-whitening holds up here because this is exactly the kind of memory it assumes. With two other kinds it gave 18% and 30%.</p>
+</div></div><div class="in">
+<div class="scroll"><table class=""><thead><tr><th>Method</th><th>No memory</th><th>0.2</th><th>0.4</th><th>0.6</th><th>0.8</th><th>Real trend found</th></tr></thead><tbody><tr><td class="name">pyMannKendall yue_wang</td><td class=bad>47%</td><td class=bad>46%</td><td class=bad>49%</td><td class=bad>51%</td><td class=bad>55%</td><td>99%</td></tr><tr><td class="name">pyMannKendall trend_free_pre_whitening</td><td>5.5%</td><td class=bad>10%</td><td class=bad>23%</td><td class=bad>44%</td><td class=bad>66%</td><td>84%</td></tr><tr><td class="name">No correction</td><td>3.8%</td><td>9.2%</td><td class=bad>19%</td><td class=bad>35%</td><td class=bad>51%</td><td>85%</td></tr><tr><td class="name">pyMannKendall hamed_rao</td><td>8.5%</td><td>9.3%</td><td class=bad>13%</td><td class=bad>20%</td><td class=bad>26%</td><td>86%</td></tr><tr><td class="name">MannKS yue_wang</td><td>3.3%</td><td>7.2%</td><td class=bad>12%</td><td class=bad>18%</td><td class=bad>28%</td><td>83%</td></tr><tr><td class="name">pyMannKendall yue_wang, lag=1</td><td>5.8%</td><td>5.5%</td><td>8.3%</td><td class=bad>16%</td><td class=bad>32%</td><td>86%</td></tr><tr><td class="name">MannKS block_bootstrap</td><td>6.0%</td><td>6.2%</td><td>8.8%</td><td class=bad>12%</td><td class=bad>19%</td><td>86%</td></tr><tr><td class="name">MannKS auto</td><td>4.2%</td><td>6.8%</td><td>8.7%</td><td class=bad>12%</td><td class=bad>19%</td><td>85%</td></tr><tr><td class="name">pyMannKendall pre_whitening</td><td>4.8%</td><td>4.0%</td><td>4.7%</td><td>5.7%</td><td>6.3%</td><td>81%</td></tr></tbody></table></div>
+<p class="note">Share of trend-free monthly series called a trend at the 5% level, by lag-1 autocorrelation. 120 months, 600 series per column. The last column is a real rise of 1 SD over the record, without autocorrelation. Rates above 10% are marked.</p>
+<p><strong>A lead for MannKS.</strong> Rebuilding series from a fitted lag-1 model, instead of from blocks, cut false alarms at 0.8 from 19% to 8.0% and found more real trends than pre-whitening (88% against 76% in one case). It fails on other kinds of memory too, so it is an idea to develop, not a fix. The sketch is <code>audit/sieve_idea.py</code>.</p>
+</div></section>
+
+<section><div class="in">
+<h2>What else turned up in widely used packages</h2>
+<p>Of 82 methods and settings, 42 had no problem, 9 were safe but overcautious, 13 failed only in particular corners, 2 gave a different answer when only the units changed, and 16 gave too many false alarms more widely. These are the ones worth knowing about.</p>
+<table class="stack"><thead><tr><th>Method</th><th>On average</th><th>Where it goes wrong</th><th>Already known?</th></tr></thead><tbody><tr><td>SciPy <code>cramervonmises_2samp</code></td><td>39%</td><td>Ties with groups of different size</td><td>Only for small groups</td></tr><tr><td>pyMannKendall <code>yue_wang_modification_test</code></td><td>32%</td><td>Everywhere, even on plain random data, unless <code>lag=1</code> is set</td><td><a href="https://github.com/mmhs013/pyMannKendall/issues/41">Reported</a>, open</td></tr><tr><td>SciPy <code>epps_singleton_2samp</code></td><td>16%</td><td>Small or lopsided groups: 35% with 50 against 8, and still 16% with 30 against 120</td><td>In part: the documentation advises 25 or more per group</td></tr><tr><td>SciPy <code>ansari</code></td><td>12%</td><td>Many ties with groups of different size</td><td><a href="https://github.com/scipy/scipy/issues/26264">Reported</a>, open</td></tr><tr><td>SciPy <code>fligner</code></td><td>12%</td><td>About half the values at a detection limit (62% with three groups of 50), or strong skew (15%)</td><td>No report found in a short search</td></tr><tr><td>statsmodels <code>bds</code></td><td>12%</td><td>Short series: 22% with 50 values</td><td>Not checked</td></tr><tr><td>SciPy <code>shapiro</code></td><td>13%</td><td>Rounding: it rejects 98% of normal samples of 120 values rounded to 0.5 SD</td><td>A limit, not a fault: rounded values are not strictly normal</td></tr><tr><td>SciPy <code>chatterjeexi</code></td><td>4.5%</td><td>Ties in x: the answer depends on row order. In a file sorted by y, unrelated data were “significant” every time at 100 rows</td><td>Documented</td></tr></tbody></table>
+<p class="note">“On average” is the false-alarm rate over random mixtures of size, shape, rounding and non-detects, at the 5% level.</p>
+</div></section>
+
+<section><div class="in two"><div>
+<h2>How the tool itself was tested</h2>
+<p>Correct tests were broken one small edit at a time. An edit matters if it changes the verdict on more than 2% of data sets with nothing to find.</p>
+<table class=""><thead><tr><th>Set</th><th>Faults that matter</th><th>Found by the usual check</th><th>Found by statcrash</th></tr></thead><tbody><tr><td>Used while building it</td><td>153</td><td>129 (84%)</td><td>142 (93%)</td></tr><tr><td>Held out</td><td>149</td><td>127 (85%)</td><td>145 (97%)</td></tr></tbody></table>
+<p>The average rate shown by the diamonds was added after I had seen the Ohio results. Virginia and Iowa were downloaded after that, as a fair check.</p>
+</div><div>
+<h2>What it cannot tell you</h2>
+<ul>
+<li>“No problem found” covers the kinds of data tried. It is not proof.</li>
+<li>Small excesses are let through: a 6% false-alarm rate is not reported.</li>
+<li>It checks power only crudely, so a test that is 10% less sensitive passes.</li>
+<li>Slow functions are out of reach. FractalGTA’s test takes about 3 seconds a call and was not checked.</li>
+<li>Nothing was compared with R directly, because R could not be installed here.</li>
+</ul>
+</div></div></section>
+<section><div class="in"><p class="note">Stream data: <a href="https://www.waterqualitydata.us/">Water Quality Portal</a>, USGS records of orthophosphate and ammonia, 2005 to 2020, at least 60 samples each. Versions: SciPy 1.18.1, pyMannKendall 1.4.3. “Too many” means above 7.5% at the 5% level (Bradley’s liberal criterion) or above 2% at the 1% level.</p></div></section>
+<script>{
+const T=["Mann–Whitney", "Kolmogorov–Smirnov", "Cramér–von Mises", "Cramér–von Mises, fixed", "Ansari–Bradley", "Epps–Singleton", "Fligner–Killeen", "Levene", "Mood"],P=[0.0518, 0.031, 0.3317, 0.0409, 0.1238, 0.1986, 0.076, 0.0459, 0.0479],D=[
+[["USGS 01674000/671",69,0.01,[0.04,0.025,0.09,0.035,0.055,0.245,0.065,0.035,0.045],[0.04,0.015,0.055,0.045,0.055,0.065,0.07,0.07,0.055]],
+["USGS 01674182/608",166,0.04,[0.03,0.01,1.0,0.025,0.05,0.135,0.065,0.05,0.055],[0.035,0.0,0.03,0.015,0.05,0.04,0.06,0.055,0.03]],
+["USGS 02035000/671",300,0.06,[0.055,0.01,0.835,0.025,0.05,0.085,0.065,0.045,0.04],[0.06,0.025,0.04,0.04,0.055,0.05,0.045,0.04,0.065]],
+["USGS 01664000/608",68,0.16,[0.035,0.015,0.54,0.035,0.035,0.18,0.07,0.045,0.055],[0.06,0.01,0.06,0.055,0.045,0.06,0.085,0.06,0.05]],
+["USGS 05451210/608",300,0.01,[0.04,0.01,1.0,0.02,0.1,0.115,0.065,0.045,0.04],[0.045,0.01,0.045,0.03,0.59,0.04,0.055,0.05,0.055]],
+["USGS 01673000/608",300,0.0,[0.045,0.035,0.09,0.06,0.075,0.12,0.055,0.06,0.06],[0.05,0.03,0.05,0.05,0.04,0.025,0.06,0.03,0.055]],
+["USGS 06810000/671",114,0.01,[0.06,0.055,0.07,0.07,0.035,0.155,0.06,0.06,0.045],[0.04,0.03,0.035,0.035,0.05,0.06,0.055,0.05,0.045]],
+["USGS 02034000/608",81,0.05,[0.03,0.005,0.62,0.025,0.015,0.175,0.055,0.04,0.02],[0.05,0.005,0.055,0.035,0.04,0.06,0.04,0.05,0.05]],
+["USGS 05420500/671",207,0.0,[0.035,0.04,0.045,0.04,0.055,0.12,0.08,0.035,0.07],[0.055,0.05,0.055,0.055,0.06,0.045,0.06,0.055,0.035]],
+["USGS 01653844/608",98,0.01,[0.04,0.015,1.0,0.015,0.11,0.19,0.115,0.075,0.07],[0.065,0.005,0.045,0.015,0.475,0.05,0.06,0.045,0.04]],
+["USGS 01654000/608",158,0.04,[0.06,0.03,1.0,0.035,0.045,0.125,0.07,0.06,0.05],[0.05,0.01,0.06,0.04,0.095,0.055,0.05,0.065,0.08]],
+["USGS 01645745/671",163,0.03,[0.045,0.015,1.0,0.025,0.03,0.115,0.0,0.09,0.04],[0.035,0.03,0.055,0.015,0.07,0.065,0.0,0.0,0.06]],
+["USGS 01646305/671",300,0.01,[0.05,0.04,0.055,0.045,0.09,0.135,0.085,0.07,0.09],[0.05,0.035,0.06,0.06,0.055,0.045,0.065,0.04,0.06]],
+["USGS 01674500/671",300,0.02,[0.04,0.01,1.0,0.03,0.04,0.14,0.05,0.055,0.05],[0.065,0.01,0.065,0.04,0.055,0.05,0.055,0.055,0.05]],
+["USGS 01653844/671",99,0.02,[0.03,0.035,0.735,0.02,0.06,0.18,0.06,0.03,0.05],[0.05,0.01,0.045,0.04,0.03,0.045,0.04,0.04,0.025]],
+["USGS 01628500/671",67,0.01,[0.045,0.065,0.06,0.05,0.06,0.165,0.075,0.045,0.04],[0.065,0.025,0.055,0.055,0.05,0.075,0.095,0.05,0.05]],
+["USGS 02035000/608",300,0.07,[0.06,0.015,0.885,0.05,0.025,0.1,0.09,0.06,0.02],[0.04,0.02,0.04,0.04,0.04,0.04,0.125,0.025,0.045]],
+["USGS 05422000/608",113,0.01,[0.05,0.02,1.0,0.03,0.035,0.185,0.075,0.06,0.045],[0.05,0.005,0.055,0.045,0.045,0.07,0.135,0.045,0.055]],
+["USGS 0165694286/671",152,0.02,[0.055,0.015,1.0,0.03,0.04,0.05,0.085,0.01,0.045],[0.05,0.015,0.055,0.03,0.055,0.04,0.065,0.005,0.05]],
+["USGS 01653717/608",152,0.01,[0.04,0.01,1.0,0.005,0.075,0.09,0.11,0.075,0.055],[0.05,0.02,0.04,0.015,0.285,0.055,0.055,0.055,0.05]],
+["USGS 05471032/608",160,0.01,[0.045,0.03,0.07,0.035,0.04,0.26,0.165,0.045,0.045],[0.03,0.005,0.03,0.03,0.055,0.065,0.165,0.035,0.05]],
+["USGS 01657394/671",153,0.01,[0.04,0.03,1.0,0.04,0.055,0.06,0.04,0.035,0.045],[0.045,0.05,0.06,0.045,0.045,0.045,0.045,0.03,0.03]],
+["USGS 01634000/608",300,0.13,[0.08,0.02,1.0,0.045,0.055,0.1,0.085,0.035,0.045],[0.07,0.02,0.05,0.035,0.05,0.035,0.18,0.025,0.05]],
+["USGS 01646580/608",300,0.0,[0.06,0.01,1.0,0.05,0.095,0.1,0.065,0.06,0.045],[0.04,0.01,0.025,0.02,0.225,0.015,0.035,0.055,0.04]],
+["USGS 05490500/608",251,0.0,[0.04,0.005,1.0,0.025,0.055,0.125,0.075,0.05,0.045],[0.035,0.015,0.03,0.015,0.095,0.05,0.035,0.065,0.035]],
+["USGS 0164425950/608",93,0.01,[0.075,0.0,1.0,0.0,0.58,0.0,0.05,0.045,0.04],[0.06,0.0,0.0,0.0,1.0,0.0,0.04,0.04,0.045]],
+["USGS 05465500/608",263,0.01,[0.06,0.015,1.0,0.025,0.055,0.175,0.07,0.05,0.05],[0.035,0.005,0.04,0.02,0.15,0.03,0.015,0.01,0.025]],
+["USGS 01671020/608",278,0.1,[0.025,0.01,1.0,0.015,0.05,0.07,0.05,0.04,0.06],[0.055,0.015,0.06,0.035,0.08,0.04,0.055,0.05,0.04]],
+["USGS 01669520/608",186,0.25,[0.055,0.01,1.0,0.03,0.04,0.095,0.085,0.04,0.065],[0.025,0.005,0.05,0.015,0.125,0.025,0.04,0.045,0.045]],
+["USGS 06485500/608",67,0.01,[0.025,0.015,0.885,0.015,0.055,0.275,0.145,0.055,0.04],[0.025,0.01,0.035,0.015,0.035,0.065,0.14,0.02,0.025]],
+["USGS 02039500/608",69,0.1,[0.035,0.0,0.99,0.025,0.055,0.205,0.055,0.06,0.075],[0.045,0.005,0.035,0.02,0.03,0.04,0.04,0.035,0.04]],
+["USGS 01658500/608",262,0.13,[0.02,0.0,1.0,0.01,0.035,0.04,0.045,0.035,0.045],[0.065,0.015,0.08,0.05,0.105,0.085,0.065,0.065,0.055]],
+["USGS 06610505/671",114,0.01,[0.055,0.045,0.05,0.05,0.03,0.13,0.07,0.02,0.015],[0.025,0.025,0.03,0.03,0.055,0.055,0.09,0.06,0.075]],
+["USGS 05451080/608",85,0.07,[0.04,0.015,1.0,0.035,0.03,0.24,0.12,0.04,0.035],[0.045,0.015,0.045,0.03,0.035,0.03,0.14,0.01,0.03]],
+["USGS 05418600/608",111,0.01,[0.055,0.03,1.0,0.03,0.04,0.25,0.15,0.025,0.04],[0.055,0.025,0.045,0.035,0.06,0.065,0.15,0.035,0.06]],
+["USGS 05412500/671",110,0.02,[0.045,0.05,0.055,0.055,0.04,0.235,0.1,0.045,0.065],[0.04,0.02,0.03,0.03,0.055,0.035,0.055,0.035,0.035]],
+["USGS 01653717/671",152,0.05,[0.065,0.045,1.0,0.04,0.02,0.06,0.085,0.045,0.03],[0.03,0.01,0.035,0.01,0.025,0.015,0.07,0.005,0.02]],
+["USGS 06607500/671",113,0.12,[0.035,0.025,0.06,0.035,0.04,0.14,0.065,0.02,0.045],[0.03,0.02,0.035,0.03,0.035,0.045,0.065,0.03,0.015]],
+["USGS 01668000/671",300,0.03,[0.065,0.045,0.155,0.065,0.05,0.16,0.125,0.04,0.045],[0.025,0.02,0.035,0.03,0.045,0.05,0.1,0.045,0.055]],
+["USGS 05490500/671",251,0.02,[0.035,0.025,0.025,0.025,0.04,0.15,0.055,0.045,0.055],[0.04,0.035,0.04,0.04,0.04,0.07,0.065,0.07,0.055]],
+["USGS 01645940/671",163,0.01,[0.065,0.045,1.0,0.035,0.045,0.085,0.11,0.035,0.025],[0.055,0.03,0.065,0.045,0.04,0.035,0.125,0.05,0.035]],
+["USGS 01632900/608",227,0.08,[0.04,0.005,1.0,0.02,0.055,0.15,0.1,0.05,0.065],[0.075,0.02,0.07,0.06,0.05,0.07,0.075,0.035,0.065]],
+["USGS 01655305/608",98,0.01,[0.06,0.01,1.0,0.0,0.075,0.15,0.06,0.095,0.03],[0.085,0.005,0.025,0.0,0.75,0.05,0.055,0.0,0.04]],
+["USGS 01674182/671",166,0.02,[0.045,0.02,0.24,0.035,0.065,0.105,0.07,0.05,0.055],[0.05,0.025,0.065,0.055,0.06,0.06,0.06,0.055,0.065]],
+["USGS 02024752/671",123,0.02,[0.055,0.015,0.15,0.04,0.02,0.165,0.025,0.015,0.025],[0.035,0.015,0.04,0.025,0.06,0.04,0.06,0.05,0.05]],
+["USGS 05471032/671",158,0.07,[0.045,0.045,0.175,0.055,0.055,0.22,0.115,0.025,0.07],[0.045,0.02,0.055,0.05,0.06,0.07,0.125,0.04,0.055]],
+["USGS 01657322/608",153,0.01,[0.06,0.005,1.0,0.005,0.795,0.0,0.055,0.055,0.055],[0.035,0.0,0.0,0.0,1.0,0.0,0.045,0.04,0.055]],
+["USGS 02037618/671",279,0.05,[0.06,0.02,0.305,0.05,0.06,0.115,0.08,0.085,0.07],[0.065,0.015,0.055,0.055,0.06,0.065,0.055,0.055,0.05]],
+["USGS 01621050/608",186,0.1,[0.04,0.025,0.78,0.04,0.065,0.195,0.175,0.03,0.065],[0.05,0.02,0.04,0.035,0.04,0.06,0.24,0.045,0.04]],
+["USGS 01657394/608",153,0.01,[0.05,0.005,1.0,0.005,0.73,0.0,0.045,0.035,0.045],[0.05,0.0,0.02,0.0,1.0,0.0,0.035,0.04,0.035]],
+["USGS 05474000/671",113,0.01,[0.02,0.05,0.04,0.035,0.035,0.13,0.035,0.055,0.035],[0.025,0.05,0.045,0.045,0.09,0.075,0.05,0.005,0.075]],
+["USGS 02024752/608",122,0.08,[0.06,0.01,1.0,0.035,0.03,0.07,0.03,0.015,0.04],[0.09,0.02,0.085,0.045,0.045,0.06,0.035,0.015,0.045]],
+["USGS 01654500/671",280,0.01,[0.055,0.03,0.35,0.04,0.07,0.13,0.045,0.05,0.05],[0.04,0.03,0.04,0.04,0.03,0.045,0.03,0.02,0.05]],
+["USGS 01645704/608",300,0.0,[0.065,0.025,1.0,0.04,0.05,0.165,0.14,0.07,0.07],[0.045,0.005,0.04,0.02,0.04,0.025,0.13,0.05,0.045]],
+["USGS 0204309906/608",160,0.01,[0.065,0.06,0.08,0.07,0.04,0.17,0.095,0.04,0.04],[0.04,0.035,0.05,0.05,0.015,0.055,0.095,0.02,0.025]],
+["USGS 06609500/608",113,0.01,[0.03,0.015,0.965,0.03,0.035,0.19,0.25,0.05,0.06],[0.055,0.035,0.05,0.04,0.045,0.075,0.36,0.05,0.035]],
+["USGS 01652860/671",152,0.01,[0.065,0.02,1.0,0.015,0.03,0.09,0.03,0.04,0.03],[0.05,0.02,0.065,0.025,0.18,0.07,0.065,0.065,0.035]],
+["USGS 01667500/608",300,0.06,[0.035,0.01,1.0,0.025,0.045,0.115,0.045,0.025,0.04],[0.05,0.015,0.05,0.03,0.12,0.075,0.055,0.05,0.07]],
+["USGS 0165690673/608",152,0.01,[0.035,0.0,1.0,0.0,0.24,0.17,0.06,0.055,0.05],[0.04,0.005,0.03,0.005,0.985,0.03,0.04,0.03,0.03]],
+["USGS 0165694286/608",152,0.01,[0.06,0.005,1.0,0.015,0.06,0.185,0.08,0.045,0.04],[0.065,0.02,0.055,0.02,0.365,0.055,0.05,0.07,0.055]],
+["USGS 05412500/608",110,0.01,[0.055,0.025,1.0,0.03,0.025,0.185,0.07,0.04,0.045],[0.05,0.0,0.05,0.03,0.145,0.085,0.04,0.03,0.035]],
+["USGS 01669520/671",187,0.01,[0.02,0.03,0.185,0.03,0.06,0.19,0.075,0.06,0.075],[0.05,0.03,0.055,0.05,0.04,0.06,0.04,0.04,0.035]],
+["USGS 01621050/671",186,0.01,[0.03,0.03,0.03,0.03,0.025,0.255,0.21,0.06,0.03],[0.065,0.035,0.05,0.05,0.02,0.085,0.22,0.045,0.04]],
+["USGS 01644343/608",98,0.01,[0.055,0.045,0.075,0.05,0.035,0.185,0.085,0.07,0.05],[0.03,0.025,0.04,0.035,0.03,0.045,0.06,0.0,0.035]],
+["USGS 02037618/608",281,0.08,[0.03,0.02,0.56,0.04,0.035,0.13,0.12,0.065,0.04],[0.08,0.045,0.065,0.055,0.04,0.05,0.07,0.015,0.04]],
+["USGS 02042500/671",275,0.0,[0.035,0.02,0.095,0.035,0.04,0.135,0.05,0.04,0.035],[0.01,0.01,0.015,0.01,0.07,0.045,0.03,0.025,0.065]],
+["USGS 01658500/671",262,0.01,[0.035,0.015,0.695,0.035,0.05,0.125,0.07,0.045,0.05],[0.06,0.02,0.065,0.065,0.095,0.065,0.065,0.055,0.07]],
+["USGS 01652860/608",152,0.01,[0.065,0.0,1.0,0.0,0.705,0.0,0.05,0.055,0.02],[0.065,0.0,0.02,0.005,1.0,0.0,0.06,0.05,0.055]],
+["USGS 05451210/671",300,0.02,[0.05,0.04,0.055,0.05,0.06,0.135,0.18,0.05,0.05],[0.045,0.03,0.05,0.045,0.055,0.075,0.245,0.055,0.06]],
+["USGS 01655305/671",98,0.01,[0.06,0.065,0.09,0.06,0.045,0.245,0.095,0.025,0.035],[0.04,0.015,0.015,0.015,0.055,0.025,0.095,0.07,0.055]],
+["USGS 01628500/608",67,0.01,[0.04,0.015,0.42,0.04,0.03,0.21,0.045,0.035,0.02],[0.065,0.025,0.065,0.06,0.02,0.07,0.03,0.03,0.055]],
+["USGS 06609500/671",113,0.01,[0.05,0.035,0.04,0.04,0.015,0.155,0.08,0.02,0.025],[0.03,0.045,0.04,0.04,0.055,0.025,0.095,0.035,0.045]],
+["USGS 06610505/608",85,0.16,[0.06,0.035,0.4,0.06,0.055,0.19,0.195,0.06,0.055],[0.065,0.025,0.05,0.035,0.045,0.055,0.24,0.02,0.045]],
+["USGS 02034000/671",81,0.01,[0.03,0.02,0.055,0.02,0.04,0.115,0.06,0.07,0.055],[0.05,0.03,0.055,0.055,0.03,0.055,0.025,0.0,0.015]],
+["USGS 02041650/608",300,0.0,[0.04,0.025,0.075,0.03,0.045,0.13,0.08,0.075,0.035],[0.04,0.035,0.045,0.045,0.065,0.04,0.1,0.025,0.065]],
+["USGS 05420500/608",207,0.0,[0.05,0.035,1.0,0.045,0.06,0.165,0.15,0.025,0.085],[0.075,0.04,0.085,0.07,0.08,0.09,0.16,0.055,0.07]],
+["USGS 01646305/608",300,0.01,[0.06,0.02,1.0,0.055,0.025,0.12,0.05,0.035,0.02],[0.05,0.02,0.035,0.03,0.06,0.06,0.045,0.04,0.05]],
+["USGS 01667500/671",300,0.01,[0.075,0.035,0.1,0.085,0.075,0.135,0.13,0.065,0.075],[0.04,0.02,0.04,0.03,0.07,0.05,0.11,0.045,0.065]],
+["USGS 01664000/671",68,0.01,[0.035,0.025,0.065,0.045,0.05,0.225,0.06,0.05,0.05],[0.045,0.015,0.045,0.04,0.04,0.06,0.045,0.035,0.04]],
+["USGS 05418600/671",111,0.01,[0.025,0.015,0.02,0.02,0.045,0.145,0.07,0.02,0.065],[0.055,0.04,0.055,0.055,0.03,0.025,0.055,0.035,0.045]]],
+[["USGS 03216070/671",60,0.13,[0.045,0.04,0.075,0.045,0.08,0.21,0.07,0.065,0.08],[0.06,0.02,0.045,0.045,0.085,0.07,0.095,0.075,0.09]],
+["USGS 03230450/608",271,0.11,[0.03,0.005,1.0,0.025,0.05,0.16,0.11,0.065,0.045],[0.05,0.01,0.045,0.045,0.01,0.06,0.165,0.03,0.01]],
+["USGS 03230450/671",272,0.01,[0.055,0.055,0.06,0.06,0.06,0.13,0.055,0.055,0.045],[0.06,0.04,0.055,0.055,0.035,0.05,0.03,0.015,0.04]],
+["USGS 04177266/608",247,0.17,[0.04,0.025,1.0,0.035,0.025,0.185,0.18,0.04,0.035],[0.085,0.045,0.085,0.07,0.045,0.075,0.19,0.055,0.035]],
+["USGS 04177266/671",247,0.11,[0.035,0.03,0.07,0.04,0.065,0.165,0.11,0.06,0.055],[0.05,0.055,0.055,0.05,0.04,0.07,0.07,0.045,0.04]],
+["USGS 04178000/608",295,0.31,[0.055,0.005,1.0,0.03,0.05,0.185,0.12,0.04,0.055],[0.04,0.005,0.035,0.03,0.04,0.055,0.15,0.03,0.055]],
+["USGS 04178000/671",295,0.03,[0.085,0.06,0.08,0.08,0.05,0.13,0.06,0.04,0.06],[0.03,0.04,0.035,0.035,0.065,0.055,0.055,0.035,0.08]],
+["USGS 04181049/608",300,0.38,[0.055,0.02,1.0,0.025,0.065,0.18,0.27,0.025,0.08],[0.055,0.03,0.06,0.025,0.03,0.025,0.28,0.015,0.03]],
+["USGS 04181049/671",300,0.02,[0.05,0.03,0.05,0.05,0.05,0.155,0.045,0.05,0.07],[0.03,0.02,0.015,0.015,0.03,0.04,0.045,0.055,0.03]],
+["USGS 04183500/608",300,0.37,[0.06,0.02,1.0,0.03,0.02,0.18,0.37,0.045,0.035],[0.03,0.01,0.04,0.01,0.02,0.03,0.27,0.02,0.025]],
+["USGS 04183500/671",300,0.04,[0.04,0.05,0.055,0.055,0.03,0.1,0.025,0.035,0.025],[0.06,0.065,0.075,0.075,0.05,0.095,0.035,0.045,0.05]],
+["USGS 04183979/608",300,0.33,[0.05,0.015,1.0,0.035,0.04,0.22,0.185,0.07,0.06],[0.045,0.025,0.04,0.035,0.045,0.07,0.23,0.08,0.045]],
+["USGS 04183979/671",300,0.1,[0.045,0.04,0.07,0.05,0.025,0.125,0.06,0.035,0.035],[0.07,0.08,0.085,0.08,0.085,0.07,0.13,0.075,0.07]],
+["USGS 04184500/608",222,0.2,[0.04,0.015,1.0,0.04,0.06,0.18,0.15,0.045,0.05],[0.03,0.005,0.045,0.015,0.055,0.06,0.095,0.05,0.05]],
+["USGS 04184500/671",222,0.09,[0.06,0.045,0.065,0.065,0.03,0.165,0.095,0.065,0.025],[0.055,0.035,0.07,0.07,0.05,0.045,0.155,0.055,0.055]],
+["USGS 04185318/608",300,0.23,[0.055,0.01,1.0,0.04,0.05,0.15,0.055,0.05,0.025],[0.055,0.015,0.065,0.05,0.175,0.05,0.075,0.05,0.075]],
+["USGS 04185318/671",300,0.01,[0.065,0.06,0.06,0.06,0.04,0.16,0.02,0.02,0.03],[0.05,0.03,0.055,0.05,0.07,0.05,0.07,0.065,0.06]],
+["USGS 04185935/608",300,0.33,[0.055,0.005,1.0,0.04,0.06,0.195,0.11,0.045,0.045],[0.09,0.02,0.115,0.06,0.03,0.045,0.11,0.045,0.04]],
+["USGS 04185935/671",300,0.04,[0.03,0.025,0.03,0.03,0.045,0.095,0.045,0.04,0.035],[0.065,0.035,0.065,0.065,0.055,0.045,0.09,0.075,0.065]],
+["USGS 04186500/608",300,0.01,[0.04,0.01,1.0,0.03,0.045,0.13,0.28,0.035,0.04],[0.03,0.015,0.04,0.04,0.05,0.04,0.39,0.075,0.055]],
+["USGS 04186500/671",300,0.01,[0.08,0.06,0.085,0.075,0.045,0.065,0.05,0.07,0.055],[0.065,0.04,0.06,0.055,0.045,0.035,0.05,0.05,0.05]],
+["USGS 04188100/608",300,0.08,[0.03,0.01,0.375,0.035,0.045,0.11,0.125,0.04,0.065],[0.03,0.01,0.035,0.035,0.04,0.04,0.125,0.06,0.05]],
+["USGS 04188100/671",300,0.01,[0.04,0.03,0.04,0.04,0.045,0.12,0.05,0.055,0.055],[0.05,0.04,0.05,0.05,0.055,0.06,0.05,0.055,0.065]],
+["USGS 04188496/608",300,0.08,[0.05,0.035,0.105,0.05,0.055,0.125,0.1,0.04,0.065],[0.075,0.04,0.08,0.08,0.05,0.055,0.105,0.03,0.055]],
+["USGS 04188496/671",300,0.0,[0.05,0.035,0.045,0.045,0.03,0.095,0.045,0.065,0.055],[0.05,0.045,0.04,0.04,0.065,0.025,0.045,0.04,0.05]],
+["USGS 04190000/608",300,0.23,[0.035,0.005,1.0,0.02,0.085,0.18,0.285,0.02,0.07],[0.025,0.015,0.03,0.025,0.045,0.045,0.32,0.05,0.05]],
+["USGS 04190000/671",300,0.0,[0.05,0.055,0.06,0.055,0.06,0.12,0.05,0.05,0.055],[0.05,0.035,0.04,0.04,0.045,0.01,0.045,0.035,0.05]],
+["USGS 04191058/608",300,0.2,[0.07,0.035,1.0,0.045,0.035,0.13,0.18,0.06,0.04],[0.045,0.02,0.06,0.045,0.055,0.08,0.125,0.055,0.055]],
+["USGS 04191058/671",300,0.15,[0.045,0.03,0.135,0.04,0.05,0.08,0.09,0.06,0.05],[0.055,0.035,0.055,0.055,0.05,0.06,0.12,0.035,0.04]],
+["USGS 04191444/608",300,0.17,[0.02,0.02,0.77,0.02,0.065,0.135,0.235,0.115,0.06],[0.05,0.03,0.045,0.035,0.06,0.055,0.265,0.0,0.04]],
+["USGS 04191444/671",300,0.01,[0.045,0.04,0.05,0.05,0.05,0.135,0.11,0.065,0.07],[0.055,0.03,0.055,0.055,0.055,0.04,0.1,0.03,0.065]],
+["USGS 04191500/608",300,0.15,[0.055,0.02,0.525,0.035,0.035,0.155,0.11,0.03,0.04],[0.045,0.03,0.055,0.045,0.055,0.06,0.09,0.015,0.055]],
+["USGS 04191500/671",300,0.03,[0.055,0.05,0.055,0.045,0.05,0.13,0.025,0.035,0.045],[0.055,0.045,0.065,0.065,0.08,0.05,0.07,0.06,0.075]],
+["USGS 04192500/608",300,0.16,[0.06,0.035,0.99,0.055,0.06,0.15,0.1,0.06,0.06],[0.045,0.015,0.06,0.04,0.04,0.02,0.115,0.05,0.035]],
+["USGS 04192500/671",300,0.1,[0.05,0.055,0.09,0.05,0.055,0.105,0.055,0.035,0.055],[0.05,0.045,0.04,0.04,0.065,0.035,0.065,0.07,0.045]],
+["USGS 04193490/608",62,0.21,[0.04,0.025,0.135,0.035,0.035,0.18,0.08,0.035,0.035],[0.05,0.015,0.045,0.03,0.075,0.07,0.1,0.04,0.06]],
+["USGS 04193490/671",63,0.06,[0.035,0.035,0.035,0.025,0.05,0.2,0.03,0.035,0.03],[0.055,0.055,0.065,0.065,0.04,0.08,0.04,0.035,0.04]],
+["USGS 04193500/608",223,0.01,[0.055,0.025,1.0,0.035,0.01,0.155,0.195,0.025,0.005],[0.055,0.025,0.065,0.03,0.035,0.085,0.235,0.045,0.035]],
+["USGS 04193500/671",254,0.19,[0.07,0.065,0.43,0.075,0.065,0.12,0.175,0.06,0.08],[0.045,0.035,0.04,0.025,0.045,0.035,0.115,0.03,0.045]],
+["USGS 04194002/608",152,0.12,[0.06,0.04,0.08,0.045,0.035,0.26,0.175,0.05,0.04],[0.05,0.02,0.045,0.045,0.025,0.09,0.15,0.04,0.045]],
+["USGS 04194002/671",152,0.01,[0.055,0.055,0.06,0.055,0.05,0.17,0.06,0.04,0.055],[0.035,0.03,0.03,0.03,0.065,0.04,0.085,0.065,0.075]],
+["USGS 04195500/608",78,0.12,[0.065,0.01,0.155,0.055,0.075,0.21,0.08,0.045,0.07],[0.065,0.035,0.065,0.065,0.07,0.07,0.07,0.03,0.055]],
+["USGS 04195500/671",78,0.03,[0.05,0.065,0.06,0.06,0.05,0.17,0.035,0.055,0.045],[0.04,0.025,0.035,0.035,0.045,0.07,0.06,0.045,0.045]],
+["USGS 04199000/608",151,0.25,[0.065,0.045,1.0,0.05,0.045,0.185,0.18,0.065,0.045],[0.035,0.02,0.04,0.025,0.06,0.06,0.205,0.055,0.05]],
+["USGS 04199000/671",151,0.03,[0.07,0.04,0.06,0.055,0.055,0.15,0.07,0.055,0.04],[0.04,0.035,0.04,0.04,0.05,0.05,0.075,0.035,0.06]],
+["USGS 04199500/608",144,0.52,[0.045,0.02,1.0,0.015,0.055,0.155,0.215,0.02,0.05],[0.04,0.01,0.04,0.02,0.065,0.04,0.34,0.04,0.06]],
+["USGS 04199500/671",172,0.19,[0.045,0.03,0.195,0.045,0.035,0.07,0.125,0.055,0.03],[0.05,0.05,0.06,0.055,0.05,0.05,0.135,0.025,0.05]],
+["USGS 04200500/608",138,0.2,[0.06,0.035,0.42,0.055,0.055,0.165,0.085,0.04,0.065],[0.04,0.025,0.06,0.045,0.055,0.065,0.155,0.025,0.07]],
+["USGS 04200500/671",179,0.04,[0.025,0.03,0.02,0.02,0.05,0.125,0.075,0.05,0.055],[0.035,0.04,0.04,0.04,0.035,0.04,0.04,0.03,0.05]],
+["USGS 04208000/608",180,0.16,[0.09,0.04,0.48,0.08,0.04,0.175,0.135,0.04,0.045],[0.035,0.02,0.04,0.035,0.05,0.05,0.16,0.04,0.04]],
+["USGS 04208000/671",180,0.02,[0.055,0.035,0.06,0.06,0.05,0.115,0.045,0.035,0.04],[0.055,0.025,0.045,0.045,0.045,0.03,0.055,0.055,0.04]],
+["USGS 04212100/608",84,0.68,[0.045,0.01,1.0,0.01,0.01,0.22,0.055,0.07,0.025],[0.03,0.005,0.02,0.01,0.405,0.055,0.045,0.005,0.045]],
+["USGS 04212100/671",147,0.12,[0.08,0.035,0.105,0.07,0.025,0.155,0.075,0.05,0.035],[0.035,0.01,0.03,0.025,0.065,0.04,0.09,0.03,0.07]]]]; // P: average on made-up data. // D: Virginia and Iowa, then Ohio; each row is [record, samples, share at lowest value, [rates 20/80], [rates 50/50]]
+const svg=document.getElementById('c'),tip=document.getElementById('tip'),pick=[0,3];
+const mean=(R,i,k)=>R.reduce((s,r)=>s+r[k][i],0)/R.length,top=(R,i,k)=>Math.max(...R.map(r=>r[k][i]));
+const order=T.map((_,i)=>i).sort((a,b)=>mean(D[0],b,3)-mean(D[0],a,3));
+const pc=v=>(v*100).toFixed(v<.0995?1:0)+'%';
+document.getElementById('tb').innerHTML=order.map(i=>`<tr><td class="name">${T[i]}</td><td>${pc(P[i])}</td>`+D.map(R=>[3,4].map(k=>`<td>${pc(mean(R,i,k))}</td>`).join('')).join('')+'</tr>').join('');
+const draw=()=>{const R=D[pick[0]],k=pick[1],W=svg.clientWidth;if(!W)return;const nar=W<620,L=nar?8:196,E=W-(nar?12:20),rh=nar?52:42,t0=28,H=t0+rh*T.length+26;
+svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';const x=v=>L+(E-L)*v;let s='';
+for(const g of nar?[0,.25,.5,.75,1]:[0,.2,.4,.6,.8,1])s+=`<line x1="${x(g)}" x2="${x(g)}" y1="${t0}" y2="${H-24}" stroke="#2a6a5c"/><text class="q" x="${x(g)}" y="${H-6}" text-anchor="${g==1?'end':g==0&&nar?'start':'middle'}">${g*100}%</text>`;
+s+=`<line x1="${x(.05)}" x2="${x(.05)}" y1="${t0-6}" y2="${H-24}" stroke="#e6f5c8" stroke-width="2"/><text class="q" x="${x(.05)+6}" y="${t0-10}">5%, the promised rate</text>`;
+order.forEach((i,r)=>{const y=t0+rh*r+(nar?36:rh/2),m=mean(R,i,k),bad=m>.075,c=bad?'#ff6f59':'#e6f5c8',seen={};
+s+=nar?`<text class="m" x="${L}" y="${y-15}">${T[i]}, mean ${pc(m)}</text>`:`<text class="m" x="${L-16}" y="${y-1}" text-anchor="end">${T[i]}</text><text class="q" x="${L-16}" y="${y+15}" text-anchor="end">mean ${pc(m)}</text>`;
+R.forEach((d,j)=>{const v=d[k][i],b=Math.round(x(v)/7),q=seen[b]=(seen[b]||0)+1,o=(q%2?-1:1)*Math.floor(q/2)*3.2,l=nar?8:15;
+s+=`<circle cx="${x(v)}" cy="${y+Math.max(-l,Math.min(l,o))}" r="4" fill="${c}" fill-opacity=".8" stroke="#00463c" data-i="${i}" data-j="${j}"/>`});
+s+=`<line x1="${x(m)}" x2="${x(m)}" y1="${y-(nar?11:16)}" y2="${y+(nar?11:16)}" stroke="#fff" stroke-width="3"/>`;const px=x(P[i]);s+=`<path d="M${px-7} ${y}L${px} ${y-8}L${px+7} ${y}L${px} ${y+8}Z" fill="#00463c" stroke="#fff" stroke-width="2"/>`});
+svg.innerHTML=s};
+const show=e=>{const b=svg.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top;let best=null,d=16;
+for(const c of svg.querySelectorAll('circle')){const q=Math.hypot(c.getAttribute('cx')-px,c.getAttribute('cy')-py);if(q<d){d=q;best=c}}
+if(!best){tip.style.display='none';return}
+const r=D[pick[0]][best.dataset.j],i=best.dataset.i,k=pick[1];tip.innerHTML=`<strong>${pc(r[k][i])}</strong> false alarms, ${T[i]}<br>${r[0].replace('/00671',' orthophosphate').replace('/671',' orthophosphate').replace('/00608',' ammonia').replace('/608',' ammonia')}<br>${r[1]} samples, ${Math.round(r[2]*100)}% at the lowest value`;
+tip.style.display='block';tip.style.left=Math.max(0,Math.min(px+12,b.width-235))+'px';tip.style.top=(py+14)+'px'};
+svg.addEventListener('pointermove',show);svg.addEventListener('pointerdown',show);svg.addEventListener('pointerleave',()=>tip.style.display='none');
+const bs=[...document.querySelectorAll('.pick button')],mark=()=>bs.forEach(b=>b.setAttribute('aria-pressed',pick[b.dataset.g]==b.dataset.v));
+bs.forEach(b=>b.onclick=()=>{pick[b.dataset.g]=+b.dataset.v;mark();draw()});mark();
+const ro=new ResizeObserver(draw);ro.observe(svg);
+}</script></body></html>

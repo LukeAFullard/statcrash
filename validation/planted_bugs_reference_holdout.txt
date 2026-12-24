@@ -1,0 +1,8 @@
+198 edits, 198 change the answer
+all: 198 bugs; usual check noticed 134, statcrash noticed 168, usual only 2
+change the 5% verdict in over 2% of null data sets: 149 bugs; usual check noticed 127, statcrash noticed 145, usual only 2
+change it in 2% or fewer: 49 bugs; usual check noticed 7, statcrash noticed 23, usual only 0
+  missed brunner_munzel line 9: (n * sa) ** 2 / (n - 1) + (m * sb) ** 2 / (m - 1): Add to Sub; flips 3.6% | usual check noticed
+  missed slope_test line 5: x - x.mean() - b * t: Sub to Add; flips 3.0% | usual check noticed
+  missed brunner_munzel line 9: m * sb: Mult to Div; flips 2.8% 
+  missed slope_test line 5: b * t: Mult to Div; flips 2.4% 

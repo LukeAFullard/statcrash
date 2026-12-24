@@ -1,0 +1,25 @@
+53 records; share of values at the lowest level: median 0.11
+
+split 50% / 50%, 53 records x 200 random splits
+                          mean false alarms   records above 10%    worst record
+Mann-Whitney                  4.9%                 0%        9%
+Kolmogorov-Smirnov            2.9%                 0%        8%
+Cramer-von Mises              5.1%                 2%       12%
+Cramer-von Mises, fixed       4.3%                 0%        8%
+Ansari-Bradley                5.9%                 4%       40%
+Epps-Singleton                5.3%                 0%       10%
+Fligner-Killeen              12.4%                47%       39%
+Levene                        4.3%                 0%        8%
+Mood                          5.1%                 0%        9%
+
+split 20% / 80%, 53 records x 200 random splits
+                          mean false alarms   records above 10%    worst record
+Mann-Whitney                  5.2%                 0%        9%
+Kolmogorov-Smirnov            3.2%                 0%        6%
+Cramer-von Mises             42.0%                55%      100%
+Cramer-von Mises, fixed       4.5%                 0%        8%
+Ansari-Bradley                4.7%                 0%        8%
+Epps-Singleton               15.1%                89%       26%
+Fligner-Killeen              11.2%                43%       37%
+Levene                        4.8%                 2%       12%
+Mood                          4.8%                 0%        8%

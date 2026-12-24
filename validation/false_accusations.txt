@@ -1,0 +1,11 @@
+t test                 runs 30  accused 0  suspicions dropped at the fresh-data check 0  []
+paired t               runs 30  accused 0  suspicions dropped at the fresh-data check 0  []
+one-sample t           runs 30  accused 0  suspicions dropped at the fresh-data check 0  []
+Pearson                runs 30  accused 0  suspicions dropped at the fresh-data check 0  []
+F test of variances    runs 30  accused 0  suspicions dropped at the fresh-data check 0  []
+one-way ANOVA          runs 30  accused 0  suspicions dropped at the fresh-data check 0  []
+exact rank-sum         runs 30  accused 0  suspicions dropped at the fresh-data check 0  []
+exact Kendall          runs 30  accused 0  suspicions dropped at the fresh-data check 0  []
+sign test              runs 30  accused 0  suspicions dropped at the fresh-data check 0  []
+Fisher exact           runs 30  accused 0  suspicions dropped at the fresh-data check 0  []
+total 300 runs, 0 accusations
