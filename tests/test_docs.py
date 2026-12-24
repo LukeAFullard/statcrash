@@ -1,0 +1,43 @@
+"""Every example in the documentation runs, gives the verdict printed below it, and every link leads somewhere."""
+import functools
+import re
+from pathlib import Path
+
+import pytest
+
+import statcrash as sc
+
+pytest.importorskip("pandas")
+pytest.importorskip("scipy")
+ROOT = Path(__file__).parent.parent
+PAGES = [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]
+
+
+def anchors(page):
+    heads = re.findall(r"^#+ (.+)$", re.sub(r"```.*?```", "", page.read_text(), flags=re.S), flags=re.M)
+    return {re.sub(r"[^\w\- ]", "", h.lower()).replace(" ", "-") for h in heads}
+
+
+@pytest.mark.parametrize("page", PAGES, ids=lambda p: p.name)
+def test_links_lead_somewhere(page):
+    for link in re.findall(r"\]\(([^)]+)\)", page.read_text()):
+        if link.startswith("http"):
+            continue
+        path, _, place = link.partition("#")
+        target = (page.parent / path) if path else page
+        assert target.exists(), link
+        assert not place or place in anchors(target), link
+
+
+@pytest.mark.parametrize("page", [p for p in PAGES if "```python" in p.read_text()], ids=lambda p: p.name)
+def test_examples_run_and_say_what_is_printed(page, monkeypatch, capsys):
+    monkeypatch.chdir(ROOT)
+    monkeypatch.setattr(sc, "check_analysis", functools.partial(sc.check_analysis, runs=300))      # quicker than by default
+    monkeypatch.setattr(sc, "crash_test", functools.partial(sc.crash_test, sims=6_000, witness=False))
+    space, printed = {}, ""
+    for kind, block in re.findall(r"```(python|text)\n(.*?)```", page.read_text(), flags=re.S):
+        if kind == "python":
+            exec(block, space)
+            printed += capsys.readouterr().out
+        else:
+            assert block.splitlines()[0] in printed.splitlines()
