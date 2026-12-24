@@ -4,6 +4,7 @@ from __future__ import annotations
 import numpy as np
 
 from .designs import describe
+from .engine import LIMITS
 
 
 def pct(x):
@@ -121,4 +122,118 @@ def to_dict(rep):
                                       "share": rep.failures[1], "error": rep.failures[2]},
         "stochastic": rep.stochastic, "unconfirmed": rep.unconfirmed, "cut_short": rep.cut_short, "sims": rep.sims,
         "seconds": round(rep.seconds, 1),
+    }
+
+
+# --------------------------------------------------------------------------- whole analyses
+STATUS = {"sound": "fine", "false alarms": "TOO MANY", "unclear": "unclear", "no answer": "NO ANSWER"}
+
+
+def _arrangements(scr):
+    k = scr.log10_count()
+    return f"{round(10 ** k):,} arrangements" if k < 5 else "over 100,000 arrangements"
+
+
+def analysis_verdict(rep):
+    if rep.groupings:
+        g = rep.groupings[0]
+        return f"CHECK WHAT MOVES TOGETHER: rows with the same {g.by} are alike"
+    n, k = len(rep.results), len(rep.sound)
+    if k == n:
+        if rep.looked_at and rep.keep_together is None:
+            return f"no problem found, but only if rows with the same {(rep.nested + rep.looked_at)[0]} are separate evidence"
+        return "no false-alarm problem found"
+    if n == 1:
+        return {"false alarms": "FALSE ALARMS on this table", "unclear": "unclear: this table cannot show that it is sound",
+                "no answer": "gives no answer on most scrambled copies"}[rep.results[0].status]
+    return f"{k} of {n} analyses are sound on this table"
+
+
+def analysis_text(rep):
+    scr, plant = rep.scramble, rep.plant
+    blocks = scr.n_blocks < scr.n
+    L = [f"Whole-analysis check: {analysis_verdict(rep)}",
+         f"  table: {rep.rows:,} rows; outcome: {rep.outcome}{' (worked out from behaviour)' if rep.inferred else ''}",
+         f"  scrambled {rep.runs:,} times: {', '.join(rep.no_effect + scr.also)}",
+         f"  what moves: {scr.describe()}; {_arrangements(scr)}"]
+    tested = any(r.curve for r in rep.results)
+    head = ["Analysis", "False alarms", "Verdict", "Your table", "Fair p"] + ["Finds 80% of the time"] * tested
+    rows = []
+    for r in rep.results:
+        lo, hi = r.interval
+        doubted = r.status == "sound" and r.name not in rep.sound
+        rows.append([r.name, f"{pct(r.rate)} ({pct(lo)} to {pct(hi)})",
+                     "see WARNING" if doubted else STATUS[r.status], "p = " + p_fmt(r.reported),
+                     "-" if doubted else p_fmt(r.fair)])
+        if tested:
+            w = plant.in_words(r.detects) if r.detects is not None else f"not even {plant.in_words(plant.most)}"
+            rows[-1].append(w if r.curve else "-")
+    wide = [max(len(row[c]) for row in [head] + rows) for c in range(len(head))]
+    L += [""] + ["  " + "   ".join(v.ljust(w) for v, w in zip(row, wide)).rstrip() for row in [head] + rows]
+    L += ["", "  False alarms: how often it reports p <= 0.05 when there is nothing to find. About 5% is right."
+          + (f" In brackets: the range for\n  tables like this one, since {scr.n_blocks} blocks only show roughly how much "
+             "blocks differ." if blocks else ""),
+          "  Fair p: how often scrambled copies look at least as striking as your table."]
+    if tested:
+        L.append(f"  Finds: known changes were planted in {rep.outcome} {plant.where()}. Given for sound analyses only.")
+    if rep.pick_best and rep.pick_best.rate() > LIMITS[0]:
+        L += ["", f"  Running all {len(rep.results)} and reporting the smallest p-value: {pct(rep.pick_best.rate())} "
+              "false alarms."]
+    if rep.groupings:
+        g = rep.groupings[0]
+        k = max(g.rates, key=g.rates.get)
+        share = f" and share a value of {scr.main}" if g.shares else ""
+        L += ["", f"  WARNING: rows with the same {g.by} resemble each other{share}, but they were scrambled separately.",
+              f"    With {g.words} kept whole, '{k}' gives {pct(g.rates[k])} false alarms, not {pct(g.before[k])}.",
+              f"    If those rows are not separate evidence, run again with keep_together={g.by!r}."]
+        if len(rep.groupings) > 1:
+            L.append("    The same goes, less strongly, for: " + ", ".join(
+                f"{o.by} ({pct(max(o.rates.values()))})" for o in rep.groupings[1:]) + ".")
+    elif rep.nested and rep.keep_together is None:
+        L += ["", f"  NOTE: rows with the same {' or '.join(map(str, rep.nested[:3]))} share one value of {scr.main}. If they are "
+              "not separate evidence,", f"    this check is too kind: run it again with keep_together={rep.nested[0]!r}."]
+    elif rep.looked_at and rep.keep_together is None:
+        L += ["", f"  NOTE: do rows with the same {' or '.join(map(str, rep.looked_at[:3]))} belong together? This table shows no clear "
+              "sign of it, but if they do,", f"    this check is too kind: run it again with keep_together={rep.looked_at[0]!r}."]
+    if rep.neighbours and not any(g.by in ("year", "month", "day") for g in rep.groupings):
+        what, r = rep.neighbours
+        L += ["", f"  WARNING: {'rows next to each other in time' if what == 'single rows' else 'neighbouring blocks'} "
+              f"resemble each other (correlation {r:.2f}),", "    so the true false-alarm rate may be higher than shown. "
+              "Try longer blocks."]
+    if scr.log10_count() < 2:
+        L += ["", f"  WARNING: only {_arrangements(scr)}, so no analysis of this table can give a fair p-value below "
+              f"{10 ** -scr.log10_count():.2g}."]
+    unclear = [r for r in rep.results if r.status == "unclear"]
+    if unclear and blocks:
+        L += ["", f"  Unclear: {', '.join(repr(r.name) for r in unclear)}. The answer depends on how much blocks differ, and "
+              f"{scr.n_blocks} blocks\n  are too few to show it. An analysis that is sound either way is safer."]
+    elif unclear:
+        L += ["", f"  Unclear: {', '.join(repr(r.name) for r in unclear)}. Slightly more false alarms than promised. "
+              "More runs= may settle it."]
+    for r in [r for r in rep.results if r.tally.failed][:2]:
+        L += ["", f"  '{r.name}' gave no answer for {r.tally.failed / r.tally.n:.0%} of scrambled copies: {r.tally.error}"]
+    if rep.best and len(rep.results) > 1:
+        only = len(rep.sound) == 1
+        L += ["", f"  Best choice here: '{rep.best}'. It keeps its promise"
+              + (", and no other does." if only else " and finds the smallest change.")]
+    elif not rep.groupings and not rep.sound:
+        L += ["", "  repair_analysis() gives the fair p-value without changing your code."]
+    L += ["", f"  {max(rep.seconds, 1):.0f} s"]
+    return "\n".join(L)
+
+
+def analysis_dict(rep):
+    return {
+        "verdict": analysis_verdict(rep), "ok": rep.ok, "rows": rep.rows, "outcome": rep.outcome,
+        "no_effect": rep.no_effect, "also_scrambled": rep.scramble.also, "moves": rep.scramble.describe(),
+        "kind": rep.scramble.kind, "blocks": rep.scramble.n_blocks, "log10_arrangements": rep.scramble.log10_count(),
+        "runs": rep.runs, "best": rep.best, "effect": rep.plant.kind,
+        "sound": rep.sound, "analyses": [{"name": r.name, "status": r.status, "rate": r.rate, "rate_at_1pct": r.tally.rate(1),
+                      "range": list(r.interval), "reported": r.reported, "fair_p": r.fair, "cut": r.cut,
+                      "detects": r.detects, "detects_words": None if r.detects is None else rep.plant.in_words(r.detects),
+                      "curve": sorted(r.curve.items()), "failed": r.tally.failed, "error": r.tally.error}
+                     for r in rep.results],
+        "pick_best_rate": rep.pick_best and rep.pick_best.rate(),
+        "groupings": [{"by": g.by, "rates": g.rates, "before": g.before, "p": g.p} for g in rep.groupings],
+        "looked_at": rep.looked_at, "nested": rep.nested, "neighbours": rep.neighbours, "seconds": round(rep.seconds, 1),
     }

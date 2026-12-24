@@ -84,10 +84,29 @@ FIND = table(["Method", "On average", "Where it goes wrong", "Already known?"], 
 ])
 
 
+# ---- whole analyses
+whole = load(A / "whole_analysis.json")
+rrow = []
+for j, k in enumerate(("Mann–Whitney on all samples", "Outliers removed, logs, normality check, then a test", "Season removed, then Mann–Whitney",
+                       "Yearly medians, then Mann–Whitney")):
+    a = [r["full"][j] for r in whole]
+    said = [x for x in a if x["reported"] <= 0.05]
+    rrow.append([k, pct(sum(x["rate"] for x in a) / len(a)), f"{len(said)} records", f"{sum(x['fair_p'] <= 0.05 for x in said)} of {len(said)}"])
+REC = table(["Analysis", "False alarms, mean", "Reports a change in", "Holds up in"], rrow, "stack", {(i, 1) for i in range(3)})
+known = load(V / "whole_analysis.json")
+poor, good = [r for r in known if r["truth"] >= 0.12], [r for r in known if r["truth"] < 0.075]
+found = [r["really_found"] for r in known if r["really_found"] is not None]
+KNOWN = (f"On {len({(r['seed'], r['kind']) for r in known})} made-up tables, {sum(r['status'] == 'sound' for r in poor)} of {len(poor)} "
+         f"analyses with a true rate of 12% or more were called sound, and {sum(r['status'] == 'false alarms' for r in good)} of {len(good)} "
+         "sound ones were accused. When a table has too few blocks to tell, it says so. Changes it said would be found 80% of the time "
+         f"were found {sum(found) / len(found):.0%} of the time.")
+
+
 t = (HERE / "body.html").read_text()
 vals = {"FIX": FIX, "MEM": MEM, "MEMSIMS": f"{mem[0]['sims']:,}", "NPUB": len(pub), "NOK": verd["no problem found"], "NCAUTIOUS": verd["OVERCAUTIOUS"],
         "NCASES": verd["FALSE ALARMS in particular cases"], "NWIDE": verd["FALSE ALARMS on everyday data"] + verd["FALSE ALARMS even on ideal data"],
         "NINC": verd["INCONSISTENT"]}
+vals.update({"REC": REC, "NREC": len(whole), "KNOWN": KNOWN})
 vals.update({"FINDINGS": FIND, "PLANTED": PLANTED, "HOLD": hold, "ACC": acc[2], "TIDE": pct(load(A / "trend_and_tide.json")["tide_lite: test_treatment"]["overall"]["rate"])})
 vals.update({"M:" + k: pct(mem[4]["rate"][k]) for k in mem[4]["rate"]})
 vals.update({f"S:{kind}:{k}": pct(v) for (kind, rise), r in sieve.items() if not rise for k, v in r.items()})

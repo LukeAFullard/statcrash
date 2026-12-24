@@ -66,6 +66,25 @@ sc.scan(my_module)             # every test in it</code></pre>
 </div></div></section>
 
 <section><div class="in two"><div>
+<h2>New: check your whole analysis on your own table</h2>
+<p>A sound test does not make a sound analysis. Counting every sample from one year as separate evidence, or picking the test after looking at the data, adds false alarms that no check of the test alone can see.</p>
+<p><code>check_analysis</code> scrambles the column you are testing, so nothing is left to find, and reruns your analysis from start to finish. It then plants known changes to see how small a change the sound ones can find.</p>
+<p>Leave out <code>keep_together</code> and almost everything looks fine. So the tool searches the table for rows that belong together, and warns you.</p>
+</div><div>
+<pre><code>sc.check_analysis(
+    {"mine": my_analysis,
+     "yearly": yearly_medians},
+    data=table,
+    no_effect="period",
+    keep_together="year")</code></pre>
+<p class="note">Your analysis is any function that takes the table and returns a p-value.</p>
+</div></div><div class="in">
+<table class="stack"><thead><tr><th>Analysis</th><th>False alarms, mean</th><th>Reports a change in</th><th>Holds up in</th></tr></thead><tbody><tr><td>Mann–Whitney on all samples</td><td class=bad>17%</td><td>90 records</td><td>63 of 90</td></tr><tr><td>Outliers removed, logs, normality check, then a test</td><td class=bad>17%</td><td>89 records</td><td>64 of 89</td></tr><tr><td>Season removed, then Mann–Whitney</td><td class=bad>19%</td><td>86 records</td><td>57 of 86</td></tr><tr><td>Yearly medians, then Mann–Whitney</td><td>4.1%</td><td>60 records</td><td>58 of 60</td></tr></tbody></table>
+<p class="note">166 USGS records of ammonia and orthophosphate from Missouri, Kansas and North Carolina, which were downloaded after the method was built. The question was whether the second half of each record differed from the first. Whole years were scrambled. “Holds up” means that at most 5% of scrambled records looked as striking.</p>
+<p><strong>Tested where the answer is known.</strong> On 160 made-up tables, 0 of 84 analyses with a true rate of 12% or more were called sound, and 0 of 262 sound ones were accused. When a table has too few blocks to tell, it says so. Changes it said would be found 80% of the time were found 84% of the time.</p>
+</div></section>
+
+<section><div class="in two"><div>
 <h2>Why Cramér–von Mises fails, and the fix</h2>
 <p>SciPy computes the statistic with a shortcut that is only correct when no values are tied. With ties it adds spurious terms. They cancel when the groups are the same size and grow when they are not. SciPy’s documentation says ties make this p-value “likely to be conservative”; here they do the opposite.</p>
 <p>Computing the statistic from its definition, with ties counted at their midpoint, fixes it. Without ties the answer is identical to SciPy’s.</p>

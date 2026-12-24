@@ -25,6 +25,8 @@ cramervonmises_2samp: FALSE ALARMS on everyday data
       ...
 ```
 
+It can also check a [whole analysis on your own table](#check-your-whole-analysis-on-your-own-table), from raw data to p-value.
+
 You do not describe the method. statcrash works out what it tests from how it behaves: does the answer change when
 the pairs are broken up, when the order is shuffled, when a constant is added?
 
@@ -79,6 +81,82 @@ If the arguments are not plain arrays, wrap the call:
 
 You can add your own: a `Design` is a generator, its axes, and (optionally) a fair way to rearrange the data. See
 `audit/trend_and_tide.py` for one that asks "is this year unusual for this site?".
+
+## Check your whole analysis on your own table
+
+A test can be sound and the analysis around it still wrong: samples from one site or one year counted as separate
+evidence, outliers dropped first, the test picked after a look at the data. `check_analysis` runs *all* of it, from
+table to p-value, on your own data.
+
+```python
+import statcrash as sc
+
+def my_analysis(table):                 # whatever you do now: filter, transform, choose a test
+    ...
+    return p
+
+report = sc.check_analysis(
+    {"what I do now": my_analysis, "yearly medians": other_analysis},   # one function, or several to compare
+    data=table,                         # a DataFrame, or a dict of arrays
+    no_effect="period",                 # the column whose effect you are testing
+    keep_together="year",               # rows that are not separate evidence
+)
+print(report)
+```
+
+It scrambles the `no_effect` column, so there is nothing left to find, and runs everything again, up to 2,000 times. This is a
+real stream record from Ohio (271 samples, 16 years). The analysis was a Mann-Whitney test, done three ways:
+
+```text
+Whole-analysis check: 1 of 3 analyses are sound on this table
+  table: 271 rows; outcome: value (worked out from behaviour)
+  scrambled 2,000 times: period
+  what moves: whole years (16: 8 'after', 8 'before'); 12,870 arrangements
+
+  Analysis         False alarms          Verdict    Your table    Fair p   Finds 80% of the time
+  all samples      39% (25% to 50%)      TOO MANY   p = 2.9e-05   0.050    -
+  season removed   41% (25% to 47%)      TOO MANY   p = 0.00014   0.103    -
+  yearly medians   4.0% (4.0% to 4.8%)   fine       p = 0.028     0.030    114% rise
+
+  False alarms: how often it reports p <= 0.05 when there is nothing to find. About 5% is right. In brackets: the range for
+  tables like this one, since 16 blocks only show roughly how much blocks differ.
+  Fair p: how often scrambled copies look at least as striking as your table.
+  Finds: known changes were planted in value in rows where period is 'after'. Given for sound analyses only.
+
+  Running all 3 and reporting the smallest p-value: 47% false alarms.
+
+  WARNING: neighbouring blocks resemble each other (correlation 0.38),
+    so the true false-alarm rate may be higher than shown. Try longer blocks.
+
+  Best choice here: 'yearly medians'. It keeps its promise, and no other does.
+
+  13 s
+```
+
+**What it tells you**
+
+| Column | Meaning |
+|---|---|
+| False alarms | How often the analysis reports p <= 0.05 when nothing is there. In brackets, the range for tables like yours: a few blocks only show roughly how much blocks differ. |
+| Verdict | *fine*: sound across that whole range. *TOO MANY*: not sound anywhere in it. *unclear*: your table cannot tell. |
+| Fair p | The share of scrambled tables that look at least as striking as yours. Valid whatever the analysis does, if whole blocks could equally well have traded places. |
+| Finds 80% of the time | The smallest change it reliably detects. Known changes are planted in the scrambled tables to find out. Given for sound analyses only. |
+
+**`keep_together` matters most.** Leave it out and single rows are scrambled, which makes almost any analysis look fine. So
+the table is searched for sites, years, months or other columns whose rows resemble each other, and you are warned.
+It is still your call: only you know which rows are separate evidence.
+
+| What you test | `no_effect` | `keep_together` |
+|---|---|---|
+| Treatment given to whole sites | `"treatment"` | `"site"` |
+| Before and after a date | `"period"` | `"year"` (taken from the date column) |
+| Trend over time | `"date"` | `"year"`: whole years change places |
+| Trend at several sites | `"date"` | `"year"`: a year moves as a whole, for all sites, since sites share their weather |
+| Groups compared inside each site | `"group"` | `"site"`: group names are exchanged site by site |
+| Link with a measured quantity | `"flow"` | whatever groups the samples |
+
+`sc.repair_analysis(my_analysis, "period", "year")` returns a version of your analysis that gives the fair p-value. It makes any
+analysis sound, but not more sensitive than one that was sound to begin with.
 
 ## What the verdicts mean
 
@@ -148,13 +226,39 @@ looked at while the tool was being finished; Virginia and Iowa were downloaded a
 `audit/cvm_fixed.py`. The data come from the [Water Quality Portal](https://www.waterqualitydata.us/); the addresses are at
 the end of this page.
 
+**Whole analyses are judged correctly.** `validation/whole_analysis.py` makes 160 tables from known recipes, half of them with a real effect, and
+compares what `check_analysis` says about one table with what happens on 1,000 fresh ones. None of these tables was used while building it.
+
+| | Analyses | Called sound | Called unclear | Accused |
+|---|---|---|---|---|
+| True false-alarm rate 12% or more | 84 | **0** | 27 | 57 |
+| Sound (below 7.5%) | 262 | 189 | 73 | **0** |
+
+- The range it gives holds the true rate 84% of the time (the aim is 90%).
+- Changes it says are found 80% of the time were found 84% of the time, between 72% and 96% in most cases.
+- Repaired analyses are sound, and find about as much as a test done block by block (`validation/repaired_power.py`).
+
+**On real records it matters.** 166 USGS records from Missouri, Kansas and North Carolina, not used while building it. Did the second half of
+the record differ from the first? (`audit/whole_analysis.py`)
+
+| Analysis | False alarms, mean | Records with p <= 0.05 | Of those, fair p <= 0.05 |
+|---|---|---|---|
+| Mann-Whitney on all samples | **17%** | 90 | 63 |
+| Outliers removed, logs, normality check, then a test | **17%** | 89 | 64 |
+| Season removed, then Mann-Whitney | **19%** | 86 | 57 |
+| Yearly medians, then Mann-Whitney | 4.1% | 60 | 58 |
+
+When `keep_together="year"` was left out, all three row-by-row analyses looked sound (5.0%). The tool warned about years in 39 of the 39
+records where Mann-Whitney's rate with whole years was 25% or more, in 19 of 30 where it was 15% to 25%, and asked about years in
+all the others.
+
 ## What is in this folder
 
 | Folder | Contents |
 |---|---|
 | `src/statcrash`, `tests` | the package and its tests |
-| `validation` | how the tool itself was checked: planted bugs, and methods known to be sound |
-| `audit` | results for 82 public methods and settings, MannKS and tide_lite; trend tests on series with memory; the Cramér-von Mises fix; an idea for MannKS |
+| `validation` | how the tool itself was checked: planted bugs, methods known to be sound, and whole analyses on tables with known answers |
+| `audit` | results for 82 public methods and settings, MannKS and tide_lite; trend tests on series with memory; the Cramér-von Mises fix; an idea for MannKS; whole analyses on 166 real records |
 | `drafts` | a report for SciPy about the Cramér-von Mises fault, not posted |
 | `page` | the results page and the script that builds it |
 
@@ -168,6 +272,15 @@ the end of this page.
 - **Slow functions limit the hunt.** At 3 seconds a call, a full hunt takes hours.
 - **`repair` needs exchangeable data.** It is not valid for series with memory or a season, and refuses normality tests.
 
+For `check_analysis` in particular:
+
+- **It is only as good as `keep_together`.** Scrambling assumes that whole blocks could have traded places if nothing had
+  changed. If neighbouring years resemble each other, that is not quite true. It warns, but cannot correct for it.
+- **Few blocks say little.** With 10 to 25 blocks and mild differences between them, "unclear" is often the only honest answer.
+- **Yes/no outcomes with a large real effect** are harder: taking the effect out also hides part of the difference between
+  blocks, so the rate can read too low.
+- **It runs the analysis thousands of times.** At 1 second a run, allow 2 to 5 minutes on four cores, or set `runs=`.
+
 ## Related work
 
 [Hypothesis](https://hypothesis.readthedocs.io) searches for inputs that break a rule, but a false-alarm rate is not a
@@ -178,7 +291,7 @@ over data conditions with guaranteed confirmation, but it was a search, not a re
 
 ## Real data addresses
 
-Ohio is state 39, Virginia 51 and Iowa 19.
+Ohio is state 39, Virginia 51 and Iowa 19. Missouri is 29, Kansas 20 and North Carolina 37.
 
 ```text
 https://www.waterqualitydata.us/data/Result/search?statecode=US%3A39&siteType=Stream&pCode=00608&pCode=00671&startDateLo=01-01-2005&startDateHi=12-31-2020&providers=NWIS&mimeType=csv&zip=no&dataProfile=resultPhysChem

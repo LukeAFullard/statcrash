@@ -1,0 +1,23 @@
+360 analyses of 160 tables
+
+           truth  analyses  mean truth  mean said  typical miss  accused    unclear
+   0.0% to  5.5%       209        4.5%       4.1%          1.3%       0%        24%
+   5.5% to  7.5%        53        5.9%       4.1%          1.8%       0%        42%
+   7.5% to 12.0%        14        9.3%       7.4%          5.0%       7%        79%
+  12.0% to 25.0%        22       16.8%      14.2%          6.7%       9%        91%
+  25.0% to 100.0%        62       38.4%      34.3%          5.6%      89%        11%
+no effect in the table: fair p <= 0.05 in 8.9% of 169; sound analyses accused: 0 of 120, called unclear: 32
+a real effect in the table: fair p <= 0.05 in 64.9% of 191; sound analyses accused: 0 of 124, called unclear: 35
+truth inside the range given (to 1 point): 84%; above it: 7%
+
+keep_together left out: how often are the missing blocks noticed?
+  blocks do not matter              73 tables: 0 warned, 73 asked, 0 silent
+  rows analysis 7.5 to 12% wrong    14 tables: 1 warned, 13 asked, 0 silent
+  12 to 25%                         19 tables: 7 warned, 12 asked, 0 silent
+  over 25%                          45 tables: 39 warned, 6 asked, 0 silent
+
+change said to be found 80% of the time is really found: mean 84%, middle 80% of cases 72% to 96% (185 sound analyses)
+none found within the sizes tried: 6
+warned of neighbouring blocks though blocks are independent: 0.0%
+
+239 s
