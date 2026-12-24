@@ -200,6 +200,34 @@ def test_extract_p():
         extract_p("nothing here")
 
 
+def test_the_right_p_value_is_taken_or_none():
+    pd = pytest.importorskip("pandas")
+    table = pd.DataFrame({"PR(>F)": [0.5, 0.01, np.nan]}, index=["age", "C(treat)", "Residual"])
+    assert extract_p(table, about=["treat"]) == 0.01 and extract_p(table.iloc[1:]) == 0.01
+    named = pd.DataFrame({"names": ["Intercept", "age", "treat"], "pval": [0.9, 0.5, 0.01]})
+    assert extract_p(named, about=["treat"]) == 0.01 and extract_p(named.iloc[:2]) == 0.5
+    for several in (table, named, {"pvalue": np.array([0.2, 0.3])}):
+        with pytest.raises(NoPValue, match="p-values"):
+            extract_p(several)
+    levels = pd.DataFrame({"p": [0.1, 0.2]}, index=["g[T.treat]", "treat[T.g]"])   # names of levels are not columns
+    assert extract_p(levels, about=["treat"]) == 0.2
+
+
+def test_a_regression_gives_the_p_value_of_the_column_in_question():
+    pd = pytest.importorskip("pandas")
+    smf = pytest.importorskip("statsmodels.formula.api")
+    rng = np.random.default_rng(0)
+    d = pd.DataFrame({"y": rng.normal(size=90), "age": rng.normal(size=90), "g": np.tile(["a", "b", "c"], 30),
+                      "two": np.repeat(["u", "v"], 45)})
+    m = smf.ols("y ~ age + g + two", d).fit()
+    assert extract_p(m, about=["two"]) == m.pvalues["two[T.v]"] and extract_p(m, about=["age"]) == m.pvalues["age"]
+    joint = m.f_test("g[T.b] = 0, g[T.c] = 0").pvalue                             # three groups: one test for all of them
+    assert extract_p(m, about=["g"]) == pytest.approx(float(joint))
+    assert extract_p(smf.ols("y ~ age", d).fit()) == smf.ols("y ~ age", d).fit().pvalues["age"]
+    with pytest.raises(NoPValue, match="several"):
+        extract_p(smf.ols("y ~ age * two", d).fit(), about=["two"])
+
+
 def test_scan_finds_tests_and_skips_descriptions():
     import types
     m = types.ModuleType("m")

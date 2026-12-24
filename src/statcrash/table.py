@@ -7,10 +7,16 @@ from it is reached through the table itself.
 from __future__ import annotations
 
 import math
+import re
 
 import numpy as np
 
 PARTS = {"year": "Y", "month": "M", "day": "D"}
+#: Dates written as text: 2024-03-05, 5/3/2024 or 05.03.2024, perhaps with a time.
+DATE = re.compile(
+    r"\s*(?:(\d{4})([-/.])(\d{1,2})\2(\d{1,2})|(\d{1,2})([-/.])(\d{1,2})\6(\d{4}))"
+    r"(?:[T ]+(\d{1,2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?\s*([AaPp][Mm])?Z?)?\s*$"
+)
 #: Share of rows that must agree with their block's usual label for the label to count as the block's own.
 AGREE = 0.9
 
@@ -32,12 +38,74 @@ def column(data, key):
         return np.asarray(s.dt.tz_localize(None))
     if hasattr(dtype, "na_value") and getattr(dtype, "kind", "O") in "iuf":  # pandas types that allow gaps
         return s.to_numpy(dtype=float, na_value=np.nan) if s.isna().any() else s.to_numpy(dtype=dtype.numpy_dtype)
-    return np.asarray(s)
+    a = np.asarray(s)
+    return a if a.dtype.kind not in "OU" else _dates(a)[0]
+
+
+def _dates(a):
+    """Dates written as text, or as date objects, turned into dates: (dates, day first?, sure?). Otherwise ``a`` itself."""
+    first = next((v for v in a if not _gap(v)), None)
+    try:
+        if hasattr(first, "isoformat"):
+            return np.array([np.datetime64("NaT") if _gap(v) else v for v in a.tolist()], "M8[us]"), True, True
+        if not isinstance(first, str) or not DATE.match(first):
+            return a, True, True
+        found = [None if _gap(v) else DATE.match(v) for v in a.tolist()]
+        parts = [(int(m[5]), int(m[7])) for m in found if m and m[5]]
+        day_first = not any(b > 12 for _, b in parts)
+        sure = not parts or any(x > 12 or b > 12 for x, b in parts)
+        out = []
+        for m, v in zip(found, a.tolist()):
+            if m is None:
+                if not _gap(v):
+                    return a, True, True
+                out.append("NaT")
+                continue
+            year, month, day = (m[1], m[3], m[4]) if m[1] else (m[8], m[7], m[5]) if day_first else (m[8], m[5], m[7])
+            hour = int(m[9] or 0) % (12 if m[12] else 24) + 12 * (m[12] or "").lower().startswith("p")
+            out.append(f"{year}-{int(month):02d}-{int(day):02d}T{hour:02d}:{m[10] or '00'}:{m[11] or '00'}")
+        return np.array(out, "M8[us]"), day_first, sure
+    except (TypeError, ValueError):                                      # such as 31 February
+        return a, True, True
+
+
+def unsure_dates(data):
+    """Columns in which 3/4/2024 could be either 3 April or 4 March, because no value settles it."""
+    return [k for k in names(data) if not _dates(np.asarray(data[k]))[2]]
+
+
+def settled(data, keys):
+    """Stop if it matters whether the day or the month comes first and no value can tell."""
+    for k in unsure_dates(data):
+        if k in keys:
+            raise ValueError(
+                f"the dates in {k!r} could be day/month or month/day, for example {next(iter(data[k]))!r}. Turn them into "
+                f"dates first: table[{k!r}] = pd.to_datetime(table[{k!r}], dayfirst=True), or False"
+            )
+
+
+def _as_written(a, dates):
+    """New dates in the way the old ones were written."""
+    first = next(v for v in a.tolist() if not _gap(v))
+    if not isinstance(first, str):
+        return dates.astype("M8[us]" if hasattr(first, "hour") else "M8[D]").astype(object)
+    day_first, out = _dates(a)[1], np.empty(len(a), object)
+    for i, (v, d) in enumerate(zip(a.tolist(), dates.astype("M8[D]").astype(object))):
+        m = DATE.match(v)
+        order = ((1, d.year), (3, d.month), (4, d.day)) if m[1] else (
+            (5, d.day if day_first else d.month), (7, d.month if day_first else d.day), (8, d.year))
+        for g, x in reversed(order):
+            v = v[: m.start(g)] + str(x).zfill(len(m[g])) + v[m.end(g):]
+        out[i] = v
+    return out
 
 
 def like(data, key, value):
-    """``value`` in the form the column has in the table: its time zone, whole numbers or True and False."""
+    """``value`` in the form the column has in the table: time zone, dates as text, whole numbers, True and False."""
     s = data[key]
+    if value.dtype.kind == "M" and np.asarray(s).dtype.kind in "OU" and getattr(getattr(s, "dtype", None), "tz", None) is None:
+        out = _as_written(np.asarray(s), value)
+        return type(s)(out, index=s.index).astype(s.dtype) if hasattr(s, "array") else out
     tz = getattr(getattr(s, "dtype", None), "tz", None)
     if tz is not None:
         return type(s)(value, index=s.index).dt.tz_localize(
@@ -151,7 +219,7 @@ def block_codes(data, key):
         return np.arange(n), "single rows"
 
     def one(k):
-        a = column(data, k)
+        a = np.asarray(data[k]) if np.asarray(data[k]).dtype.kind in "OU" else column(data, k)
         if missing(a).any():
             raise ValueError(f"column {k!r} has missing values, so it cannot say which rows belong together")
         return codes(a)[0]
@@ -165,7 +233,16 @@ def block_codes(data, key):
             return one(key), f"blocks with the same {key}"
         parts = date_parts(data)
         if key in parts:
+            if key != "year":
+                settled(data, [k for k in cols if is_date(column(data, k))])
             return parts[key], f"whole {key}s"
+        if key in PARTS:
+            dates = [k for k in cols if is_date(column(data, k))]
+            raise ValueError(
+                f"keep_together={key!r} needs a column called {key!r} or exactly one column of dates without gaps, but "
+                + (f"{' and '.join(map(repr, dates))} hold{'s' * (len(dates) == 1)} dates" if dates else "no column holds dates "
+                   "that can be read. If you use pandas, turn yours into dates first: table[\"when\"] = pd.to_datetime(table[\"when\"])")
+            )
         raise ValueError(
             f"no column called {key!r}. The table has: {', '.join(map(str, cols))}"
             + (". From the dates I can also use: year, month, day" if parts else "")
@@ -197,7 +274,7 @@ class Scramble:
     """
 
     def __init__(self, data, no_effect, blocks, words="", within=None, outcome=None):
-        self.data, self.cols, self.words = data, list(no_effect), words
+        self.data, self.cols, self.words, self._read = data, list(no_effect), words, {}
         self.n = n_rows(data)
         self.main = self.cols[0]
         a = column(data, self.main)
@@ -311,7 +388,8 @@ class Scramble:
         cols = self.cols + self.also
         if self.kind == "calendar":
             to = self.year[self.first][self._permuted(rng)][self.block]
-            new = {k: like(self.data, k, self._shift(column(self.data, k), to - self.year)) for k in cols}
+            self._read = self._read or {k: column(self.data, k) for k in cols}
+            new = {k: like(self.data, k, self._shift(self._read[k], to - self.year)) for k in cols}
         else:
             if self.kind == "labels":
                 idx = self.source[self._permuted(rng)][self.block]
@@ -366,6 +444,15 @@ class Scramble:
         spilled = new.astype("M8[M]") != month + 12 * by  # 29 February in an ordinary year
         return np.where(spilled, new - np.timedelta64(1, "D"), new).astype(a.dtype)
 
+    @property
+    def unit(self):
+        """What one block is called: "clinic", "year", or just "block"."""
+        w = self.words
+        if w.startswith("whole "):
+            return w[6:-1]
+        same = "blocks with the same "
+        return w[len(same):] if w.startswith(same) and " and " not in w else "block"
+
     def describe(self):
         """What moves, in words."""
         b = f"{self.n_blocks:,}"
@@ -392,249 +479,3 @@ def short(v):
     if isinstance(v, np.datetime64):
         return str(v.astype("M8[D]"))
     return repr(str(v)) if isinstance(v, (str, np.str_)) else str(v)
-
-
-# --------------------------------------------------------------------------- planting a change
-SIZES = {
-    "multiply": (0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 5.0, 9.0),
-    "add": (0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 5.0),
-    "flip": (0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.65, 0.8, 1.0),
-}
-
-
-class Plant:
-    """Adds a known change to the outcome of a scrambled table.
-
-    * ``multiply``: positive quantities that vary by factors (concentrations, counts) change by a percentage;
-    * ``add``: other quantities change by a number of standard deviations;
-    * ``flip``: yes/no outcomes gain that many percentage points of "yes", taken from the "no" rows.
-
-    Values piled up at the lowest level are taken for non-detects and stay there, because nobody can say
-    whether a change would have lifted them over the limit. That makes the sensitivity slightly pessimistic.
-    """
-
-    def __init__(self, data, outcome, scramble, kind=None):
-        try:
-            y = column(data, outcome).astype(float)
-        except (TypeError, ValueError):
-            raise ValueError(f"the outcome {outcome!r} must hold numbers (use 0 and 1 for no and yes)") from None
-        ok = y[np.isfinite(y)]
-        self.outcome, self.main = outcome, scramble.main
-        self.whole = bool(np.all(ok == np.round(ok)))
-        spread = ok.std()
-        if kind is None:
-            if set(np.unique(ok)) <= {0.0, 1.0}:
-                kind = "flip"
-            elif ok.min() >= 0 and spread > 0.3 * ok.mean():
-                kind = "multiply"
-            else:
-                kind = "add"
-        if kind not in SIZES:
-            raise ValueError(f"effect must be one of {', '.join(SIZES)}")
-        self.kind, self.sd = kind, float(spread)
-        low = ok.min()
-        self.floor = (
-            low if kind == "multiply" and low > 0 and np.sum(ok == low) >= max(3, 0.05 * len(ok)) else None
-        )
-        self.numeric, self.levels = scramble.numeric, scramble.levels
-        self.span = None
-        if self.numeric:
-            a = column(data, self.main)
-            a = a.astype("i8") if is_date(a) else a.astype(float)
-            self.span = (float(a.min()), float(a.max()))
-        # The group that appears last ("after" in a table in time order), or the highest number.
-        self.target = (
-            None
-            if self.numeric
-            else scramble.levels[-1]
-            if scramble.levels_ranked
-            else column(data, self.main)[
-                max(np.flatnonzero(scramble.lab == i)[0] for i in range(len(scramble.levels)))
-            ]
-        )
-
-    @property
-    def most(self):
-        return SIZES[self.kind][-1]
-
-    def weight(self, table):
-        a = column(table, self.main)
-        if self.numeric:
-            a = a.astype("i8") if is_date(a) else a.astype(float)
-            return np.clip((a - self.span[0]) / (self.span[1] - self.span[0]), 0, 1)
-        return (
-            np.array([v == self.target for v in a.tolist()], dtype=float)
-            if a.dtype.kind == "O"
-            else (a == self.target).astype(float)
-        )
-
-    def __call__(self, table, size, rng):
-        w, y = self.weight(table), column(table, self.outcome).astype(float)
-        if self.kind == "add":
-            new = y + size * self.sd * w
-        elif self.kind == "flip":
-            hit = rng.random(len(y)) < abs(size) * w
-            new = np.where(hit, 1.0 if size > 0 else 0.0, y)
-        else:
-            f = (1 + abs(size)) ** w
-            new = y * f if size > 0 else y / f
-            if self.floor is not None:
-                new = np.where(y == self.floor, y, np.maximum(new, self.floor))
-        if self.whole and self.kind == "multiply":  # counts stay counts
-            new = np.floor(new + rng.random(len(new)))
-        return with_columns(table, {self.outcome: like(table, self.outcome, new)})
-
-    def without_effect(self, data, scramble, rng):
-        """The table with its own effect of ``no_effect`` taken out of the outcome.
-
-        Scrambling whole blocks would otherwise turn a real effect into extra differences between blocks, and sound
-        analyses would be accused of false alarms. The effect removed is the one that leaves no rank correlation.
-        """
-        y = column(data, self.outcome).astype(float)
-        good = np.isfinite(y)
-        base = scramble.base
-        if self.numeric:
-            parts = [(self.weight(data), good)]
-        else:
-            parts = [
-                ((scramble.lab == i).astype(float), good & np.isin(scramble.lab, (0, i)))
-                for i in range(1, len(scramble.levels))
-            ]
-        if self.kind == "flip":
-            X = np.stack([np.ones(len(y))] + [w for w, _ in parts], axis=1)
-            now = np.clip(X @ np.linalg.lstsq(X[good], y[good], rcond=None)[0], 1e-6, 1 - 1e-6)
-            aim, u = y[good].mean(), rng.random(len(y))
-            y = np.where((y == 1) & (u < 1 - aim / now), 0.0, y)
-            y = np.where((y == 0) & (u < 1 - (1 - aim) / (1 - now)), 1.0, y)
-            return with_columns(data, {self.outcome: like(data, self.outcome, y)})
-
-        def moved(g, w):
-            if self.kind == "add":
-                return y - g * w
-            new = y * np.exp(-g * w)
-            return new if self.floor is None else np.where(y == self.floor, y, np.maximum(new, self.floor))
-
-        def left(g, w, rows):
-            b = codes(base[rows])[0]
-            v = ranks(moved(g, w)[rows])
-            return float(np.sum((v - (np.bincount(b, v) / np.bincount(b))[b]) * w[rows]))
-
-        for w, rows in parts:
-            ok = y[rows]
-            reach = np.ptp(ok) if self.kind == "add" else np.ptp(np.log(ok[ok > 0]))
-            lo, hi = -2 * reach, 2 * reach
-            if not (left(lo, w, rows) > 0 > left(hi, w, rows)):
-                continue
-            for _ in range(40):
-                mid = (lo + hi) / 2
-                lo, hi = (mid, hi) if left(mid, w, rows) > 0 else (lo, mid)
-            y = moved((lo + hi) / 2, w)
-        if self.whole and self.kind == "multiply":
-            y = np.floor(y + rng.random(len(y)))
-        return with_columns(data, {self.outcome: like(data, self.outcome, y)})
-
-    def in_words(self, size):
-        way = "rise" if size > 0 else "fall"
-        if self.kind == "multiply":
-            v = abs(size) if size > 0 else 1 - 1 / (1 + abs(size))
-            amount = f"{100 * v:.0f}%"
-        elif self.kind == "flip":
-            return f"{100 * abs(size):.0f} in 100 {'no' if size > 0 else 'yes'} rows turned to {'yes' if size > 0 else 'no'}"
-        else:
-            amount = f"{abs(size) * self.sd:.3g} ({abs(size):.2g} SD)"
-        return f"{amount} {way}"
-
-    def where(self):
-        if self.numeric:
-            return f"from the lowest to the highest {self.main}"
-        return f"in rows where {self.main} is {short(self.target)}"
-
-
-# --------------------------------------------------------------------------- how much could blocks differ?
-class Shake:
-    """Tables like this one, with blocks that differ by a chosen amount.
-
-    A table with few blocks says little about how much blocks differ, and by luck they can look more or less alike than
-    they are. ``span`` holds the smallest and largest amount the table still allows (5% chance beyond each),
-    ``middle`` the best guess, and
-    ``table(amount, rng)`` gives every block a fresh random level of that size in place of its own.
-    """
-
-    def __init__(self, data, plant, scramble, rng, B=400):
-        self.data, self.plant = data, plant
-        y = column(data, plant.outcome).astype(float)
-        self.y, good = y, np.isfinite(y)
-        self.cell = codes(
-            scramble.block * len(scramble.levels) + scramble.lab if scramble.kind == "swap" else scramble.block
-        )[0]
-        self.level = y
-        if plant.kind == "multiply":
-            self.level = np.log(np.maximum(y, 0.5 * y[good & (y > 0)].min()))
-        c, base = self.cell[good], codes(scramble.base[good])[0]
-        use, c = np.unique(c, return_inverse=True)
-        v, n = self.level[good], np.bincount(c)
-        mean = np.bincount(c, v) / n
-        base_of = np.zeros(len(n), int)
-        base_of[c] = base
-        size = np.bincount(base_of, n)
-        self.sd = float(np.sqrt(max(np.sum((v - mean[c]) ** 2) / max(len(v) - len(n), 1), 1e-300)))
-        w = (
-            [plant.weight(data)[good]]
-            if plant.numeric
-            else [(scramble.lab[good] == i).astype(float) for i in range(1, len(scramble.levels))]
-        )
-
-        def centred(a):  # cells in rows
-            return a - (np.stack([np.bincount(base_of, n * k) for k in a.T], axis=1) / size[:, None])[base_of]
-
-        X = centred(np.stack([np.bincount(c, k) / n for k in w], axis=1)) * np.sqrt(n)[:, None]
-        Q = np.linalg.qr(X)[0][:, : np.linalg.matrix_rank(X)] if np.any(np.abs(X) > 1e-9) else X[:, :0]
-
-        def spread(m):
-            r = centred(m) * np.sqrt(n)[:, None]
-            return np.sum(r * r, axis=0) - np.sum((Q.T @ r) ** 2, axis=0)
-
-        seen = spread(mean[:, None])[0]
-        z = rng.normal(size=(len(n), B))
-        e = rng.normal(size=(len(n), B)) * self.sd / np.sqrt(n)[:, None]
-
-        def share_above(t):
-            return np.mean(spread(t * z + e) >= seen)
-
-        def solve(share):
-            if share_above(0.0) >= share:
-                return 0.0
-            lo, hi = 0.0, self.sd
-            while share_above(hi) < share and hi < 1e3 * self.sd:
-                lo, hi = hi, 2 * hi
-            for _ in range(12):
-                mid = (lo + hi) / 2
-                lo, hi = (mid, hi) if share_above(mid) < share else (lo, mid)
-            return (lo + hi) / 2
-
-        self.span, self.middle = (solve(0.05), solve(0.95)), solve(0.5)
-        whole = np.bincount(base_of, n * mean) / size  # each block starts from its base's mean ...
-        self.off = np.zeros(int(self.cell.max()) + 1)
-        self.off[use] = whole[base_of] - mean  # ... and gets a level of its own from there
-        self.noise = np.zeros(len(self.off))
-        if plant.kind != "flip":  # (yes/no rows are drawn afresh, which brings its own noise)
-            self.noise[use] = self.sd / np.sqrt(n)
-
-    def table(self, amount, rng):
-        shift = (self.off + np.hypot(amount, self.noise) * rng.normal(size=len(self.off)))[self.cell]
-        if self.plant.kind == "flip":
-            p = np.bincount(self.cell, np.nan_to_num(self.y)) / np.bincount(self.cell)
-            new = np.where(
-                np.isfinite(self.y), rng.random(len(self.y)) < np.clip(p[self.cell] + shift, 0, 1), np.nan
-            )
-        elif self.plant.kind == "add":
-            new = self.y + shift
-        else:
-            new = self.y * np.exp(shift)
-            if self.plant.floor is not None:
-                new = np.maximum(new, self.plant.floor)
-            if self.plant.whole:
-                new = np.floor(new + rng.random(len(new)))
-        return with_columns(
-            self.data, {self.plant.outcome: like(self.data, self.plant.outcome, new.astype(float))}
-        )

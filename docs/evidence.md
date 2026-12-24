@@ -11,12 +11,26 @@ compares what `check_analysis` says about one table with what happens on 1,000 f
 
 | | Analyses | Called sound | Called unclear | Accused |
 |---|---|---|---|---|
-| True false-alarm rate 12% or more | 84 | **0** | 27 | 57 |
-| Sound (below 7.5%) | 262 | 189 | 73 | **0** |
+| True false-alarm rate 12% or more | 85 | **0** | 48 | 37 |
+| Sound (below 7.5%) | 255 | 175 | 80 | **0** |
 
-- The range it gives holds the true rate 84% of the time (the aim is 90%).
-- Changes it says are found 80% of the time were found 84% of the time, between 72% and 96% in most cases.
+- The range it gives holds the true rate 80% of the time. The aim is 90%, so read it as a guide, not a guarantee.
+- Changes it says are found 80% of the time were found 82% of the time, between 65% and 96% in most cases.
 - Repaired analyses are sound, and find about as much as a test done block by block (`validation/repaired_power.py`).
+
+### It also works for words, categories and values such as `<0.5`
+
+`validation/words_and_limits.py` does the same with 75 more tables, in which results are written as yes and no, as three categories, or as numbers
+with a limit.
+
+| | Analyses | Called sound | Called unclear | Accused |
+|---|---|---|---|---|
+| True false-alarm rate 12% or more | 35 | **0** | 17 | 18 |
+| Sound (below 7.5%) | 113 | 92 | 21 | **0** |
+
+- The range holds the true rate 83% of the time.
+- The fair p-value is fair: in 600 tables of each kind with nothing to find, it was 0.05 or less in 5.2%, 6.3% and 5.0%.
+- Changes it says are found 80% of the time were found 81% of the time, between 61% and 98% in most cases.
 
 ### It matters on real records
 

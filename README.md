@@ -25,7 +25,7 @@ You need Python 3.10 or newer. statcrash itself needs only numpy. The examples a
 ## Check your analysis
 
 Did a new teaching method raise test scores? Eight classes used it and eight did not. We made this table up so that the method does
-*nothing*. Run this from the `statcrash` folder. It takes about 10 seconds.
+*nothing*. Run this from the `statcrash` folder. It takes less than half a minute.
 
 ```python
 import pandas as pd
@@ -48,16 +48,20 @@ print(sc.check_analysis(
 ))
 ```
 
-The key lines of the report:
+The report starts like this:
 
 ```text
-Whole-analysis check: 1 of 2 analyses are sound on this table
+RESULT: 1 of 2 analyses is sound on this table: 'class averages'.
 
-  Analysis         False alarms          Verdict    Your table   Fair p   Finds 80% of the time
-  every pupil      38% (21% to 47%)      TOO MANY   p = 0.005    0.231    -
-  class averages   4.9% (4.6% to 4.9%)   fine       p = 0.212    0.223    7.99 (0.66 SD) rise
+  Analysis         Verdict     False alarms          Its p-value   Fair p-value   Notices 80% of the time
+  every pupil      NOT SOUND   38% (21% to 47%)      0.005         0.231          -
+  class averages   sound       4.9% (4.6% to 4.9%)   0.212         0.223          a rise of 7.99 (0.66 SD)
 
-  Best choice here: 'class averages'. It keeps its promise, and no other does.
+WHAT TO DO
+  - Use 'class averages': p = 0.212.
+  - Do not rely on the p-value of 'every pupil'.
+  - Choose one analysis and stay with it. Running both and reporting the smallest p-value gives 38% false
+    alarms.
 ```
 
 The first analysis reports p = 0.005, which looks convincing. But on this table it cries wolf 38% of the time, because pupils in one
@@ -65,7 +69,8 @@ class share a teacher. Comparing class averages keeps the promised 5% and finds 
 
 Is 38% correct? Because the table is made up, we can check: in 1,500 new tables made the same way, the first analysis was fooled in 38%.
 
-[The guide](docs/check-your-analysis.md) explains every line.
+Your own table can stay as it is: numbers, yes/no, categories, values such as `<0.01` and dates written as text all work. You can also return a
+whole result, such as a fitted regression. [The guide](docs/check-your-analysis.md) explains every line.
 
 ## Check a test
 

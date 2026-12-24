@@ -9,6 +9,7 @@ import pytest
 
 import statcrash as sc
 from statcrash import analysis as A
+from statcrash import outcome as O
 from statcrash import table as T
 
 pd = pytest.importorskip("pandas")
@@ -101,7 +102,7 @@ def test_column_types_survive(kind):
     s = scramble(d, col, keep)
     out = s.draw(rng)
     assert out[col].dtype == d[col].dtype and out.y.dtype == d.y.dtype
-    planted = T.Plant(d, "y", s)(out, 0.5, rng)
+    planted = O.Plant(d, "y", s)(out, 0.5, rng)
     assert len(planted) == len(d) and (kind != "bool" or planted.y.dtype == bool)
 
 
@@ -122,9 +123,9 @@ def test_the_tables_own_effect_is_taken_out():
     rng = np.random.default_rng(0)
     d = sites(rng, spread=0, effect=1.0)
     s = scramble(d, "treat", "site")
-    assert rows(d) < 1e-6 and rows(T.Plant(d, "y", s).without_effect(d, s, rng)) > 0.9
+    assert rows(d) < 1e-6 and rows(O.Plant(d, "y", s).without_effect(d, s, rng)) > 0.9
     b = d.assign(y=(d.y > 2).astype(float))
-    flat = T.Plant(b, "y", s).without_effect(b, s, rng)
+    flat = O.Plant(b, "y", s).without_effect(b, s, rng)
     share = flat.groupby("treat").y.mean()
     assert abs(share["a"] - share["b"]) < 0.12 < abs(b.groupby("treat").y.mean().diff().iloc[-1])
 
@@ -134,7 +135,7 @@ def test_non_detects_stay_at_the_limit():
     d = sites(rng)
     d["y"] = np.maximum(d.y, 0.8)
     s = scramble(d, "treat", "site")
-    p = T.Plant(d, "y", s)
+    p = O.Plant(d, "y", s)
     out = s.draw(rng)
     for size in (2.0, -2.0):
         new = p(out, size, rng)
@@ -143,7 +144,7 @@ def test_non_detects_stay_at_the_limit():
 
 def test_changes_are_planted_in_the_later_group():
     d = sites(np.random.default_rng(0)).replace({"a": "before", "b": "after"})
-    assert T.Plant(d, "y", scramble(d, "treat", "site")).target == "after"
+    assert O.Plant(d, "y", scramble(d, "treat", "site")).target == "after"
 
 
 def test_smallest_change_matches_the_textbook():
@@ -165,7 +166,8 @@ def test_rows_treated_as_separate_evidence_are_caught():
     assert r["rows"].status == "false alarms" and r["rows"].rate > 0.2
     assert r.sound == ["means"] == [r.best] and not r.ok
     assert r["rows"].interval[0] < r["rows"].rate < r["rows"].interval[1]
-    assert "TOO MANY" in r.text() and "Best choice here: 'means'" in r.text()
+    assert "NOT SOUND" in r.text() and "Use 'means'" in r.text()
+    assert r.text().startswith("RESULT: 1 of 2 analyses is sound on this table: 'means'")
 
 
 def test_missing_blocks_are_noticed():
@@ -173,7 +175,7 @@ def test_missing_blocks_are_noticed():
     r = sc.check_analysis(rows, d, "treat", runs=400, sensitivity=False)
     assert [g.by for g in r.groupings] == ["site"]
     assert not r.ok and r.sound == [] and r.best is None
-    assert "keep_together='site'" in r.text() and "see WARNING" in r.text()
+    assert "keep_together='site'" in r.text() and "not settled" in r.text().splitlines()[0]
 
 
 def test_missing_years_are_noticed_from_dates():
@@ -191,7 +193,7 @@ def test_a_design_that_shares_labels_is_mentioned_even_when_sites_look_alike():
     d = sites(np.random.default_rng(2), spread=0)
     r = sc.check_analysis(rows, d, "treat", runs=300, sensitivity=False)
     assert not r.groupings and r.nested == ["site"]
-    assert "NOTE" in r.text() and "only if" in r.text().splitlines()[0]
+    assert "Check first" in r.text() and "only if" in r.text().splitlines()[0]
 
 
 def test_a_real_effect_does_not_get_a_sound_analysis_accused():
@@ -212,8 +214,8 @@ def test_the_range_for_block_differences_holds_the_truth():
     for _ in range(60):
         d = sites(rng, k=14, m=8, spread=0.5)
         s = scramble(d, "treat", "site")
-        p = T.Plant(d, "y", s)
-        lo, hi = T.Shake(p.without_effect(d, s, rng), p, s, rng, B=200).span
+        p = O.Plant(d, "y", s)
+        lo, hi = O.Shake(p.without_effect(d, s, rng), p, s, rng, B=200).span
         hit += lo <= 0.5 <= hi
     assert hit >= 48                                         # 90% expected; 48 of 60 has a chance of about 1 in 70
 
@@ -319,3 +321,160 @@ def test_it_says_what_it_looked_at_when_the_table_cannot_tell():
     r = sc.check_analysis(trend, d, "date", runs=200, sensitivity=False)
     assert r.ok and "year" in r.looked_at
     assert "only if" in r.text().splitlines()[0] and "keep_together='year'" in r.text()
+
+
+# ----------------------------------------------------------------- data as people write it
+def test_every_way_of_writing_an_outcome_is_read_and_written_back():
+    for values, form, numbers in (
+        (["yes", "no", "yes", "no"], "pair", [1, 0, 1, 0]),
+        (["died", "survived", "died", "survived"], "pair", [1, 0, 1, 0]),
+        (["low", "mid", "high", "mid", "low", "high", "mid", "low", "low"], "groups", [1, 2, 0, 2, 1, 0, 2, 1, 1]),
+        (["1.5", "2", "3.25", "2"], "text", [1.5, 2, 3.25, 2]),
+        ([True, False, None, True], "pair", [1, 0, np.nan, 1]),
+        ([3.5, "<0.01", 0.2, ">900"], "text", [3.5, 0.01, 0.2, 900]),
+    ):
+        for data in (pd.DataFrame({"y": values}), {"y": np.array(values, dtype=object)}):
+            o = O.Outcome(data, "y")
+            y = o.read(data)
+            assert o.form == form and np.allclose(y, numbers, rtol=1e-6, equal_nan=True)
+            back = T.with_columns(data, {"y": o.write(data, y)})
+            assert list(back["y"]) == list(data["y"]) or pd.isna(values).any()
+            assert np.array_equal(o.read(T.with_columns(data, {"y": o.write(data, y[::-1])})), y[::-1], equal_nan=True)
+
+
+def test_limits_sit_beside_the_number_they_name():
+    d = pd.DataFrame({"y": ["<0.5", "0.5", "0.6", ">8", "8"]})
+    a, b, _, c, e = O.Outcome(d, "y").read(d)
+    assert a < b and c > e
+
+
+def test_ordered_categories_keep_their_order():
+    grade = pd.Categorical(["low", "high", "mid", "low"], ["low", "mid", "high"], ordered=True)
+    d = pd.DataFrame({"y": grade})
+    o = O.Outcome(d, "y")
+    assert o.levels == ["low", "mid", "high"] and list(o.read(d)) == [0, 2, 1, 0]
+    assert o.write(d, np.array([2.0, 2, 1, 0])).dtype == d.y.dtype
+
+
+def test_unreadable_outcomes_are_explained():
+    for values, words in ((["1.2", "3.4", "n/a", "2.2", "5", "6", "7"] * 4, "'n/a' is not one"),
+                          ([f"note {i}" for i in range(30)], "30 different values"),
+                          (list(pd.date_range("2020", periods=30)), "holds dates"), (["yes"] * 30, "is the same"),
+                          ([1.0] * 30, "is the same")):
+        d = pd.DataFrame({"y": values, "treat": np.resize(["a", "b"], len(values))})
+        with pytest.raises(ValueError, match=words):
+            sc.check_analysis(lambda t: 0.5, d, "treat", outcome="y")
+
+
+def test_words_give_the_same_answer_as_numbers():
+    d = sites(np.random.default_rng(3))
+    d["y"] = (d.y > 1).astype(int)
+
+    def chi2(t):
+        return st.chi2_contingency(pd.crosstab(t.treat, t.y)).pvalue
+    a = sc.check_analysis(chi2, d, "treat", "site", runs=300)
+    b = sc.check_analysis(chi2, d.assign(y=np.where(d.y == 1, "yes", "no")), "treat", "site", runs=300)
+    assert (a.results[0].rate, a.results[0].fair, a.results[0].interval) == (
+        b.results[0].rate, b.results[0].fair, b.results[0].interval)
+    assert b.outcome == "y" and b.results[0].status != "sound"
+
+
+def test_categories_that_differ_between_blocks_are_caught():
+    rng = np.random.default_rng(0)
+    d = sites(rng, k=24, m=20)
+    like = np.array([0, 1, 2])[rng.integers(0, 3, 24)][d.site]
+    d["y"] = np.array(["red", "green", "blue"])[np.where(rng.random(len(d)) < 0.5, like, rng.integers(0, 3, len(d)))]
+
+    def chi2(t):
+        return st.chi2_contingency(pd.crosstab(t.treat, t.y)).pvalue
+    r = sc.check_analysis(chi2, d, "treat", "site", runs=300)
+    assert r.outcome == "y" and r.plant.kind == "recode" and r.results[0].status == "false alarms"
+    alone = sc.check_analysis(chi2, d, "treat", runs=300, sensitivity=False)
+    assert [g.by for g in alone.groupings] == ["site"]
+    s, p = r.scramble, r.plant
+    flat = p.without_effect(d, s, np.random.default_rng(0))
+    assert chi2(flat) > 0.3 and set(flat.y) == set(d.y)
+    copy = np.random.default_rng(1)
+    assert (p(flat, 0.5, copy).y == p.form.levels[p.top]).mean() > (flat.y == p.form.levels[p.top]).mean() + 0.1
+
+
+def test_results_below_a_limit_stay_text_and_stay_there():
+    d = sites(np.random.default_rng(1))
+    d["y"] = ["<0.5" if v < 0.5 else f"{v:.3g}" for v in d.y]
+    seen = set()
+
+    def mw(t):
+        seen.update(type(v) for v in t.y)
+        y = t.y.str.lstrip("<").astype(float)
+        return st.mannwhitneyu(y[t.treat == "b"], y[t.treat == "a"]).pvalue
+    r = sc.check_analysis(mw, d, "treat", "site", runs=300, workers=1)
+    assert seen == {str} and r.outcome == "y" and r.results[0].status == "false alarms" and "'<0.5'" in r.text()
+    more = r.plant(d, 2.0, np.random.default_rng(0))
+    assert ((more.y == "<0.5") == (d.y == "<0.5")).all() and (more.y != d.y).any()
+
+
+@pytest.mark.parametrize("write", ["%Y-%m-%d", "%d/%m/%Y", "%m/%d/%Y", "%d.%m.%Y %H:%M", "%Y-%m-%dT%H:%M:%SZ"])
+def test_dates_written_as_text(write):
+    d = monthly(60)[["date", "y"]]
+    text = d.assign(date=d.date.dt.strftime(write))
+    assert (T.column(text, "date") == T.column(d, "date")).all()
+    a, b = scramble(d, "date", "year"), scramble(text, "date", "year")
+    x, y = a.draw(np.random.default_rng(3)), b.draw(np.random.default_rng(3))
+    assert a.kind == b.kind == "calendar"
+    assert list(x.date.dt.strftime(write)) == list(y.date) and (x.y == y.y).all()
+
+
+def test_dates_that_could_be_read_two_ways_are_not_guessed():
+    d = pd.DataFrame({"when": [f"0{1 + i % 9}/0{1 + i % 7}/{2000 + i // 8}" for i in range(96)], "y": np.arange(96.0)})
+    with pytest.raises(ValueError, match="dayfirst"):
+        sc.check_analysis(lambda t: 0.5, d, "when", "year", outcome="y")
+    with pytest.raises(ValueError, match="to_datetime"):
+        T.block_codes(pd.DataFrame({"y": [1.0, 2.0], "when": ["spring", "autumn"]}), "year")
+
+
+def test_a_fitted_model_needs_no_picking():
+    smf = pytest.importorskip("statsmodels.formula.api")
+    rng = np.random.default_rng(0)
+    d = sites(rng).assign(age=rng.normal(size=200))
+    auto = sc.check_analysis(lambda t: smf.ols("y ~ age + treat", t).fit(), d, "treat", "site", runs=100, sensitivity=False)
+    hand = sc.check_analysis(lambda t: smf.ols("y ~ age + treat", t).fit().pvalues["treat[T.b]"], d, "treat", "site",
+                             outcome="y", runs=100, sensitivity=False)
+    assert auto.outcome == "y" and auto.results[0].rate == hand.results[0].rate
+
+
+def test_which_column_was_measured_is_not_guessed_from_a_covariate():
+    d = sites(np.random.default_rng(0)).assign(y=lambda t: np.where(t.y > 1, "yes", "no"), dose=lambda t: np.arange(200) % 7)
+
+    def test(t):
+        return st.chi2_contingency(pd.crosstab(t.treat, t.y + (t.dose > 3).astype(str))).pvalue
+    with pytest.raises(ValueError, match="which column is the outcome.*y, dose|which column is the outcome.*dose, y"):
+        sc.check_analysis(test, d, "treat", "site")
+
+
+def test_gaps_in_the_outcome_do_not_shift_the_rest():
+    rng = np.random.default_rng(0)
+    d = sites(rng, k=30, m=40)
+    for y in (np.where(d.y > 1, 1.0, 0.0), np.array(["x", "y", "z"], dtype=object)[np.arange(1200) % 3]):
+        full = d.assign(y=y)
+        gaps = full.assign(y=full.y.where(rng.random(1200) > 0.4))
+        s = scramble(gaps, "treat", "site")
+        p = O.Plant(gaps, "y", s)
+        new = O.Shake(gaps, p, s, rng, B=100).table(0.0, rng)
+        assert (new.y.isna() == gaps.y.isna()).all()
+        assert abs(np.nanmean(p.form.read(new) == 0) - np.nanmean(p.form.read(gaps) == 0)) < 0.05
+
+
+def test_an_analysis_that_fails_is_reported_as_such():
+    d = sites(np.random.default_rng(0))
+    with pytest.raises(ValueError, match="no p-value for the table as it is: ZeroDivisionError"):
+        sc.check_analysis(lambda t: 1 / 0, d, "treat", "site")
+
+
+# ----------------------------------------------------------------- the report
+def test_the_report_starts_with_the_answer_and_then_says_what_to_do():
+    d = sites(np.random.default_rng(1))
+    r = sc.check_analysis(rows, d, "treat", "site", runs=400, sensitivity=False)
+    lines = r.text().splitlines()
+    assert lines[0].startswith("RESULT: NOT SOUND") and lines.index("WHAT TO DO") < 8
+    assert "Report its fair p-value" in r.text() and "reduce each site to one value" in " ".join(r.text().split())
+    assert r.to_dict()["advice"] and max(map(len, lines)) <= 125

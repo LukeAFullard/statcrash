@@ -1,0 +1,38 @@
+yes/no in words: fair p <= 0.05 in 5.2% of 600 tables with no effect, <= 0.2 in 19.0%
+three categories: fair p <= 0.05 in 6.3% of 600 tables with no effect, <= 0.2 in 21.0%
+results below a limit: fair p <= 0.05 in 5.0% of 600 tables with no effect, <= 0.2 in 19.5%
+(45 s)
+
+yes/no in words: truth, said, status
+  rows: chi-square       mean truth 14.9%, mean said 13.3%, truth above the range   4%, below  12%
+  site shares: t-test    mean truth  4.9%, mean said  4.9%, truth above the range   4%, below  12%
+three categories: truth, said, status
+  rows: chi-square       mean truth 18.8%, mean said 18.8%, truth above the range   4%, below   4%
+  site shares: t-test    mean truth  4.8%, mean said  4.8%, truth above the range  16%, below  12%
+results below a limit: truth, said, status
+  rows: Mann-Whitney     mean truth 18.5%, mean said 17.1%, truth above the range  12%, below   0%
+  site medians           mean truth  4.1%, mean said  4.7%, truth above the range   4%, below  16%
+
+150 analyses of 75 tables
+
+           truth  analyses  mean truth  mean said  typical miss  accused    unclear
+   0.0% to  5.5%        84        4.3%       5.0%          1.0%       0%        17%
+   5.5% to  7.5%        29        6.1%       5.1%          1.8%       0%        24%
+   7.5% to 12.0%         2        8.9%      11.7%          7.3%       0%       100%
+  12.0% to 25.0%        10       20.2%      17.4%         10.3%      10%        90%
+  25.0% to 100.0%        25       35.6%      33.0%          6.5%      68%        32%
+no effect in the table: fair p <= 0.05 in 2.6% of 78; sound analyses accused: 0 of 51, called unclear: 13
+a real effect in the table: fair p <= 0.05 in 76.4% of 72; sound analyses accused: 0 of 45, called unclear: 5
+truth inside the range given (to 1 point): 83%; above it: 7%
+
+keep_together left out: how often are the missing blocks noticed?
+  blocks do not matter              26 tables: 0 warned, 26 asked, 0 silent
+  rows analysis 7.5 to 12% wrong     2 tables: 0 warned, 2 asked, 0 silent
+  12 to 25%                         10 tables: 4 warned, 6 asked, 0 silent
+  over 25%                          25 tables: 17 warned, 8 asked, 0 silent
+
+change said to be found 80% of the time is really found: mean 81%, middle 80% of cases 61% to 98% (92 sound analyses)
+none found within the sizes tried: 0
+warned of neighbouring blocks though blocks are independent: 0.0%
+
+194 s

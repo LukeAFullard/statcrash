@@ -22,8 +22,8 @@ A *block* is a set of rows that stay together: a class, a clinic, a year.
 - **It is only as good as `keep_together`.** Shuffling assumes that whole blocks could have traded places if nothing had changed. If neighbouring
   years resemble each other, that is not quite true. It warns, but cannot correct for it.
 - **Few blocks say little.** With 10 to 25 blocks and mild differences between them, "unclear" is often the only honest answer.
-- **Yes/no results with a large real effect are harder.** Taking the effect out also hides part of the difference between blocks, so the
-  rate can read too low.
+- **Yes/no results and categories with a large real effect are harder.** When most answers have become "yes", less can be seen of how much
+  blocks differ, so the rate can read too low.
 
 ## `crash_test`
 

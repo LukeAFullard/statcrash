@@ -6,14 +6,16 @@ import functools
 import math
 import multiprocessing as mp
 import os
+import re
 import time
 import warnings
 from dataclasses import dataclass, field
 
 import numpy as np
 
+from . import outcome as O
 from . import table as T
-from .adapt import extract_p
+from .adapt import NoPValue, extract_p
 from .engine import ALPHAS, LIMITS, CallTimeout, Tally, _time_limit, clopper_pearson, quiet
 
 SURE = math.log(100)
@@ -80,7 +82,7 @@ class AnalysisReport:
     outcome: str
     inferred: bool
     scramble: T.Scramble
-    plant: T.Plant
+    plant: O.Plant
     results: list
     runs: int
     keep_together: object = None
@@ -131,6 +133,8 @@ def _p(call, data, limit=120.0):
         with _time_limit(limit):
             p = float(call(T.with_columns(data, {})))
     except CallTimeout as e:
+        return math.nan, str(e)
+    except NoPValue as e:
         return math.nan, str(e)
     except Exception as e:
         return math.nan, f"{type(e).__name__}: {str(e)[:90]}"
@@ -219,17 +223,50 @@ def _cut(p, alpha=ALPHAS[0]):
 
 
 # --------------------------------------------------------------------------- reading the table
-def _find_outcome(calls, data, skip, rng):
-    """The one numeric column whose shuffling changes an answer."""
+def _model_outcome(raw, data):
+    """The column on the left of a fitted model's formula, if the analysis returns a fitted model."""
+    for f in raw:
+        with quiet():
+            try:
+                y = getattr(getattr(f(T.with_columns(data, {})), "model", None), "endog_names", None)
+            except Exception:
+                continue
+        if isinstance(y, str):
+            term = re.sub(r"\[[^\]]*\]", "", y)
+            hit = [k for k in T.names(data) if re.search(rf"(?<![\w.]){re.escape(str(k))}(?!\w)", term)]
+            if len(hit) == 1:
+                return hit[0]
+    return None
+
+
+def _could_be_outcome(data, k, no_effect):
+    a = T.column(data, k)
+    if T.is_number(a) or a.dtype.kind == "b":
+        return len(np.unique(a)) > 1
+    if T.is_date(a):
+        return False
+    try:
+        form = O.Outcome(data, k)
+    except ValueError:
+        return False
+    if form.form == "text":
+        return True
+    c, tested = T.codes(a)[0], T.codes(T.column(data, no_effect))[0]
+    tied = len(np.unique(c * (tested.max() + 1) + tested)) == c.max() + 1
+    return not tied  # a class or a clinic with one treatment says who was measured, not what
+
+
+def _find_outcome(calls, data, skip, rng, no_effect):
+    """The one column whose shuffling changes an answer."""
     with quiet():
         base = [_p(c, data)[0] for c in calls]
         found = []
         for k in T.names(data):
             a = T.column(data, k)
-            if k in skip or not (T.is_number(a) or a.dtype.kind == "b") or len(np.unique(a)) < 2:
+            if k in skip or not _could_be_outcome(data, k, no_effect):
                 continue
             for _ in range(3):
-                other = T.with_columns(data, {k: a[rng.permutation(len(a))]})
+                other = T.with_columns(data, {k: T.taken(data, k, rng.permutation(len(a)))})
                 if any(abs(_p(c, other)[0] - b) > 1e-9 for c, b in zip(calls, base) if b == b):
                     found.append(k)
                     break
@@ -237,9 +274,10 @@ def _find_outcome(calls, data, skip, rng):
         return found[0]
     if found:
         raise ValueError(
-            f"which column is the outcome? The analysis uses {', '.join(map(str, found))}. Pass outcome="
+            f"which column is the outcome, the thing you measured? The analysis uses {', '.join(map(str, found))}. "
+            f"Add, for example, outcome={found[0]!r}"
         )
-    raise ValueError("could not work out which column is the outcome. Pass outcome=")
+    raise ValueError("could not work out which column is the outcome, the thing you measured. Name it with outcome=")
 
 
 def _tries(n):
@@ -250,11 +288,11 @@ def _tries(n):
 def _alike(value, cell, base, rng):
     """Chance that the rows of a cell are this alike by accident, if single rows could trade places inside ``base``."""
     cell, base = T.codes(cell)[0], T.codes(base)[0]
-    n = np.bincount(cell)
-    value = value - (np.bincount(base, value) / np.bincount(base))[base]
+    n, value = np.bincount(cell), value.reshape(len(cell), -1)
+    value = np.stack([v - (np.bincount(base, v) / np.bincount(base))[base] for v in value.T], axis=1)
 
     def excess(v):
-        return float(np.sum(np.bincount(cell, v) ** 2 / n))
+        return float(sum(np.sum(np.bincount(cell, k) ** 2 / n) for k in v.T))
 
     seen, B = excess(value) * (1 - 1e-12), _tries(len(value))
     return (1 + sum(excess(T.shuffled(value, base, rng)) >= seen for _ in range(B))) / (B + 1)
@@ -264,16 +302,16 @@ def _cells(s):
     return s.block * len(s.levels) + s.lab if s.kind == "swap" else s.block
 
 
-def _candidates(data, scramble, no_effect, outcome, within, rng):
+def _candidates(data, scramble, no_effect, form, within, rng):
     """Columns and calendar units that may tie rows together: [(name, words, Scramble, p)], most alike first.
 
     ``data`` has the effect of ``no_effect`` taken out already, so what is alike is not alike because of that.
     """
-    y = T.column(data, outcome).astype(float)
+    outcome, y = form.key, form.read(data)
     good = np.isfinite(y)
     unit = T.codes(scramble.block[good])[0]
     size = np.bincount(unit)
-    value = np.bincount(unit, T.ranks(y[good])) / size
+    value = np.stack([np.bincount(unit, v) / size for v in form.scores(y[good]).T], axis=1)
     n = len(size)
     first = np.full(n, -1)
     rows = np.flatnonzero(good)
@@ -306,9 +344,9 @@ def _candidates(data, scramble, no_effect, outcome, within, rng):
     return sorted((o for o in out if o[3] <= 0.01), key=lambda o: o[3])[:5], [o[0] for o in out], nested
 
 
-def _neighbours(data, scramble, outcome, rng):
+def _neighbours(data, scramble, form, rng):
     """Do blocks resemble the blocks next to them in time? Returns (words, correlation) when they clearly do."""
-    a = T.column(data, scramble.main)
+    outcome, a = form.key, T.column(data, scramble.main)
     clock = a if T.is_date(a) else None
     if clock is None and T.years(a) is not None:
         clock = a
@@ -318,12 +356,13 @@ def _neighbours(data, scramble, outcome, rng):
         if len(d) != 1 and not y:
             return None
         clock = T.column(data, d[0] if len(d) == 1 else y[0])
-    y = T.column(data, outcome).astype(float)
+    y = form.read(data)
     good = np.isfinite(y)
     t = clock.astype("i8").astype(float) if T.is_date(clock) else clock.astype(float)
     b = T.codes(scramble.block[good])[0]
     size = np.bincount(b)
-    v, t = np.bincount(b, T.ranks(y[good])) / size, np.bincount(b, t[good]) / size
+    v = np.stack([np.bincount(b, k) / size for k in form.scores(y[good]).T], axis=1)
+    t = np.bincount(b, t[good]) / size
     s = np.zeros(len(size), int)
     s[b] = scramble.strata[good]
     if len(v) < 8 or len(np.unique(t)) < len(t) / 2:
@@ -379,12 +418,13 @@ def _smallest(lab, scene, runs, sizes, cut, use):
     return sign * (b if pb <= pa else a + (b - a) * (POWER - pa) / (pb - pa)), curve
 
 
-def _prepare(analysis, get):
+def _prepare(analysis, get, no_effect):
     calls = (
         dict(analysis) if isinstance(analysis, dict) else {getattr(analysis, "__name__", "the analysis"): analysis}
     )
     calls = {"the analysis" if k == "<lambda>" else k: f for k, f in calls.items()}
-    pick = get or extract_p
+    about = [no_effect] if isinstance(no_effect, str) else list(no_effect)
+    pick = get or functools.partial(extract_p, about=about)
     return list(calls), [functools.partial(lambda f, d: pick(f(d)), f) for f in calls.values()]
 
 
@@ -402,6 +442,7 @@ def _scrambler(data, no_effect, keep_together, within, outcome=None):
             )
         if T.missing(T.column(data, c)).any():
             raise ValueError(f"column {c!r} has missing values; drop those rows first")
+    T.settled(data, cols)
     blocks, words = T.block_codes(data, keep_together)
     strata = None if within is None else T.block_codes(data, within)[0]
     return cols, T.Scramble(data, cols, blocks, words, strata, outcome), strata
@@ -439,9 +480,10 @@ def check_analysis(
         columns, ``"year"``, ``"month"`` or ``"day"`` when the table has one date column, or one value per row.
         When left out, single rows are scrambled, and the table is searched for blocks you may have missed.
     within : scramble only inside each value of this column, for example inside each site.
-    outcome : the column that is measured. Worked out from behaviour when possible.
-    effect : how a planted change acts: ``"multiply"`` (a percentage), ``"add"`` (standard deviations) or ``"flip"``
-        (yes/no outcomes). Chosen from the data when omitted.
+    outcome : the column that is measured: numbers, text such as ``"<0.01"``, yes/no, or categories. Worked out from
+        behaviour when possible.
+    effect : how a planted change acts on numbers: ``"multiply"`` (a percentage), ``"add"`` (standard deviations) or
+        ``"flip"`` (0 and 1). Chosen from the data when omitted.
     runs : number of scrambled copies. By default as many as fit in about ``seconds``, from 100 to 2000.
     sensitivity : set False to skip the planted changes.
 
@@ -450,29 +492,31 @@ def check_analysis(
     AnalysisReport
     """
     t0 = time.time()
-    labels, calls = _prepare(analysis, get)
+    labels, calls = _prepare(analysis, get, no_effect)
     if not calls:
         raise ValueError("no analysis given")
     rng = np.random.default_rng([seed, 0, 1])
     cols, scr, strata = _scrambler(data, no_effect, keep_together, within)
+    with quiet():
+        reported = [_p(c, data) for c in calls]
+    if all(why for _, why in reported):
+        raise ValueError(f"the analysis gives no p-value for the table as it is: {reported[0][1]}")
     inferred = outcome is None
     if inferred:
-        outcome = _find_outcome(
+        outcome = _model_outcome(analysis.values() if isinstance(analysis, dict) else [analysis], data) or _find_outcome(
             calls,
             data,
             set(cols)
             | set(scr.also)
             | ({keep_together, within} if isinstance(keep_together, str) or isinstance(within, str) else set()),
             rng,
+            cols[0],
         )
     elif outcome not in T.names(data):
         raise ValueError(f"no column called {outcome!r}")
     scr = _scrambler(data, no_effect, keep_together, within, outcome)[1]
-    plant = T.Plant(data, outcome, scr, effect)
+    plant = O.Plant(data, outcome, scr, effect)
     with quiet():
-        reported = [_p(c, data) for c in calls]
-        if all(why for _, why in reported):
-            raise ValueError(f"the analysis gives no p-value for the table as it is: {reported[0][1]}")
         t1, trial = time.perf_counter(), []
         for i in range(4):
             d = scr.draw(np.random.default_rng([seed, 2, i]))
@@ -495,12 +539,14 @@ def check_analysis(
         )
 
     flat = plant.without_effect(data, scr, rng)
-    found, looked, nested = _candidates(flat, scr, cols, outcome, strata, rng)
+    found, looked, nested = _candidates(flat, scr, cols, plant.form, strata, rng)
     scenes = [(scr, data, None), (scr, flat, None)] + [(f[2], flat, None) for f in found]
     REAL, NULL, OTHER = range(3)
     blocks = scr.n_blocks < scr.n
     if blocks:
-        shake = T.Shake(flat, plant, scr, rng)
+        shake = O.Shake(flat, plant, scr, rng, raw=data)
+        if plant.kind in ("flip", "recode"):  # taking the effect out has made these blocks too much alike
+            scenes[NULL] = (scr, shake, shake.middle)
         LOW = len(scenes)
         scenes += [(scr, shake, amount) for amount in (*shake.span, shake.middle)]
     lab = _Lab(calls, scenes, plant, seed, workers, cost)
@@ -521,7 +567,7 @@ def check_analysis(
             for j, n in enumerate(labels)
         ]
         rep = AnalysisReport(T.n_rows(data), cols, outcome, inferred, scr, plant, res, runs, keep_together)
-        rep.looked_at, rep.nested, rep.neighbours = looked, nested, _neighbours(flat, scr, outcome, rng)
+        rep.looked_at, rep.nested, rep.neighbours = looked, nested, _neighbours(flat, scr, plant.form, rng)
         if len(res) > 1:
             rep.pick_best = _tally(np.where(np.isnan(p), 1.0, p).min(axis=1))
         if blocks:
@@ -544,7 +590,7 @@ def check_analysis(
             scene = LOW + 2 if blocks else NULL
             for j, r in enumerate(res):
                 if r.name in rep.sound:  # for the others, an estimate proved too rosy to be worth giving
-                    r.detects, r.curve = _smallest(lab, scene, few, T.SIZES[plant.kind], ALPHAS[0], j)
+                    r.detects, r.curve = _smallest(lab, scene, few, O.SIZES[plant.kind], ALPHAS[0], j)
     rep.seconds = time.time() - t0
     return rep
 
@@ -556,7 +602,7 @@ def repair_analysis(analysis, no_effect, keep_together=None, *, within=None, get
     at least as well as on the real table. It is as good as the claim behind ``keep_together``: that whole blocks could
     equally well have traded places if ``no_effect`` really had no effect.
     """
-    call = _prepare(analysis, get)[1][0]
+    call = _prepare(analysis, get, no_effect)[1][0]
 
     def fair(data):
         s = _scrambler(data, no_effect, keep_together, within)[1]

@@ -81,7 +81,7 @@ sc.scan(my_module)             # every test in it</code></pre>
 </div></div><div class="in">
 <table class="stack"><thead><tr><th>Analysis</th><th>False alarms, mean</th><th>Reports a change in</th><th>Holds up in</th></tr></thead><tbody><tr><td>Mann–Whitney on all samples</td><td class=bad>17%</td><td>90 records</td><td>63 of 90</td></tr><tr><td>Outliers removed, logs, normality check, then a test</td><td class=bad>17%</td><td>89 records</td><td>64 of 89</td></tr><tr><td>Season removed, then Mann–Whitney</td><td class=bad>19%</td><td>86 records</td><td>57 of 86</td></tr><tr><td>Yearly medians, then Mann–Whitney</td><td>4.1%</td><td>60 records</td><td>58 of 60</td></tr></tbody></table>
 <p class="note">166 USGS records of ammonia and orthophosphate from Missouri, Kansas and North Carolina, which were downloaded after the method was built. The question was whether the second half of each record differed from the first. Whole years were scrambled. “Holds up” means that at most 5% of scrambled records looked as striking.</p>
-<p><strong>Tested where the answer is known.</strong> On 160 made-up tables, 0 of 84 analyses with a true rate of 12% or more were called sound, and 0 of 262 sound ones were accused. When a table has too few blocks to tell, it says so. Changes it said would be found 80% of the time were found 84% of the time.</p>
+<p><strong>Tested where the answer is known.</strong> On 160 made-up tables, 0 of 85 analyses with a true rate of 12% or more were called sound, and 0 of 255 sound ones were accused. When a table has too few blocks to tell, it says so. Changes it said would be found 80% of the time were found 82% of the time.</p>
 </div></section>
 
 <section><div class="in two"><div>

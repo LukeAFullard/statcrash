@@ -39,6 +39,17 @@ def every_pupil(t):
 
 This table is made up, and the new method does nothing. So a good analysis should find nothing.
 
+Your table can stay as it is. The thing you measured can be:
+
+- numbers, or numbers with limits such as `<0.01` and `>2400`
+- yes and no, in any words
+- categories, such as low, middle and high
+
+Dates may be real dates or text. Your function gets every table back in the same form, so your code does not need to change.
+
+Your function can also return a whole result: a SciPy result, an ANOVA table, or a fitted regression. statcrash then takes the p-value of
+the column you are testing, and stops if it is not clear which one that is.
+
 ### 2. Say what you are testing: `no_effect`
 
 This is the column to shuffle: the treatment, the group, the period, or the date if you are testing for a trend.
@@ -83,46 +94,53 @@ print(report)
 ## Read the report
 
 ```text
-Whole-analysis check: 1 of 2 analyses are sound on this table
-  table: 366 rows; outcome: score (worked out from behaviour)
-  scrambled 2,000 times: method
-  what moves: blocks with the same classroom (16: 8 'new', 8 'usual'); 12,870 arrangements
+RESULT: 1 of 2 analyses is sound on this table: 'class averages'.
 
-  Analysis         False alarms          Verdict    Your table   Fair p   Finds 80% of the time
-  every pupil      38% (21% to 47%)      TOO MANY   p = 0.005    0.231    -
-  class averages   4.9% (4.6% to 4.9%)   fine       p = 0.212    0.223    7.99 (0.66 SD) rise
+  Analysis         Verdict     False alarms          Its p-value   Fair p-value   Notices 80% of the time
+  every pupil      NOT SOUND   38% (21% to 47%)      0.005         0.231          -
+  class averages   sound       4.9% (4.6% to 4.9%)   0.212         0.223          a rise of 7.99 (0.66 SD)
 
-  False alarms: how often it reports p <= 0.05 when there is nothing to find. About 5% is right. In brackets: the range for
-  tables like this one, since 16 blocks only show roughly how much blocks differ.
-  Fair p: how often scrambled copies look at least as striking as your table.
-  Finds: known changes were planted in score in rows where method is 'usual'. Given for sound analyses only.
+WHAT TO DO
+  - Use 'class averages': p = 0.212.
+  - Do not rely on the p-value of 'every pupil'.
+  - Choose one analysis and stay with it. Running both and reporting the smallest p-value gives 38% false
+    alarms.
 
-  Running all 2 and reporting the smallest p-value: 38% false alarms.
+WHAT THE COLUMNS MEAN
+  False alarms: how often it reports p <= 0.05 when there is nothing to find. About 5% is right. In brackets:
+    the range for tables like this one, because 16 blocks show only roughly how much one classroom differs
+    from the next.
+  Fair p-value: the share of shuffled copies that look at least as striking as your table.
+  Notices 80% of the time: the smallest real change in score it would usually find, in rows where method is
+    'usual'. Given for sound analyses only.
 
-  Best choice here: 'class averages'. It keeps its promise, and no other does.
-
-  10 s
+WHAT WAS DONE
+  Shuffled method 2,000 times, in a table of 366 rows, and ran everything again each time.
+  What moved: blocks with the same classroom (16: 8 'new', 8 'usual'); 12,870 arrangements.
+  What was measured: score (worked out by trying). Time: 17 s.
 ```
+
+The report starts with the answer and what to do about it. Then come the numbers behind it:
 
 | Column | What it means |
 |---|---|
+| **Verdict** | See [the next section](#what-to-do-next). |
 | **False alarms** | How often this analysis says "significant" when nothing is there. You want about 5%. The range in brackets is wide when you have few classes, because they show only roughly how much one class differs from the next. |
-| **Verdict** | See the next section. |
-| **Your table** | The p-value your analysis gives now. |
-| **Fair p** | The p-value to believe. It is the share of shuffled tables that looked at least as striking as yours. It stays fair even when the analysis itself is not, provided `keep_together` is right. |
-| **Finds 80% of the time** | The smallest real change this analysis would usually notice. Here, average scores would have to differ by about 8 points. Shown for sound analyses only. |
+| **Its p-value** | What your analysis says now. |
+| **Fair p-value** | The one to believe. It is the share of shuffled tables that looked at least as striking as yours. It stays fair even when the analysis is not sound, provided `keep_together` is right. |
+| **Notices 80% of the time** | The smallest real change this analysis would usually find. Here, average scores would have to differ by about 8 points. Shown for sound analyses only. |
 
-Look at "what moves" near the top as well. It should describe what you had in mind: here, 16 whole classes.
+Look at "What moved" at the end as well. It should describe what you had in mind: here, 16 whole classes.
 
 ## What to do next
 
 | Verdict | Meaning | What to do |
 |---|---|---|
-| **fine** | It keeps its promise on this table. | Use it. |
-| **TOO MANY** | It cries wolf too often. | Use an analysis marked "fine", or report the fair p. |
-| **unclear** | It is sound only if your classes (or clinics, or years) hardly differ, and you have too few to show that. | Treat it as not sound. Try one value per class, such as the average, or report the fair p. |
-| **see WARNING** | It looked fine, but rows that belong together were shuffled one by one. | Run it again with the `keep_together` that the warning suggests. |
-| **NO ANSWER** | It failed on most shuffled tables. | The reason is at the end of the report. |
+| **sound** | It keeps its promise on this table. | Use it. |
+| **NOT SOUND** | It cries wolf too often. | Use an analysis marked "sound", or report the fair p-value. |
+| **unclear** | It is sound only if your classes (or clinics, or years) hardly differ, and you have too few to show that. | Report the fair p-value, or try one value per class, such as the average. |
+| **not settled** | It looked sound, but rows that seem to belong together were shuffled one by one. | Run it again with the `keep_together` that the report suggests. |
+| **NO ANSWER** | It failed on most shuffled tables. | The report gives the reason. |
 
 To get the fair p-value directly, without the report:
 
@@ -139,7 +157,7 @@ years are not quite separate evidence. The true rate of false alarms may then be
 `examples/stream.csv` holds real measurements from one place over 16 years. Did they change after 2013?
 
 ```python
-measured = pd.read_csv("examples/stream.csv", parse_dates=["date"])      # columns: date, value, period
+measured = pd.read_csv("examples/stream.csv")      # columns: date, value, period
 
 def all_values(t):
     return st.mannwhitneyu(t.value[t.period == "after"], t.value[t.period == "before"]).pvalue
@@ -153,35 +171,12 @@ Leave out `keep_together="year"` to see the warning about rows that belong toget
 
 | Message | Cause and cure |
 |---|---|
-| `the outcome must hold numbers` | The measured column holds text. Turn yes/no into 1 and 0: `table["cured"] = (table["cured"] == "yes").astype(int)`. For values such as `<0.01`, see [below](#results-below-a-detection-limit). |
-| `no column called 'year'` | The dates are text. Convert them: `table["date"] = pd.to_datetime(table["date"], dayfirst=True)` |
-| `which column is the outcome?` | Your analysis uses several number columns. Name the measured one: `outcome="value"` |
-| `no p-value found in a result` | Your function returns a whole result, such as a fitted regression. Return just the p-value you care about: `return model.pvalues["age"]` |
+| `which column is the outcome?` | Your analysis uses several columns. Name the measured one: `outcome="score"` |
+| `the result holds several p-values` | Your function returns a table or model with more than one answer. Return the one you mean: `return model.pvalues["age"]` |
 | `never changed the answer` | Your function does not use the shuffled column. It may work out the period from the date itself: then use `no_effect="date"`. Or it may use a table from outside the function instead of the one it is given. |
+| `the dates could be day/month or month/day` | statcrash will not guess. Convert them: `table["date"] = pd.to_datetime(table["date"], dayfirst=True)` |
+| `mostly numbers, but 'n/a' is not one` | Leave such cells empty, or drop those rows. |
 | `column has missing values` | Drop those rows before you start. |
-
-### Results below a detection limit
-
-Laboratories often report small values as `<0.01`, but statcrash needs numbers. Keep the limit as a number and add a column that marks
-these values:
-
-```python
-lab = pd.DataFrame({"result": ["<0.01", "0.03", "0.05", "<0.01"]})
-
-lab["below"] = lab["result"].str.startswith("<")
-lab["value"] = lab["result"].str.lstrip("<").astype(float)
-```
-
-If your test needs the `<` back, rebuild it inside your function:
-
-```python
-def with_symbols(t):
-    return [f"<{v}" if below else str(v) for v, below in zip(t["value"], t["below"])]
-
-print(with_symbols(lab))
-```
-
-Then name the outcome when you run the check: `outcome="value"`.
 
 ## Options
 
@@ -192,7 +187,7 @@ Then name the outcome when you run the check: `outcome="value"`.
 | `effect="multiply"` | How a planted change acts: `"multiply"` (a percentage), `"add"` (standard deviations) or `"flip"` (yes/no results). Chosen from the data if you leave it out. |
 | `get=lambda r: r.p` | Picks the p-value out of what your function returns. |
 | `runs=500` | Number of shuffles. The default is as many as fit in about a minute, from 100 to 2,000. |
-| `sensitivity=False` | Skips the "finds 80% of the time" part, which saves time. |
+| `sensitivity=False` | Skips the "notices 80% of the time" part, which saves time. |
 
 An analysis that takes 1 second needs 2 to 5 minutes on four cores.
 
