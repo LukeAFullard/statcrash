@@ -54,23 +54,26 @@ The report starts like this:
 RESULT: 1 of 2 analyses is sound on this table: 'class averages'.
 
   Analysis         Verdict     False alarms          Its p-value   Fair p-value   Notices 80% of the time
-  every pupil      NOT SOUND   38% (21% to 47%)      0.005         0.231          -
+  every pupil      NOT SOUND   40% (21% to 47%)      0.005         0.231          -
   class averages   sound       4.9% (4.6% to 4.9%)   0.212         0.223          a rise of 7.99 (0.66 SD)
 
 WHAT TO DO
   - Use 'class averages': p = 0.212.
   - Do not rely on the p-value of 'every pupil'.
-  - Choose one analysis and stay with it. Running both and reporting the smallest p-value gives 38% false
+  - Choose one analysis and stay with it. Running both and reporting the smallest p-value gives 40% false
     alarms.
 ```
 
-The first analysis reports p = 0.005, which looks convincing. But on this table it cries wolf 38% of the time, because pupils in one
+The first analysis reports p = 0.005, which looks convincing. But on this table it cries wolf 40% of the time, because pupils in one
 class share a teacher. Comparing class averages keeps the promised 5% and finds nothing, which is right.
 
-Is 38% correct? Because the table is made up, we can check: in 1,500 new tables made the same way, the first analysis was fooled in 38%.
+Is 40% correct? Because the table is made up, we can check: in 1,500 new tables made the same way, the first analysis was fooled in 38%.
 
 Your own table can stay as it is: numbers, yes/no, categories, values such as `<0.01` and dates written as text all work. You can also return a
 whole result, such as a fitted regression. [The guide](docs/check-your-analysis.md) explains every line.
+
+**Asking the same question in many schools, clinics or sites?** Add `by="school"`. You get one verdict on the analysis, a fair p-value for each school, and
+the list of schools that still stand out after allowing for how many you looked at. [More](docs/check-your-analysis.md#many-tables-at-once)
 
 ## Check a test
 

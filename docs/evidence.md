@@ -6,16 +6,18 @@ Every number on this page comes from a script in `validation/` or `audit/`.
 
 ### It judges whole analyses correctly
 
-`validation/whole_analysis.py` makes 160 tables from known recipes, half of them with a real effect, and
+`validation/whole_analysis.py` makes 100 tables from known recipes, half of them with a real effect, and
 compares what `check_analysis` says about one table with what happens on 1,000 fresh ones. None of these tables was used while building it.
 
 | | Analyses | Called sound | Called unclear | Accused |
 |---|---|---|---|---|
-| True false-alarm rate 12% or more | 85 | **0** | 48 | 37 |
-| Sound (below 7.5%) | 255 | 175 | 80 | **0** |
+| True false-alarm rate 12% or more | 56 | **0** | 28 | 28 |
+| Sound (below 7.5%) | 158 | 113 | 44 | **1** |
 
-- The range it gives holds the true rate 80% of the time. The aim is 90%, so read it as a guide, not a guarantee.
-- Changes it says are found 80% of the time were found 82% of the time, between 65% and 96% in most cases.
+- One sound analysis was accused: by luck, the blocks of that table looked very different. In 240 more sound cases this happened twice, so
+  expect it about once in 100.
+- The range it gives holds the true rate 82% of the time. The aim is 90%, so read it as a guide, not a guarantee.
+- Changes it says are found 80% of the time were found 84% of the time, between 71% and 95% in most cases.
 - Repaired analyses are sound, and find about as much as a test done block by block (`validation/repaired_power.py`).
 
 ### It also works for words, categories and values such as `<0.5`
@@ -25,12 +27,31 @@ with a limit.
 
 | | Analyses | Called sound | Called unclear | Accused |
 |---|---|---|---|---|
-| True false-alarm rate 12% or more | 35 | **0** | 17 | 18 |
-| Sound (below 7.5%) | 113 | 92 | 21 | **0** |
+| True false-alarm rate 12% or more | 37 | **0** | 23 | 14 |
+| Sound (below 7.5%) | 106 | 83 | 23 | **0** |
 
 - The range holds the true rate 83% of the time.
 - The fair p-value is fair: in 600 tables of each kind with nothing to find, it was 0.05 or less in 5.2%, 6.3% and 5.0%.
-- Changes it says are found 80% of the time were found 81% of the time, between 61% and 98% in most cases.
+- Changes it says are found 80% of the time were found 83% of the time, between 65% and 98% in most cases.
+
+### Many tables together give clearer answers
+
+`validation/many_tables.py` makes 48 collections of 4, 12 or 40 small tables, 896 tables in all, and gives one verdict for each analysis of a collection.
+
+| | Analyses | Called sound | Called unclear | Accused |
+|---|---|---|---|---|
+| True false-alarm rate 12% or more | 20 | **0** | 6 | 14 |
+| Sound (below 6.5%) | 64 | 58 | 6 | **0** |
+
+- **Fewer unclear answers.** "Unclear" was the verdict for 14% of these analyses. For single tables it was 34% in the first test above. When row-by-row analysis is right
+  because blocks do not differ, one table alone rarely shows it: 189 of 240 such cases were unclear (`validation/sound_accused.py`).
+- **Few false finds.** In 30 collections with no effect anywhere, no table was left after allowing for the number of tables. The p-values of the row-by-row
+  analysis itself would have given 75 false finds in those 460 tables. With real effects in some tables, 2 of the 52 tables left by the sound analysis
+  were false finds.
+- **Real effects can be missed.** Of 103 tables with a real effect, about half were left. Small tables are weak, and allowing for many makes it harder.
+- **The range is somewhat too narrow.** It holds the true rate 79% of the time, and 72% with 40 tables. The aim is 90%. None of the misses
+  led to a wrong verdict in the table above.
+- **Missed blocks are noticed.** With `keep_together` left out, it warned in 18 of 20 collections where that mattered and asked in the other 2.
 
 ### It matters on real records
 
@@ -39,14 +60,19 @@ the record differ from the first? (`audit/whole_analysis.py`)
 
 | Analysis | False alarms, mean | Records with p <= 0.05 | Of those, fair p <= 0.05 |
 |---|---|---|---|
-| Mann-Whitney on all samples | **17%** | 90 | 63 |
-| Outliers removed, logs, normality check, then a test | **17%** | 89 | 64 |
-| Season removed, then Mann-Whitney | **19%** | 86 | 57 |
-| Yearly medians, then Mann-Whitney | 4.1% | 60 | 58 |
+| Mann-Whitney on all samples | **21%** | 90 | 63 |
+| Outliers removed, logs, normality check, then a test | **21%** | 89 | 64 |
+| Season removed, then Mann-Whitney | **22%** | 86 | 57 |
+| Yearly medians, then Mann-Whitney | 4.2% | 60 | 58 |
 
-When `keep_together="year"` was left out, all three row-by-row analyses looked sound (5.0%). The tool warned about years in 39 of the 39
-records where Mann-Whitney's rate with whole years was 25% or more, in 19 of 30 where it was 15% to 25%, and asked about years in
+When `keep_together="year"` was left out, all three row-by-row analyses looked sound (5.0%). The tool warned about years in 50 of the 55
+records where Mann-Whitney's rate with whole years was 25% or more, in 9 of 42 where it was 15% to 25%, and asked about years in
 all the others.
+
+One record at a time, about two in three verdicts on the row-by-row analyses were "unclear". Checked together, all 166 records gave a clear answer
+(`audit/many_records.py`): the three row-by-row analyses are not sound (20% to 21% false alarms), and yearly medians are (4.1%). With yearly medians,
+39 records are left after allowing for 166. Many of these records cover the same years in the same region, so they are not fully separate
+evidence. The check took 8 minutes on four cores.
 
 ## `crash_test`
 

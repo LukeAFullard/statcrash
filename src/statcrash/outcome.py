@@ -6,7 +6,9 @@ Inside, an outcome is always an array of numbers. The analysis never sees those:
 
 from __future__ import annotations
 
+import math
 import re
+from statistics import NormalDist
 
 import numpy as np
 
@@ -125,6 +127,52 @@ class Outcome:
         return (y[:, None] == np.arange(len(self.levels))) / np.sqrt(np.maximum(share, 1e-12))
 
 
+# --------------------------------------------------------------------------- blocks and what sets them apart
+class Cells:
+    """The rows that keep one level when blocks move: whole blocks, or the groups inside each block when those trade places.
+
+    ``apart`` splits differences between cells into the part that follows ``no_effect`` and the rest.
+    """
+
+    def __init__(self, data, plant, scramble, good):
+        s = scramble
+        self.cell = T.codes(s.block * len(s.levels) + s.lab if s.kind == "swap" else s.block)[0]
+        self.use, self.c = np.unique(self.cell[good], return_inverse=True)
+        base = T.codes(s.base[good])[0]
+        self.n = np.bincount(self.c)
+        self.base_of = np.zeros(len(self.n), int)
+        self.base_of[self.c] = base
+        self.size = np.bincount(self.base_of, self.n)
+        w = [plant.weight(data)[good]] if plant.numeric else [s.lab[good] == i for i in range(1, len(s.levels))]
+        X = self.centred(self.means(np.stack(w, axis=1).astype(float))) * np.sqrt(self.n)[:, None]
+        self.Q = np.linalg.qr(X)[0][:, : np.linalg.matrix_rank(X)] if np.any(np.abs(X) > 1e-9) else X[:, :0]
+        #: Independent differences between cells: all of them, and those left once the effect is taken out.
+        self.free = len(self.n) - len(self.size)
+        self.left = self.free - self.Q.shape[1]
+
+    def means(self, rows):
+        """Mean of every cell, for rows with one or more columns."""
+        return np.stack([np.bincount(self.c, k) for k in rows.reshape(len(self.c), -1).T], axis=1) / self.n[:, None]
+
+    def common(self, m):
+        """The mean of the base that each cell belongs to."""
+        return (np.stack([np.bincount(self.base_of, self.n * k) for k in m.T], axis=1) / self.size[:, None])[self.base_of]
+
+    def centred(self, m):
+        return m - self.common(m)
+
+    def spread(self, m):
+        """How much cells differ, apart from the effect: a weighted sum of squares for every column."""
+        r = self.centred(m) * np.sqrt(self.n)[:, None]
+        return np.sum(r * r, axis=0) - np.sum((self.Q.T @ r) ** 2, axis=0)
+
+    def rest(self, m):
+        """The differences between cells that do not follow the effect."""
+        root = np.sqrt(self.n)[:, None]
+        r = self.centred(m)
+        return r - self.Q @ (self.Q.T @ (r * root)) / root
+
+
 # --------------------------------------------------------------------------- planting a change
 SIZES = {
     "multiply": (0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 5.0, 9.0),
@@ -146,8 +194,8 @@ class Plant:
     whether a change would have lifted them over the limit. That makes the sensitivity slightly pessimistic.
     """
 
-    def __init__(self, data, outcome, scramble, kind=None):
-        self.form = Outcome(data, outcome)
+    def __init__(self, data, outcome, scramble, kind=None, form=None):
+        self.form = Outcome(data, outcome) if form is None else form
         y = self.form.read(data)
         ok = y[np.isfinite(y)]
         if not len(ok) or ok.min() == ok.max():
@@ -232,6 +280,31 @@ class Plant:
             new = np.floor(new + rng.random(len(new)))
         return T.with_columns(table, {self.outcome: self.form.write(table, new)})
 
+    def levels_of(self, y, good, rng):
+        """The scale on which blocks shift: logarithms where changes act by a factor. Results at a limit get a likely value.
+
+        "<0.01" is somewhere below 0.01. Where, is drawn from the bell curve that fits the results that can be seen. Left
+        at the limit they would all be equal, and blocks would look more alike than they are.
+        """
+        level = np.log(np.maximum(y, 0.5 * y[good & (y > 0)].min())) if self.kind == "multiply" else y.copy()
+        hidden = good & np.isin(y, self.limits)
+        if not hidden.any():
+            return level
+        bell, v = NormalDist(), level[good]
+        z = np.array([bell.inv_cdf(p) for p in (T.ranks(v) - 0.5) / len(v)])
+        shown = ~hidden[good]
+        mid, sd = v.mean(), v.std()
+        if shown.sum() >= 5 and np.ptp(z[shown]) > 0 and np.ptp(v[shown]) > 0:
+            sd, mid = np.polyfit(z[shown], v[shown], 1)
+        sd = max(float(sd), 1e-12)
+        for x in self.limits:
+            here = np.flatnonzero(hidden & (y == x))
+            up = str(self.form.limits.get(x, "<")).strip()[0] in ">≥"
+            edge = float(np.clip(bell.cdf((level[here[0]] - mid) / sd), 1e-9, 1 - 1e-9)) if len(here) else 0.5
+            u = edge + (1 - edge) * rng.random(len(here)) if up else edge * rng.random(len(here))
+            level[here] = [mid + sd * bell.inv_cdf(p) for p in np.clip(u, 1e-12, 1 - 1e-12)]
+        return level
+
     def _limited(self, y, new):
         """Results at a limit stay there, and nothing falls below the lowest one."""
         if not len(self.limits):
@@ -294,6 +367,59 @@ class Plant:
             y = np.where(np.isin(y, self.limits), y, np.floor(y + rng.random(len(y))))
         return T.with_columns(data, {self.outcome: self.form.write(data, y)})
 
+    def nothing_to_find(self, data, scramble, rng, flat=None):
+        """The table without its own effect, and with blocks that differ as much as they would have done without it.
+
+        Taking an effect out also takes away a share of the differences between blocks, because by luck blocks in
+        one group are a little higher than in the other. With ten blocks in two groups that is one part in nine.
+        """
+        flat = self.without_effect(data, scramble, rng) if flat is None else flat
+        words = self.kind in ("flip", "recode")
+        y = self.form.read(data if words else flat)
+        good = np.isfinite(y)
+        cells = Cells(data, self, scramble, good)
+        if scramble.n_blocks == scramble.n or cells.left < 1:
+            return flat
+        more = math.sqrt(cells.free / cells.left)
+        if words:
+            y[good] = self._shifted(y[good].astype(int), cells, more, rng)
+            return T.with_columns(data, {self.outcome: self.form.write(data, y)})
+        level = y if self.kind == "add" else np.log(np.maximum(y, 0.5 * y[good & (y > 0)].min()))
+        off = np.zeros(int(cells.cell.max()) + 1)
+        off[cells.use] = (more - 1) * cells.centred(cells.means(level[good]))[:, 0]
+        new = self._limited(y, y + off[cells.cell] if self.kind == "add" else y * np.exp(off[cells.cell]))
+        if self.whole and self.kind == "multiply":
+            new = np.where(np.isin(new, self.limits), new, np.floor(new + rng.random(len(new))))
+        return T.with_columns(flat, {self.outcome: self.form.write(flat, new)})
+
+    def _shifted(self, k, cells, more, rng):
+        """Answers changed so that every block keeps its own share of each category, moved by the same amount in a group."""
+        K = 2 if self.kind == "flip" else len(self.share)
+        share = cells.means((k[:, None] == np.arange(K)).astype(float))
+        common = cells.common(share)
+        for i in range(30):  # shares cannot leave 0 to 1, and holding them there brings some of the effect back
+            new = np.clip(common + cells.rest(share) * (more if i == 0 else 1.0), 0, 1)
+            new /= new.sum(axis=1, keepdims=True)
+            done, share = np.max(np.abs(new - share)) < 1e-4, new
+            if done:
+                break
+        want = cells.n[:, None] * share
+        count = np.floor(want + 1e-9)
+        spare = want - count
+        rows = np.split(np.argsort(cells.c, kind="stable"), np.cumsum(cells.n)[:-1])
+        k = k.copy()
+        for i, r in enumerate(rows):
+            short_by = int(round(cells.n[i] - count[i].sum()))
+            if short_by:  # the last few rows go to categories in proportion to what was rounded off
+                key = np.log(np.maximum(spare[i], 1e-300)) + rng.gumbel(size=K)
+                count[i, np.argsort(-key)[:short_by]] += 1
+            now = np.bincount(k[r], minlength=K)
+            leave = [rng.permutation(r[k[r] == j])[: int(now[j] - count[i, j])] for j in range(K) if now[j] > count[i, j]]
+            if leave:
+                to = np.repeat(np.arange(K), np.maximum(count[i] - now, 0).astype(int))
+                k[rng.permutation(np.concatenate(leave))] = to
+        return k
+
     def in_words(self, size):
         way = "a rise of" if size > 0 else "a fall of"
         if self.kind == "multiply":
@@ -329,109 +455,61 @@ class Shake:
     """
 
     def __init__(self, data, plant, scramble, rng, B=400, raw=None):
-        self.data, self.plant = data, plant
+        self.data, self.plant, self.rng, self.B = data, plant, rng, B
         was = plant.form.read(data if raw is None or plant.kind not in ("flip", "recode") else raw)
-        y = plant.form.read(data)
-        self.y, good = y, np.isfinite(y)
-        self.cell = T.codes(
-            scramble.block * len(scramble.levels) + scramble.lab if scramble.kind == "swap" else scramble.block
-        )[0]
-        self.level = y
-        if plant.kind == "multiply":
-            self.level = np.log(np.maximum(y, 0.5 * y[good & (y > 0)].min()))
-        c, base = self.cell[good], T.codes(scramble.base[good])[0]
-        use, c = np.unique(c, return_inverse=True)
-        v, n = self.level[good], np.bincount(c)
-        mean = np.bincount(c, v) / n
-        base_of = np.zeros(len(n), int)
-        base_of[c] = base
-        size = np.bincount(base_of, n)
-        self.sd = float(np.sqrt(max(np.sum((v - mean[c]) ** 2) / max(len(v) - len(n), 1), 1e-300)))
-        w = (
-            [plant.weight(data)[good]]
-            if plant.numeric
-            else [(scramble.lab[good] == i).astype(float) for i in range(1, len(scramble.levels))]
-        )
-
+        self.y = y = plant.form.read(data)
+        good = np.isfinite(y)
+        self.cells = cells = Cells(data, plant, scramble, good)
+        self.cell = cells.cell
         if plant.kind == "recode":
-            v = np.zeros(len(v))  # (each category gets its own mean below)
-            mean = np.zeros(len(n))
+            K = len(plant.share)
+            words = (np.stack([was, y], axis=1)[good][:, :, None] == np.arange(K)).astype(float)
+            common = cells.common(cells.means(words[:, 1]))
+            self.share, self.weigh = common, 1 / np.maximum(plant.share, 1e-12)
+            self.B = int(np.clip(4e6 / (len(cells.n) * K), 100, B))
+            self.seen = float(self._surplus(cells.means(words[:, 0])[:, None, :])[0])
+            self.common = np.full((int(self.cell.max()) + 1, K), 1.0 / K)
+            self.common[cells.use] = common
+            self.unit = 1.0
+        else:
+            v = plant.levels_of(y, good, rng)[good]
+            if len(plant.limits):  # from here on "<0.01" is a number that lies below 0.01
+                self.y = y.copy()
+                self.y[good] = np.where(np.isin(y[good], plant.limits), np.exp(v) if plant.kind == "multiply" else v, y[good])
+                self.at = y
+            mean = cells.means(v)
+            inside = np.sum((v - mean[cells.c, 0]) ** 2) / max(len(v) - len(cells.n), 1)
+            self.unit = self.sd = float(np.sqrt(max(inside, 1e-300)))
+            self.seen = float(cells.spread(cells.means(was[good]) if plant.kind == "flip" else mean)[0])
+            self._z = rng.normal(size=(len(cells.n), B))
+            self._e = rng.normal(size=(len(cells.n), B)) * self.sd / np.sqrt(cells.n)[:, None]
+            self.off, self.noise = np.zeros((2, int(self.cell.max()) + 1))
+            self.off[cells.use] = -cells.centred(mean)[:, 0]  # each block starts from its base's mean and gets a level of its own
+            if plant.kind != "flip":  # (yes/no rows are drawn afresh, which brings its own noise)
+                self.noise[cells.use] = self.sd / np.sqrt(cells.n)
+        self.span = (self.unit * allowed([self], 0.05), self.unit * allowed([self], 0.95))
+        self.middle = self.unit * allowed([self], 0.5)
 
-        def centred(a):  # cells in rows
-            return a - (np.stack([np.bincount(base_of, n * k) for k in a.T], axis=1) / size[:, None])[base_of]
+    def _surplus(self, share):  # cells, tries, categories
+        return sum(self.weigh[j] * self.cells.spread(share[:, :, j]) for j in range(share.shape[2]))
 
-        X = centred(np.stack([np.bincount(c, k) / n for k in w], axis=1)) * np.sqrt(n)[:, None]
-        Q = np.linalg.qr(X)[0][:, : np.linalg.matrix_rank(X)] if np.any(np.abs(X) > 1e-9) else X[:, :0]
+    def spreads(self, amount):
+        """How much blocks differ in ``B`` tables made with ``amount``, on the scale of ``seen``."""
+        if self.plant.kind != "recode":
+            return self.cells.spread(amount * self._z + self._e)
+        p, n = self.share[:, None, :], self.cells.n
+        p = np.repeat(p, self.B, axis=1) if amount <= 0 else self._scatter(p, amount, self.rng, self.B)
+        return self._surplus(self.rng.multinomial(n[:, None], p) / n[:, None, None])
 
-        def spread(m):
-            r = centred(m) * np.sqrt(n)[:, None]
-            return np.sum(r * r, axis=0) - np.sum((Q.T @ r) ** 2, axis=0)
-
-        if plant.kind == "recode":
-            self._categories(was[good].astype(int), y[good].astype(int), c, use, base_of, n, spread, rng, B)
-            return
-        seen = spread(mean[:, None] if plant.kind != "flip" else (np.bincount(c, was[good]) / n)[:, None])[0]
-        z = rng.normal(size=(len(n), B))
-        e = rng.normal(size=(len(n), B)) * self.sd / np.sqrt(n)[:, None]
-
-        def share_above(t):
-            return np.mean(spread(t * z + e) >= seen)
-
-        def solve(share):
-            if share_above(0.0) >= share:
-                return 0.0
-            lo, hi = 0.0, self.sd
-            while share_above(hi) < share and hi < 1e3 * self.sd:
-                lo, hi = hi, 2 * hi
-            for _ in range(12):
-                mid = (lo + hi) / 2
-                lo, hi = (mid, hi) if share_above(mid) < share else (lo, mid)
-            return (lo + hi) / 2
-
-        self.span, self.middle = (solve(0.05), solve(0.95)), solve(0.5)
-        whole = np.bincount(base_of, n * mean) / size  # each block starts from its base's mean ...
-        self.off = np.zeros(int(self.cell.max()) + 1)
-        self.off[use] = whole[base_of] - mean  # ... and gets a level of its own from there
-        self.noise = np.zeros(len(self.off))
-        if plant.kind != "flip":  # (yes/no rows are drawn afresh, which brings its own noise)
-            self.noise[use] = self.sd / np.sqrt(n)
-
-    def _categories(self, was, now, c, use, base_of, n, spread, rng, B):
-        """The same for three or more categories: each block has its own shares, scattered around the common ones.
-
-        An amount of 0 means the same shares in every block, and near 1 a different single category in each.
-        """
-        K = len(self.plant.share)
-        count, flat = np.zeros((len(n), K)), np.zeros((len(n), K))
-        np.add.at(count, (c, was), 1)
-        np.add.at(flat, (c, now), 1)
-        total = np.zeros((base_of.max() + 1, K))
-        np.add.at(total, base_of, flat)
-        common = (total / total.sum(axis=1, keepdims=True))[base_of]
-        weigh = 1 / np.maximum(self.plant.share, 1e-12)
-        B = int(np.clip(4e6 / (len(n) * K), 100, B))
-
-        def surplus(share):  # cells, tries, categories
-            return sum(weigh[j] * spread(share[:, :, j]) for j in range(K))
-
-        seen = surplus((count / n[:, None])[:, None, :])[0]
-
-        def share_above(t):
-            p = np.repeat(common[:, None, :], B, axis=1) if t <= 0 else self._scatter(common[:, None, :], t, rng, B)
-            return np.mean(surplus(rng.multinomial(n[:, None], p) / n[:, None, None]) >= seen)
-
-        def solve(share):
-            if share_above(0.0) >= share:
-                return 0.0
-            lo, hi = 0.0, 0.99
-            for _ in range(10):
-                mid = (lo + hi) / 2
-                lo, hi = (mid, hi) if share_above(mid) < share else (lo, mid)
-            return (lo + hi) / 2
-
-        self.span, self.middle = (solve(0.05), solve(0.95)), solve(0.5)
-        self.common = np.full((int(self.cell.max()) + 1, K), 1.0 / K)
-        self.common[use] = common
+    def rarity(self, amount, rng, B=4000):
+        """Chance of blocks differing as much as they do here if ``amount`` were right."""
+        few, count = self.B, 0
+        for _ in range(-(-B // few)):
+            if self.plant.kind != "recode":
+                self._z = rng.normal(size=self._z.shape)
+                self._e = rng.normal(size=self._e.shape) * self.sd / np.sqrt(self.cells.n)[:, None]
+            count += np.sum(self.spreads(amount) >= self.seen)
+        return (count + 1) / (-(-B // few) * few + 1)
 
     @staticmethod
     def _scatter(p, t, rng, B=None):
@@ -448,33 +526,48 @@ class Shake:
             new = np.where(np.isfinite(self.y), new, np.nan)
             return T.with_columns(self.data, {self.plant.outcome: self.plant.form.write(self.data, new)})
         shift = (self.off + np.hypot(amount, self.noise) * rng.normal(size=len(self.off)))[self.cell]
-        limits = self.plant.form.limits
         if self.plant.kind == "flip":
             p = np.bincount(self.cell, np.nan_to_num(self.y)) / np.maximum(np.bincount(self.cell, np.isfinite(self.y)), 1)
             new = np.where(
                 np.isfinite(self.y), rng.random(len(self.y)) < np.clip(p[self.cell] + shift, 0, 1), np.nan
             )
         elif self.plant.kind == "add":
-            new = self.y + shift
-            if limits:
-                new = self._past_limits(new, lambda x, up: x + (1 if up else -1) * self.sd * abs(rng.normal(size=len(new))) + shift)
+            new = self._seen_through_limits(self.y + shift)
         else:
-            new = self.y * np.exp(shift)
-            if limits:
-                new = self._past_limits(new, lambda x, up: x * (1 - rng.random(len(new))) ** (-1 if up else 1) * np.exp(shift))
-            elif self.plant.floor is not None:
-                new = np.maximum(new, self.plant.floor)
+            new = self._seen_through_limits(self.y * np.exp(shift))
             if self.plant.whole:
-                new = np.floor(new + rng.random(len(new)))
+                new = np.where(np.isin(new, self.plant.limits), new, np.floor(new + rng.random(len(new))))
         return T.with_columns(self.data, {self.plant.outcome: self.plant.form.write(self.data, new.astype(float))})
 
-    def _past_limits(self, new, true):
-        """A result such as "<0.01" is somewhere below 0.01, so when its block goes up it may rise above the limit.
+    def _seen_through_limits(self, new):
+        """What would be reported: "<0.01" for a result that is still below its limit, and a number for one that rose above it."""
+        plant = self.plant
+        for x in plant.limits:
+            up = str(plant.form.limits.get(x, "<")).strip()[0] in ">≥"
+            new = np.where(self.at != x, new, np.minimum(new, x) if up else np.maximum(new, x))
+        return new if plant.floor is None else np.fmax(new, plant.floor)
 
-        ``true(limit, up)`` draws where such results may really lie, after the block has moved.
-        """
-        for x, v in self.plant.form.limits.items():
-            up = str(v).strip()[0] in ">≥"
-            real = true(x, up)
-            new = np.where(self.y != x, new, np.minimum(real, x) if up else np.maximum(real, x))
-        return new if self.plant.floor is None else np.fmax(new, self.plant.floor)
+
+def allowed(shakes, share):
+    """How much blocks differ, as an amount that shows at least the difference seen in ``share`` of tables like these.
+
+    The amount is in units of the difference between rows of one block. With several tables one amount is sought for all.
+    Tables are put together on a log scale, so that one table with wildly different blocks does not decide for the rest.
+    """
+    w = [1 / (s.unit**2 * max(s.cells.left, 1)) for s in shakes]
+    seen = sum(math.log(0.1 + k * s.seen) for k, s in zip(w, shakes)) - 1e-9
+    B = min(s.B for s in shakes)
+
+    def above(t):
+        return np.mean(sum(np.log(0.1 + k * s.spreads(t * s.unit)[:B]) for k, s in zip(w, shakes)) >= seen)
+
+    if above(0.0) >= share:
+        return 0.0
+    shares = any(s.plant.kind == "recode" for s in shakes)
+    lo, hi = 0.0, 0.99 if shares else 1.0
+    while not shares and above(hi) < share and hi < 1e3:
+        lo, hi = hi, 2 * hi
+    for _ in range(10 if shares else 12):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if above(mid) < share else (lo, mid)
+    return (lo + hi) / 2

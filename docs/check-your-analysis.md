@@ -3,7 +3,7 @@
 Use this when you have a table of data and an analysis that ends in a p-value.
 
 **On this page:** [the idea](#the-idea) · [step by step](#step-by-step) · [read the report](#read-the-report) ·
-[what to do next](#what-to-do-next) · [when it will not run](#when-it-will-not-run) · [options](#options)
+[what to do next](#what-to-do-next) · [many tables](#many-tables-at-once) · [when it will not run](#when-it-will-not-run) · [options](#options)
 
 ## The idea
 
@@ -97,13 +97,13 @@ print(report)
 RESULT: 1 of 2 analyses is sound on this table: 'class averages'.
 
   Analysis         Verdict     False alarms          Its p-value   Fair p-value   Notices 80% of the time
-  every pupil      NOT SOUND   38% (21% to 47%)      0.005         0.231          -
+  every pupil      NOT SOUND   40% (21% to 47%)      0.005         0.231          -
   class averages   sound       4.9% (4.6% to 4.9%)   0.212         0.223          a rise of 7.99 (0.66 SD)
 
 WHAT TO DO
   - Use 'class averages': p = 0.212.
   - Do not rely on the p-value of 'every pupil'.
-  - Choose one analysis and stay with it. Running both and reporting the smallest p-value gives 38% false
+  - Choose one analysis and stay with it. Running both and reporting the smallest p-value gives 40% false
     alarms.
 
 WHAT THE COLUMNS MEAN
@@ -138,7 +138,7 @@ Look at "What moved" at the end as well. It should describe what you had in mind
 |---|---|---|
 | **sound** | It keeps its promise on this table. | Use it. |
 | **NOT SOUND** | It cries wolf too often. | Use an analysis marked "sound", or report the fair p-value. |
-| **unclear** | It is sound only if your classes (or clinics, or years) hardly differ, and you have too few to show that. | Report the fair p-value, or try one value per class, such as the average. |
+| **unclear** | It is sound only if your classes (or clinics, or years) hardly differ, and you have too few to show that. | Report the fair p-value, or try one value per class, such as the average. If you have more tables like this one, [check them together](#many-tables-at-once). |
 | **not settled** | It looked sound, but rows that seem to belong together were shuffled one by one. | Run it again with the `keep_together` that the report suggests. |
 | **NO ANSWER** | It failed on most shuffled tables. | The report gives the reason. |
 
@@ -167,6 +167,71 @@ print(sc.check_analysis(all_values, measured, no_effect="period", keep_together=
 
 Leave out `keep_together="year"` to see the warning about rows that belong together.
 
+## Many tables at once
+
+Often you ask the same question many times: in every school, clinic, site or product. One small table can rarely show whether an analysis is
+sound, but together they can. Add `by=` with the column that says which table a row belongs to:
+
+```python
+schools = pd.read_csv("examples/schools.csv")      # columns: school, classroom, method, score
+
+many = sc.check_analysis(
+    {"every pupil": every_pupil, "class averages": class_averages},
+    schools,
+    no_effect="method",
+    keep_together="classroom",
+    by="school",                   # analyse every school on its own
+)
+print(many)
+```
+
+```text
+RESULT: 1 of 2 analyses is sound on these 20 tables: 'class averages'.
+
+  Analysis         Verdict     False alarms          Its p <= 0.05   Fair p <= 0.05   Left, allowing for 20   Notices 80% of the time
+  every pupil      NOT SOUND   25% (21% to 27%)      12 of 20        5 of 20          4                       -
+  class averages   sound       4.4% (4.4% to 4.8%)   6 of 20         6 of 20          4                       a rise of 11.4 (0.93 SD)
+
+WHAT TO DO
+  - Use 'class averages'.
+  - Do not rely on the p-values of 'every pupil'.
+  - 6 of 20 tables have a fair p-value of 0.05 or less, where luck alone would give about 1. After allowing
+    for the number of tables, 4 are left: school 3, school 1, school 2, school 5. Report those.
+  - Choose one analysis and stay with it. Running both and reporting the smallest p-value gives 26% false
+    alarms.
+
+THE TABLES, with 'class averages' (the 12 with the smallest fair p-values)
+  Table       Rows   Classrooms   Its p-value   Fair p-value   Allowing for 20
+  school 3    141    14           0.001         0.002          0.020
+  school 1    150    14           0.001         0.002          0.020
+  school 2    129    13           0.00084       0.004          0.025
+  school 5    142    14           0.001         0.005          0.025
+  school 4    118    12           0.005         0.014          0.056
+  school 19   147    14           0.046         0.049          0.163
+  school 7    110    11           0.068         0.082          0.234
+  school 9    138    14           0.126         0.130          0.325
+  school 14   120    12           0.258         0.205          0.456
+  school 13   110    11           0.183         0.240          0.480
+  school 18   116    12           0.339         0.365          0.608
+  school 10   148    14           0.358         0.395          0.608
+  All 20 are in report.rows().
+```
+
+These scores are made up: the new method really adds 16 points in schools 1 to 5, and does nothing in the other 15. 'every pupil' gives a
+p-value of 0.05 or less in 12 schools, and in 7 of those nothing happened. After allowing for 20 schools, four are left, and all four are real. School 4 is real too,
+but it has too few classes to show it. (The report also explains its columns, as before.)
+
+- **The verdict** is about the analysis, over all tables together.
+- **The fair p-value** answers the question for each table. It holds whatever the verdict is.
+- **Allowing for 20** matters because looking 20 times gives about one fair p-value below 0.05 by luck alone. Report the tables that are still at 0.05 or
+  below in this column.
+
+If your tables are in separate files, pass them as `{"name": table, ...}` and leave `by` out. `many.rows()` gives one line per table, ready
+for `pd.DataFrame(many.rows())`, and `many.holds_up()` lists the tables that are left.
+
+**`by` or `within`?** Use `by="school"` for one answer per school. Use `within="school"` for one answer from all schools together, while classes only
+trade places inside their own school.
+
 ## When it will not run
 
 | Message | Cause and cure |
@@ -183,10 +248,12 @@ Leave out `keep_together="year"` to see the warning about rows that belong toget
 | Option | What it does |
 |---|---|
 | `outcome="value"` | Names the measured column. Worked out for you when there is only one candidate. |
-| `within="region"` | Shuffles only inside each region. |
+| `by="school"` | Analyses every school on its own. See [many tables](#many-tables-at-once). |
+| `within="region"` | Shuffles only inside each region. All regions are still one analysis. |
 | `effect="multiply"` | How a planted change acts: `"multiply"` (a percentage), `"add"` (standard deviations) or `"flip"` (yes/no results). Chosen from the data if you leave it out. |
 | `get=lambda r: r.p` | Picks the p-value out of what your function returns. |
-| `runs=500` | Number of shuffles. The default is as many as fit in about a minute, from 100 to 2,000. |
+| `runs=500` | Number of shuffles. The default is as many as fit in about a minute, from 100 to 2,000. With many tables, it is the number for each table. |
+| `seconds=60` | Roughly how long it may take. It can take longer, because some shuffles are always needed. |
 | `sensitivity=False` | Skips the "notices 80% of the time" part, which saves time. |
 
 An analysis that takes 1 second needs 2 to 5 minutes on four cores.

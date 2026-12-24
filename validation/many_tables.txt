@@ -1,0 +1,17 @@
+48 collections, 896 tables
+
+  4 tables: truth  7.6% said  7.4% | in range  84%, above  0% | bad (12% or more)   5: sound   0, unclear   3, not sound   2 | sound (below 6.5%)  24: sound  20, unclear   4, not sound   0
+ 12 tables: truth  8.0% said  7.8% | in range  81%, above  9% | bad (12% or more)   5: sound   0, unclear   2, not sound   3 | sound (below 6.5%)  21: sound  20, unclear   1, not sound   0
+ 40 tables: truth 11.0% said 10.9% | in range  72%, above  9% | bad (12% or more)  10: sound   0, unclear   1, not sound   9 | sound (below 6.5%)  19: sound  18, unclear   1, not sound   0
+numbers   : truth 10.5% said  9.9% | in range  88%, above  4% | bad (12% or more)  14: sound   0, unclear   5, not sound   9 | sound (below 6.5%)  32: sound  31, unclear   1, not sound   0
+yes/no    : truth  7.2% said  7.5% | in range  71%, above  8% | bad (12% or more)   6: sound   0, unclear   1, not sound   5 | sound (below 6.5%)  32: sound  27, unclear   5, not sound   0
+
+Tables with nothing to find: fair p <= 0.05 in 4.1%, <= 0.01 in 0.5% of 1586
+rows: 103 tables with a real effect, 53 of them left after allowing for all tables; false finds 2 (2.8% of those left, averaged over collections)
+  no effect anywhere: something left in 0 of 30 collections; the analysis's own p-values would have given 75 false finds in 460 tables
+block means: 103 tables with a real effect, 50 of them left after allowing for all tables; false finds 2 (4.2% of those left, averaged over collections)
+  no effect anywhere: something left in 0 of 30 collections; the analysis's own p-values would have given 23 false finds in 460 tables
+keep_together left out, blocks matter (12% or more): 18 warned, 2 asked, of 20
+keep_together left out, blocks do not matter: 0 warned, 20 asked, of 20
+
+470 s

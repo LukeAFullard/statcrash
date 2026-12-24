@@ -470,6 +470,35 @@ def test_an_analysis_that_fails_is_reported_as_such():
         sc.check_analysis(lambda t: 1 / 0, d, "treat", "site")
 
 
+def test_taking_out_the_effect_leaves_blocks_as_different_as_they_were():
+    """Over many null tables, the average false-alarm rate has to be the true one."""
+    rng, said, true = np.random.default_rng(0), [], []
+    for _ in range(150):
+        d = {k: v.to_numpy() for k, v in sites(rng, k=8, m=6, spread=0.6).items()}
+
+        def t(d):
+            b, y = d["treat"] == "b", np.log(d["y"])
+            return abs(y[b].mean() - y[~b].mean()) / np.sqrt((y[b].var(ddof=1) + y[~b].var(ddof=1)) / 24) > 2.013
+        true.append(t(d))
+        s = scramble(d, "treat", "site")
+        null = O.Plant(d, "y", s).nothing_to_find(d, s, rng)
+        said.append(np.mean([t(s.draw(rng, null)) for _ in range(40)]))
+    truth = np.mean([t({k: v.to_numpy() for k, v in sites(rng, k=8, m=6, spread=0.6).items()}) for _ in range(1500)])
+    assert abs(np.mean(said) - truth) < 0.05
+
+
+def test_values_below_the_limit_get_likely_places():
+    rng = np.random.default_rng(0)
+    true = np.exp(rng.normal(size=4000))
+    d = pd.DataFrame({"y": ["<0.8" if v < 0.8 else f"{v:.4g}" for v in true], "site": np.arange(4000) // 10,
+                      "treat": np.where(np.arange(4000) // 10 % 2, "a", "b")})
+    p = O.Plant(d, "y", scramble(d, "treat", "site"), "multiply")
+    level = p.levels_of(p.form.read(d), np.ones(4000, bool), rng)
+    low = np.log(true) < np.log(0.8)
+    assert abs(level[low].mean() - np.log(true)[low].mean()) < 0.08 and abs(level.std() - 1) < 0.05
+    assert level[low].max() <= np.log(0.8) and np.allclose(level[~low], np.log(true)[~low], atol=1e-3)
+
+
 # ----------------------------------------------------------------- the report
 def test_the_report_starts_with_the_answer_and_then_says_what_to_do():
     d = sites(np.random.default_rng(1))

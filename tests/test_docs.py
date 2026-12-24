@@ -32,7 +32,8 @@ def test_links_lead_somewhere(page):
 @pytest.mark.parametrize("page", [p for p in PAGES if "```python" in p.read_text()], ids=lambda p: p.name)
 def test_examples_run_and_say_what_is_printed(page, monkeypatch, capsys):
     monkeypatch.chdir(ROOT)
-    monkeypatch.setattr(sc, "check_analysis", functools.partial(sc.check_analysis, runs=300))      # quicker than by default
+    check = sc.check_analysis
+    monkeypatch.setattr(sc, "check_analysis", lambda *a, **k: check(*a, runs=60 if "by" in k else 300, **k))  # quicker than by default
     monkeypatch.setattr(sc, "crash_test", functools.partial(sc.crash_test, sims=6_000, witness=False))
     space, printed = {}, ""
     for kind, block in re.findall(r"```(python|text)\n(.*?)```", page.read_text(), flags=re.S):

@@ -1,0 +1,54 @@
+RESULT: 1 of 4 analyses is sound on these 166 tables: 'yearly medians, Mann-Whitney'.
+
+  Analysis                                    Verdict     False alarms          Its p <= 0.05   Fair p <= 0.05   Left, allowing for 166   Notices 80% of the time
+  Mann-Whitney on all samples                 NOT SOUND   21% (18% to 21%)      90 of 166       64 of 166        37                       -
+  outliers out, logs, normality check, test   NOT SOUND   20% (19% to 21%)      89 of 166       65 of 166        37                       -
+  season removed, Mann-Whitney                NOT SOUND   21% (21% to 23%)      86 of 166       55 of 166        34                       -
+  yearly medians, Mann-Whitney                sound       4.1% (4.1% to 4.2%)   60 of 166       59 of 166        39                       a rise of 183%
+
+WHAT TO DO
+  - Use 'yearly medians, Mann-Whitney'.
+  - Do not rely on the p-values of 'Mann-Whitney on all samples', 'outliers out, logs, normality check, test'
+    and 'season removed, Mann-Whitney'.
+  - 59 of 166 tables have a fair p-value of 0.05 or less, where luck alone would give about 8. After allowing
+    for the number of tables, 39 are left: USGS-07014000/671, USGS-07188885/608, USGS-07188838/671,
+    USGS-07014000/608, USGS-07061600/671, USGS-07188653/608, USGS-06923700/671, USGS-06893820/671 and 31 more.
+    Report those.
+  - Be careful with p-values close to 0.05: neighbouring blocks resemble each other (correlation 0.21 on
+    average), so the true false-alarm rate may be higher than shown. Longer blocks would help.
+  - Choose one analysis and stay with it. Running all 4 and reporting the smallest p-value gives 26% false
+    alarms.
+  - Look at why 'outliers out, logs, normality check, test' gave no answer for 1% of shuffled copies: returned
+    NaN.
+  - Look at why 'yearly medians, Mann-Whitney' gave no answer for 3% of shuffled copies: returned NaN.
+
+THE TABLES, with 'yearly medians, Mann-Whitney' (the 12 with the smallest fair p-values)
+  Table               Rows   Years   Its p-value   Fair p-value   Allowing for 166
+  USGS-07014000/671   97     16      0.002         0.001          0.041
+  USGS-07188885/608   151    12      0.003         0.001          0.041
+  USGS-07188838/671   193    15      0.006         0.001          0.041
+  USGS-07014000/608   98     16      0.001         0.002          0.041
+  USGS-07061600/671   109    16      0.001         0.002          0.041
+  USGS-07188653/608   151    12      0.002         0.002          0.041
+  USGS-06923700/671   95     16      0.006         0.002          0.041
+  USGS-06893820/671   121    11      0.004         0.003          0.041
+  USGS-06921070/671   129    16      0.005         0.003          0.041
+  USGS-07014200/671   97     16      0.001         0.004          0.041
+  USGS-06918600/671   183    16      0.003         0.004          0.041
+  USGS-07057500/671   107    16      0.004         0.005          0.041
+  All 166 are in report.rows().
+
+WHAT THE COLUMNS MEAN
+  False alarms: how often it reports p <= 0.05 when there is nothing to find, over all tables. About 5% is
+    right. In brackets: the range that these tables allow.
+  Fair p-value: the share of shuffled copies of a table that look at least as striking as the table itself.
+  Allowing for 166: the fair p-value after allowing for having looked at 166 tables. Of the tables kept at
+    0.05, no more than about 1 in 20 are false finds, on average.
+  Notices 80% of the time: the smallest real change in value it would usually find in one table, in rows where
+    period is 'after'. Given for sound analyses only.
+
+WHAT WAS DONE
+  Shuffled period 40 times in each of 166 tables (22,987 rows in all), and ran everything again each time.
+    Fair p-values: 199 shuffles, and up to 999 for tables that needed more.
+  What moved: whole years, 10 to 16 in each table.
+  What was measured: value. Time: 459 s.

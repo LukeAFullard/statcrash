@@ -7,7 +7,8 @@ You do not need this page to use statcrash. It is for readers who want to know w
 A *block* is a set of rows that stay together: a class, a clinic, a year.
 
 1. **Take out the real effect.** If your table holds a real change, shuffling would turn it into extra differences between blocks, and a sound
-   analysis would be blamed for them. So the change is removed first. The fair p-value uses your table as it is.
+   analysis would be blamed for them. So the change is removed first. That also removes a little of the ordinary difference between blocks, which is put
+   back. The fair p-value uses your table as it is.
 2. **Shuffle whole blocks and rerun.** The share of runs with p <= 0.05 is the false-alarm rate.
 3. **Allow for having few blocks.** Sixteen classes show only roughly how much classes differ. statcrash works out the smallest and largest difference
    your table still allows, makes tables with each, and reruns the analysis on them. That gives the range in brackets. An analysis is called sound only if it holds
@@ -15,13 +16,30 @@ A *block* is a set of rows that stay together: a class, a clinic, a year.
 4. **Look for missed blocks.** Every other column, and the years, months and days of the date, are searched for rows that resemble each
    other more than chance allows. If keeping them together raises the false-alarm rate, you get a warning.
 5. **Plant known changes.** Changes of different sizes are added to shuffled tables to find the smallest one that is noticed 80% of the time.
-   Values at a detection limit stay there.
+   A value such as `<0.5` stays there until the change lifts it above the limit.
+
+### Many tables
+
+With `by=`, steps 1 and 2 are done in every table, and the results are put together:
+
+1. **One rate.** The false-alarm rate is the average over all tables.
+2. **One range.** A single small table hardly shows how much its blocks differ. So one amount is sought that fits all tables together, measured against the
+   ordinary differences between rows. One table with wildly different blocks cannot decide for the rest. If an analysis is sound overall but goes wrong in
+   such a table, the report names that table.
+3. **A fair p-value for each table.** Every table gets 199 shuffles. Those that are still close to the line get more.
+4. **Allowing for the number of tables.** The fair p-values are adjusted by the method of Benjamini and Hochberg.
 
 ### Its limits
 
 - **It is only as good as `keep_together`.** Shuffling assumes that whole blocks could have traded places if nothing had changed. If neighbouring
   years resemble each other, that is not quite true. It warns, but cannot correct for it.
-- **Few blocks say little.** With 10 to 25 blocks and mild differences between them, "unclear" is often the only honest answer.
+- **Few blocks say little.** With 10 to 25 blocks and mild differences between them, "unclear" is often the only honest answer. Many tables
+  like it, checked together, usually settle it.
+- **A sound analysis is accused now and then.** That can happen when the blocks of one table look very different by luck: about 1 in 100 in our tests.
+- **Many tables are treated as separate evidence.** If they share something, such as the same dry year at every site, the range for all tables together is
+  too narrow. The fair p-value of each table is not affected.
+- **A fair p-value has a floor.** Eight classes can be split in half in only 70 ways, so the fair p-value cannot go below about 0.03, however large the effect.
+  Such a table cannot be left after allowing for 40 tables. The report names these tables.
 - **Yes/no results and categories with a large real effect are harder.** When most answers have become "yes", less can be seen of how much
   blocks differ, so the rate can read too low.
 

@@ -1,23 +1,23 @@
-360 analyses of 160 tables
+225 analyses of 100 tables
 
            truth  analyses  mean truth  mean said  typical miss  accused    unclear
-   0.0% to  5.5%       182        4.7%       4.6%          1.1%       0%        26%
-   5.5% to  7.5%        73        5.9%       4.7%          2.1%       0%        44%
-   7.5% to 12.0%        20        9.7%       9.7%          4.3%       0%        90%
-  12.0% to 25.0%        41       17.2%      12.4%          6.5%      15%        85%
-  25.0% to 100.0%        44       36.0%      31.8%          6.2%      70%        30%
-no effect in the table: fair p <= 0.05 in 6.1% of 165; sound analyses accused: 0 of 109, called unclear: 32
-a real effect in the table: fair p <= 0.05 in 79.0% of 195; sound analyses accused: 0 of 123, called unclear: 36
-truth inside the range given (to 1 point): 80%; above it: 9%
+   0.0% to  5.5%       112        4.6%       4.9%          1.2%       1%        24%
+   5.5% to  7.5%        46        6.0%       6.0%          2.3%       0%        37%
+   7.5% to 12.0%        11        9.4%       8.4%          3.5%       0%        91%
+  12.0% to 25.0%        32       15.8%      19.7%          8.0%      28%        72%
+  25.0% to 100.0%        24       35.5%      35.3%          3.7%      79%        21%
+no effect in the table: fair p <= 0.05 in 4.2% of 119; sound analyses accused: 0 of 71, called unclear: 18
+a real effect in the table: fair p <= 0.05 in 72.6% of 106; sound analyses accused: 1 of 65, called unclear: 19
+truth inside the range given (to 1 point): 82%; above it: 6%
 
 keep_together left out: how often are the missing blocks noticed?
-  blocks do not matter              62 tables: 0 warned, 62 asked, 0 silent
-  rows analysis 7.5 to 12% wrong    20 tables: 3 warned, 17 asked, 0 silent
-  12 to 25%                         31 tables: 8 warned, 23 asked, 0 silent
-  over 25%                          31 tables: 26 warned, 5 asked, 0 silent
+  blocks do not matter              34 tables: 0 warned, 34 asked, 0 silent
+  rows analysis 7.5 to 12% wrong    11 tables: 1 warned, 10 asked, 0 silent
+  12 to 25%                         24 tables: 10 warned, 14 asked, 0 silent
+  over 25%                          17 tables: 14 warned, 3 asked, 0 silent
 
-change said to be found 80% of the time is really found: mean 82%, middle 80% of cases 65% to 96% (172 sound analyses)
-none found within the sizes tried: 5
-warned of neighbouring blocks though blocks are independent: 1.2%
+change said to be found 80% of the time is really found: mean 84%, middle 80% of cases 71% to 95% (112 sound analyses)
+none found within the sizes tried: 2
+warned of neighbouring blocks though blocks are independent: 0.0%
 
-438 s
+335 s
