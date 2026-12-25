@@ -533,6 +533,12 @@ def _next(x):
     if not np.isfinite(q) or q > 200:
         x["at"], x["done"] = math.nan, True  # no change can be ruled out
         return
+    if abs(q - at) <= 1e-7 * at:  # the table is among the most extreme arrangements, but there are too few to call that odd: still inside
+        q = at * 1.02
+        seen[-1] = at, q
+        if all(s[1] > s[0] for s in seen):
+            x["at"] = 6 * at
+            return
     if abs(q - at) <= 0.01 * at:
         x["at"], x["done"] = (at + q) / 2, True
         return
@@ -719,18 +725,32 @@ def _about_the_effect(name, m, null, main):
                          f"{float(m.back(np.median(e[ok]))):.3g}. Return the interval for a difference, ratio or slope")
 
 
-def _plant(r, lab, stage, null, j, runs, change, alpha):
-    """Try planted changes of several sizes, for an interval that does not simply move along with a change."""
+def _sizes(r, null, change, y):
+    """Changes worth planting: a small one, just visible with an interval of this width, and a large one that can still happen."""
     m = r.meaning
     _, lo, hi = _on_scale(null, m)
     half = (hi - lo) / 2
     half = half[np.isfinite(half)]
-    if not len(half) or np.median(half) <= 0:
-        return
-    h = float(np.median(half)) / abs(m.unit)
-    y = change.form.read(stage.flat)
-    for f in (-4, -1.5, 1.5, 4):
-        size = f * h
+    just = 1.5 * float(np.median(half)) / abs(m.unit) if len(half) else 0.0
+    if change.kind in ("risk", "share", "odds"):
+        return (just, 4 * just / 1.5) if just > 0 else (0.5, 2.0)
+    y = change.hidden(y, np.random.default_rng(0))[0]
+    if change.kind == "multiply":
+        y = np.log(y[y > 0])
+    y = y[np.isfinite(y)]
+    low, high = np.quantile(y, [0.159, 0.841])
+    spread = (high - low) / 2 or y.std()  # one standard deviation, not counting wild values
+    own = abs(float(_on_scale(np.array(r.reported), m)[0]) / m.unit)
+    large = min(max(1.5 * spread, own if own == own else 0.0), 4 * spread)
+    return (just if 0 < just < 0.75 * large else large / 3), large
+
+
+def _plant(r, lab, stage, null, j, runs, change, alpha):
+    """Try planted changes of several sizes, for an interval that does not simply move along with a change."""
+    m, y = r.meaning, change.form.read(stage.flat)
+    small, large = _sizes(r, null, change, y)
+    for size in (-large, -small, small, large):
+        main = abs(size) == large
         if change.kind in ("risk", "share", "odds"):  # keep the share of yes away from 0 and 1
             p = float(np.nanmean(y))
             ends = [max(0.05, p / 4), min(0.95, 1 - (1 - p) / 4)]
@@ -739,7 +759,7 @@ def _plant(r, lab, stage, null, j, runs, change, alpha):
         r.planted[size] = _missing_truth(out, m, m.unit * size, alpha, lab.why)
         e = _on_scale(out, m)[0]
         e = e[np.isfinite(e)] / (m.unit * size)
-        if len(e) > 20 and abs(f) == 4:
+        if len(e) > 20 and main:
             low, middle, high = np.quantile(e, [0.5 - 1.5 / math.sqrt(len(e)), 0.5, 0.5 + 1.5 / math.sqrt(len(e))])  # 99.7% sure
             if (high < 0.9 or low > 1.1) and (r.finds is None or abs(middle - 1) > abs(r.finds - 1)):
                 r.finds = float(middle)

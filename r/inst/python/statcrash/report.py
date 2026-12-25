@@ -427,7 +427,14 @@ def _interval_advice(rep):
         if r.meaning:
             why += " " + (_fairer(r) if not sound or n == 1 else f"Its fair interval would be {_span(r.fair)}." if r.fair else "")
         out.append(why.strip())
-    if bad and not sound and blocks:
+    for r in [r for r in rep.results if r.finds is not None and r not in bad]:
+        out.append(f"{'The interval' if n == 1 else f'The interval of {r.name!r}'} is wide enough, but take its estimate with care: when {rep.outcome} "
+                   f"really changes, it shows about {pct(r.finds)} of that.")
+    if rep.form.limits and any(r.finds is not None and r.finds < 1 for r in rep.results):
+        shown = next(iter(rep.form.limits.values()))
+        out.append(f"Does your analysis put a number in place of results such as {shown}? That makes changes look smaller. A method made for "
+                   "such results does not.")
+    if bad and not sound and blocks and any(r.finds is None for r in bad):
         out.append(f"Or try an analysis that is usually sound: reduce each {one} to one value, such as its average or median, and work from "
                    "those. Then check that one too.")
     if any(r.status == "unclear" for r in bad) and blocks:
@@ -469,7 +476,9 @@ def interval_text(rep):
                   + (f" In brackets: the range for tables like this one, because {scr.n_blocks} blocks show only roughly how much one "
                      f"{scr.unit} differs from the next." if blocks else ""), "  ", "    ")
     L += _wrapped("Fair interval: all changes that shuffling cannot rule out. It holds even when the analysis is not sound"
-                  + (", as long as the blocks are right." if blocks else "."), "  ", "    ")
+                  + (", as long as the blocks are right." if blocks else ".")
+                  + (f" There is none here: with too few {'blocks' if blocks else 'rows'} to shuffle, no change can be ruled out."
+                     if not doubted and any(r.fair is None and r.meaning and r.status != "no answer" and r.reported[2] > r.reported[1] for r in rep.results) else ""), "  ", "    ")
     L += ["", "WHAT WAS DONE"]
     names = {}
     for r in rep.results:

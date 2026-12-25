@@ -10,6 +10,7 @@ is 20% or 40%, and nothing in the output tells you. statcrash measures it.
 | Your question | Use | Guide |
 |---|---|---|
 | "I analysed my data. Can I trust the result?" | `check_analysis` | [Check your analysis](docs/check-your-analysis.md) |
+| "I report an interval, such as *a rise of 3, 95% interval 1 to 5*. Is it wide enough?" | `check_interval` | [Check an interval](docs/check-an-interval.md) |
 | "I wrote, or want to use, a statistical test. Is it reliable?" | `crash_test` | [Check a test](docs/check-a-test.md) |
 
 Do you work in R? [It checks R functions and models too](docs/use-from-r.md).
@@ -93,6 +94,34 @@ whole result, such as a fitted regression. [The guide](docs/check-your-analysis.
 **Asking the same question in many schools, clinics or sites?** Add `by="school"`. You get one verdict on the analysis, a fair p-value for each school, and
 the list of schools that still stand out after allowing for how many you looked at. [More](docs/check-your-analysis.md#many-tables-at-once)
 
+## Check an interval
+
+A 95% interval promises to contain the true value 95% of the time. Let your function return the interval in place of the p-value:
+
+```python
+def every_pupil(t):
+    return st.ttest_ind(t.score[t.method == "new"], t.score[t.method == "usual"]).confidence_interval()
+
+print(sc.check_interval(
+    {"every pupil": every_pupil, "class averages": class_averages},
+    table,
+    no_effect="method",
+    keep_together="classroom",
+))
+```
+
+```text
+RESULT: 1 of 2 intervals is sound on this table: 'class averages'.
+
+  Analysis         Verdict     Contains the truth   Its interval   Fair interval
+  every pupil      NOT SOUND   60% (52% to 78%)     1.08 to 6.00   -2.4 to 8.7
+  class averages   sound       95% (95% to 95%)     -2.0 to 8.3    -2.0 to 8.0
+```
+
+statcrash added known changes to shuffled copies of the table. The first "95%" interval contained the change only 60% of the time. The *fair interval*
+keeps the promise even when the analysis does not. It works for differences, ratios, percentages, slopes and odds ratios. [The guide](docs/check-an-interval.md)
+has the full report.
+
 ## Check a test
 
 ```python
@@ -110,13 +139,14 @@ full report.
 
 - "No problem found" is not proof. It covers your table, or the kinds of data it tried.
 - It cannot know which of your rows are separate evidence. It warns you, but you decide.
-- It checks p-values. It does not check slopes, or trend labels such as "likely decreasing".
+- It checks p-values and intervals. It does not check labels such as "likely decreasing", or predictions.
 
 ## More
 
 - [How it works](docs/how-it-works.md)
-- [The evidence that it works](docs/evidence.md): 0 of 262 sound analyses were accused, and 0 of 84 bad ones were called sound
+- [The evidence that it works](docs/evidence.md). For p-values, 1 of 328 sound analyses was accused, and 0 of 113 bad ones were called sound. For intervals, that was 2 of 1,553
+  and 1 of 399
 - Folders: `src` is the Python package, `r` is the R package (after a change in `src`, run `python r/update.py`), `examples` holds the example data, `validation` and `audit` hold the scripts and results behind the evidence,
-  `page` is the results page, and `drafts` holds an unposted report for SciPy
+  `page` is the results page, and `drafts` holds an unposted report for SciPy and ideas for later
 
 MIT licence.

@@ -63,6 +63,28 @@ If more than one p-value could be meant, it stops and asks you to return the rig
 
 With many tables, `tables(report)` gives a data frame with one line for each.
 
+## Check an interval
+
+`t.test()` gives an interval too, so the same two functions will do:
+
+```r
+check_interval(
+  list("every pupil" = every_pupil, "class averages" = class_averages),
+  pupils,
+  no_effect = "method",
+  keep_together = "classroom"
+)
+```
+
+[Check an interval](check-an-interval.md) explains the report. Your function may return:
+
+- a test that holds an interval, such as `t.test()`, or `wilcox.test(..., conf.int = TRUE)`;
+- a fitted model: `lm`, `glm`, `lme` or `lmer`. The interval is then the estimate plus and minus a multiple of its standard error;
+- the result of `confint(model)`, if that is what you report;
+- `c(low, high)` or `c(estimate, low, high)`.
+
+`interval(result, "method", pupils)` shows which interval is picked out.
+
 ## Check a test
 
 ```r

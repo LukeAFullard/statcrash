@@ -25,7 +25,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: oldest versions, python: "3.10", pins: "numpy==1.24.0 scipy==1.10.0 pandas==1.5.3" }
+          - { name: oldest versions, python: "3.10", pins: "numpy==1.24.0 scipy==1.11.1 pandas==1.5.3" }
           - { name: newest versions, python: "3.14", pins: "" }
     steps:
       - uses: actions/checkout@v7

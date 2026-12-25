@@ -34,6 +34,7 @@ def test_examples_run_and_say_what_is_printed(page, monkeypatch, capsys):
     monkeypatch.chdir(ROOT)
     check = sc.check_analysis
     monkeypatch.setattr(sc, "check_analysis", lambda *a, **k: check(*a, runs=60 if "by" in k else 300, **k))  # quicker than by default
+    monkeypatch.setattr(sc, "check_interval", functools.partial(sc.check_interval, runs=400))
     monkeypatch.setattr(sc, "crash_test", functools.partial(sc.crash_test, sims=6_000, witness=False))
     space, printed = {}, ""
     for kind, block in re.findall(r"```(python|text)\n(.*?)```", page.read_text(encoding="utf-8"), flags=re.S):

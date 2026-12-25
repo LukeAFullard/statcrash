@@ -1,0 +1,23 @@
+python validation/fair_intervals.py 1000 20000
+
+                                                      fair    own   fair, by size of effect                 fair, by difference between blocks
+difference by site      rows: t                      94.8%  79.2%   0: 95%  0.5: 92%  1: 96%  2: 95%         0: 95%  0.3: 93%  0.6: 97%  1: 95%
+difference by site      rows: bootstrap              95.2%  77.5%   0: 95%  0.5: 94%  1: 96%  2: 95%         0: 95%  0.3: 93%  0.6: 98%  1: 95%
+difference by site      site means: t                95.5%  95.6%   0: 95%  0.5: 95%  1: 96%  2: 96%         0: 96%  0.3: 93%  0.6: 98%  1: 94%
+ratio by site           rows: t on logs              94.5%  80.5%   0: 95%  0.5: 93%  1: 92%  2: 98%         0: 96%  0.3: 93%  0.6: 93%  1: 94%
+ratio by site           site means: t on logs        93.9%  94.8%   0: 96%  0.5: 92%  1: 92%  2: 96%         0: 96%  0.3: 93%  0.6: 91%  1: 94%
+difference inside site  rows: t                      95.8%  93.4%   0: 97%  0.5: 96%  1: 96%  2: 94%         0: 97%  0.3: 95%  0.6: 94%  1: 97%
+difference inside site  site differences: t          96.4%  96.2%   0: 97%  0.5: 97%  1: 96%  2: 95%         0: 98%  0.3: 95%  0.6: 94%  1: 96%
+trend over years        rows: line                   94.0%  80.2%   0: 93%  0.5: 92%  1: 96%  2: 94%         0: 94%  0.3: 93%  0.6: 95%  1: 95%
+trend over years        year means: line             95.1%  95.0%   0: 95%  0.5: 93%  1: 96%  2: 96%         0: 95%  0.3: 95%  0.6: 96%  1: 95%
+trend over years        year means: Sen              94.1%  94.8%   0: 92%  0.5: 94%  1: 96%  2: 95%         0: 94%  0.3: 92%  0.6: 96%  1: 95%
+yes/no by site          rows: Wald                   93.6%  89.5%   0: 95%  0.5: 94%  1: 94%  2: 92%         0: 96%  0.3: 94%  0.6: 92%  1: 89%
+yes/no by site          site shares: t               94.3%  94.6%   0: 94%  0.5: 95%  1: 94%  2: 94%         0: 96%  0.3: 93%  0.6: 93%  1: 94%
+values below a limit    rows: half the limit         95.0%  79.9%   0: 94%  0.5: 95%  1: 95%  2: 95%         0: 95%  0.3: 95%  0.6: 96%  1: 95%
+values below a limit    site means: half the limit   95.6%  95.6%   0: 95%  0.5: 97%  1: 97%  2: 94%         0: 95%  0.3: 96%  0.6: 96%  1: 95%
+bad on purpose          shrunk to 60%                94.2%  53.4%   0: 93%  0.5: 93%  1: 95%  2: 97%         0: 95%  0.3: 93%  0.6: 93%  1: 93%
+bad on purpose          0 if not significant         93.9%  75.8%   0: 94%  0.5: 94%  1: 93%  2: 95%         0: 96%  0.3: 95%  0.6: 91%  1: 93%
+bad on purpose          always the same width        94.0%  71.7%   0: 93%  0.5: 94%  1: 94%  2: 94%         0: 95%  0.3: 95%  0.6: 94%  1: 92%
+
+all together: 94.7% of 17000, from 7000 tables
+220 s

@@ -1,0 +1,41 @@
+python audit/interval_records.py <folder> 4
+
+42 records; median 120 samples
+
+all records: 42 records
+                                      contains no trend  a planted trend  shows   sound  unclear  not sound  other
+  Sen slope, all samples                          97.5%            34.1%    53%       2        5         35      0
+  Sen slope, yearly medians                       97.6%            80.9%    73%      28        0         14      0
+  line through logs, all samples                  86.6%            71.0%    80%       2       14         26      0
+  line through logs, yearly medians               94.7%            92.8%    90%      39        1          2      0
+
+up to 5% of results below a limit: 6 records
+                                      contains no trend  a planted trend  shows   sound  unclear  not sound  other
+  Sen slope, all samples                          88.3%            84.8%   100%       0        3          3      0
+  Sen slope, yearly medians                       95.6%            95.2%   100%       6        0          0      0
+  line through logs, all samples                  89.8%            89.5%   100%       1        5          0      0
+  line through logs, yearly medians               94.3%            93.6%   100%       6        0          0      0
+
+5% to 30%: 12 records
+                                      contains no trend  a planted trend  shows   sound  unclear  not sound  other
+  Sen slope, all samples                          97.6%            51.4%    75%       2        2          8      0
+  Sen slope, yearly medians                       96.3%            87.6%    91%      10        0          2      0
+  line through logs, all samples                  92.8%            86.9%    92%       1        8          3      0
+  line through logs, yearly medians               95.4%            95.0%   100%      12        0          0      0
+
+30% to 60%: 14 records
+                                      contains no trend  a planted trend  shows   sound  unclear  not sound  other
+  Sen slope, all samples                          99.6%            14.2%    48%       0        0         14      0
+  Sen slope, yearly medians                       97.9%            68.9%    69%       6        0          8      0
+  line through logs, all samples                  89.0%            64.0%    72%       0        1         13      0
+  line through logs, yearly medians               94.4%            91.5%    92%      12        1          1      0
+
+60% or more: 10 records
+                                      contains no trend  a planted trend  shows   sound  unclear  not sound  other
+  Sen slope, all samples                          99.9%            10.9%     6%       0        0         10      0
+  Sen slope, yearly medians                       99.9%            81.3%    43%       6        0          4      0
+  line through logs, all samples                  73.9%            50.7%    63%       0        0         10      0
+  line through logs, yearly medians               94.4%            91.5%    71%       9        0          1      0
+
+recognised as a change per year: 100%
+662 s

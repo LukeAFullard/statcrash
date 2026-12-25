@@ -45,6 +45,28 @@ With `by=`, steps 1 and 2 are done in every table, and the results are put toget
 - **Yes/no results and categories with a large real effect are harder.** When most answers have become "yes", less can be seen of how much
   blocks differ, so the rate can read too low.
 
+## `check_interval`
+
+It shuffles in the same way as `check_analysis`, with the same range for few blocks and the same search for missed blocks. The rest is new:
+
+1. **What does the interval measure?** Changes of several sizes are planted in shuffled copies: a number is added, or everything is multiplied, or for yes/no
+   results the share of yes is raised. The right scale is the one on which the interval follows in proportion. A slope of 0.4 per year and one of 0.0011
+   per day are told apart by their size.
+2. **Does it contain the truth?** With nothing to find, the truth is "no change". If the interval moves along exactly with every planted change, the answer is the same
+   for a change of any size. Otherwise four changes are planted as well, a small and a large one in both directions, and the worst result counts. For numbers the large one
+   is 1.5 standard deviations, or what your analysis found if that is more. That is how it finds an analysis that flattens changes.
+3. **The fair interval.** Is a rise of 5 possible? Take 5 out of the "new" group, shuffle, and put 5 back. If 5 is the truth, your table is just one of these
+   tables. So your interval should miss 5 by no more, compared with its width, than theirs do in 95% of cases. All changes that pass form the fair interval, and
+   its two ends are found by trying. This is an old idea, known as inverting a permutation test. Here the measure of surprise is your own
+   interval, so it works for any analysis. If your analysis flattens changes, the distance is measured from what it usually reports for a change of 5.
+
+### Its limits
+
+- **It is only as good as `keep_together`**, as above.
+- **The change is taken to be the same for all rows of a group.** If it differs between blocks, the fair interval is about the average, and is a guide.
+- **Yes/no results are harder.** A change can only be planted by switching some answers by chance, so the fair interval is not exact.
+- **It is not the only interval that could be right.** A sound analysis that uses the data well can give a narrower one.
+
 ## `crash_test`
 
 1. **Hunt.** A search that learns as it goes over sample sizes, shapes, rounding, nondetects and so on spends its simulations

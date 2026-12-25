@@ -1,0 +1,24 @@
+python validation/intervals.py 1000 60 and python validation/intervals.py 2000 120, put together
+
+900 tables, 0 refused, 2160 intervals judged
+
+                                                   number   true   said    sound unclear misses   fair interval holds
+difference by site        rows: t                     180  80.6%  81.4%       17     100     63   93.3% of 180
+difference by site        rows: bootstrap             180  78.7%  79.5%       15     100     65   92.2% of 180
+difference by site        site means: t               180  95.3%  95.3%      180       0      0   93.9% of 180
+ratio by site             rows: t on logs             180  80.4%  80.1%       23      90     67   95.0% of 180
+ratio by site             site means: t on logs       180  95.3%  95.4%      178       2      0   93.3% of 180
+difference inside site    rows: t                     180  92.8%  92.7%       45     135      0   96.7% of 180
+difference inside site    site differences: t         180  95.2%  95.1%      179       1      0   97.8% of 180
+trend over years          rows: line                  180  79.8%  80.1%       22      90     68   96.1% of 180
+trend over years          year means: line            180  95.1%  95.2%      180       0      0   96.1% of 180
+trend over years          year means: Sen             180  95.5%  95.7%      180       0      0   94.4% of 180
+yes/no by site            rows: Wald                  180  88.9%  88.0%       23     129     28   95.5% of 179
+yes/no by site            site shares: t              180  95.2%  94.9%      180       0      0   94.4% of 179
+
+intervals that are really sound (92.5% or more): 1553, of which called NOT SOUND: 2
+intervals that are really bad (under 85%): 399, of which called sound: 1
+without keep_together, of those bad ones: warned about 309
+the intervals themselves contain the truth 89.4% of the time, the fair ones 94.9% (2158)
+typical distance between what is said and the truth: 1.6%
+not measured in the right unit: 0

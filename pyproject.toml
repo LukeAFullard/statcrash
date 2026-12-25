@@ -22,8 +22,8 @@ classifiers = [
 dependencies = ["numpy>=1.24"]
 
 [project.optional-dependencies]
-examples = ["pandas>=1.5", "scipy>=1.10"]
-dev = ["pytest", "pytest-xdist", "scipy>=1.10", "pandas>=1.5", "ruff"]
+examples = ["pandas>=1.5", "scipy>=1.11"]
+dev = ["pytest", "pytest-xdist", "scipy>=1.11", "pandas>=1.5", "ruff"]
 
 [project.urls]
 Repository = "https://github.com/LukeAFullard/statcrash"

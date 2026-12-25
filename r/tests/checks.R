@@ -87,7 +87,7 @@ stopifnot(grepl("several intervals", said(interval(lm(y ~ size, wards), "size", 
           grepl("level = 0.9", said(interval(t.test(y ~ arm, wards, conf.level = 0.9)))),
           grepl("conf.int = TRUE", said(interval(wilcox.test(y ~ arm, wards, exact = FALSE)))))
 ends <- check_interval(list(rows = function(d) t.test(y ~ arm, d), means = function(d) t.test(y ~ arm, aggregate(y ~ ward + arm, d, mean))),
-                       wards, "arm", "ward", outcome = "y", runs = 400)
+                       wards, "arm", "ward", outcome = "y", runs = 1000)
 print(ends)
 stopifnot(ends$results[[1]]$status == "misses", identical(unlist(ends$sound), "means"), ends$results[[1]]$meaning$measure == "difference")
 near(unlist(ends$results[[2]]$reported)[2:3], t.test(y ~ arm, aggregate(y ~ ward + arm, wards, mean))$conf.int)

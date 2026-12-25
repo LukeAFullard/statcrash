@@ -92,6 +92,56 @@ nothing in the output says which one suits repeated measurements. `audit/statsmo
 The [mixed-model page](https://www.statsmodels.org/stable/mixed_linear.html) models growth only. The question about copper was added here. The same Poisson regression
 in R, on the same trial (`MASS::epil`), gives 63%.
 
+## `check_interval`
+
+### It judges intervals correctly
+
+`validation/intervals.py` makes 900 tables from known recipes: differences, ratios, trends and yes/no results, most of them with a real effect. The check sees one table. Its
+answer is compared with how often the interval contains the real effect in 1,000 fresh ones.
+
+| The "95%" interval really contains the truth | Intervals | Called sound | Called unclear | Accused |
+|---|---|---|---|---|
+| Less than 85% of the time | 399 | **1** | 118 | 280 |
+| 85% to 92.5% | 208 | 18 | 181 | 9 |
+| 92.5% or more | 1553 | 1203 | 348 | **2** |
+
+- **The share it reports is close to the truth**, typically within 1.6 percentage points. The range in brackets is somewhat too narrow: for the first two rows it holds the true
+  share 83% of the time, where the aim is 90%.
+- **It knew what every interval measures**: difference, ratio, slope per year or change in the share of yes.
+- **Missed blocks are not always noticed.** With `keep_together` left out, it warned about 309 of the 399 bad intervals.
+
+### The fair interval keeps its promise
+
+The fair interval contained the real effect in 94.9% of these cases. The analyses' own intervals did so in 89.4%.
+
+`validation/fair_intervals.py` tests this on 7,000 more tables, with values below a detection limit and with analyses that are bad on purpose. It does not search for
+the two ends, but asks directly whether the real effect passes.
+
+| Analysis | Its own interval contains the truth | The fair interval does |
+|---|---|---|
+| Rows compared, though rows in one block belong together (6 kinds) | 78% to 93% | 94% to 96% |
+| One value per block (6 kinds) | 95% to 96% | 94% to 96% |
+| Values below a limit replaced by half the limit, rows | 80% | 95% |
+| The estimate shrunk to 60% | 53% | 94% |
+| The estimate set to 0 when it is not significant | 76% | 94% |
+| An interval that always has the same width | 72% | 94% |
+
+### It matters on real records
+
+`audit/interval_records.py` asks 42 USGS records how much ammonia or orthophosphate changed per year. In most of them many results are below a detection limit, and each analysis
+puts half the limit in their place, which is a common habit. A trend of a known, realistic size was planted in shuffled copies.
+
+| Analysis | Contains "no trend" when there is none | Contains a planted trend | Its estimate shows | Sound |
+|---|---|---|---|---|
+| Sen slope, all samples | 98% | **34%** | 53% of it | 2 of 42 |
+| Sen slope, yearly medians | 98% | 81% | 73% | 28 of 42 |
+| Line through logs, all samples | 87% | 71% | 80% | 2 of 42 |
+| Line through logs, yearly medians | 95% | 93% | 90% | **39 of 42** |
+
+A check with nothing to find would have passed the Sen slope. Only a planted trend shows that it hides about half of a real change. The Sen slope itself is not to blame: in the six
+records with few results below a limit, it shows planted trends in full. For logarithms the size of the effect can be worked out: with 60% of results below the
+limit, about two thirds of a trend is left. In the ten records with that many or more, the check found 63% for all samples.
+
 ## `crash_test`
 
 Every number here is reproduced by a script in `validation/` or `audit/`.

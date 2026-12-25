@@ -182,17 +182,28 @@ def test_estimates_that_shrink_or_vanish_are_caught():
 
 
 def test_half_the_detection_limit_flattens_a_trend():
+    """With half of all logarithms below the limit, 0.5 + 0.4 * log(2) = 78% of a small change is left, give or take 7% from table to table."""
     rng = np.random.default_rng(5)
-    year = np.repeat(np.arange(2000, 2016), 6)
-    v = np.exp(rng.normal(size=96) * 0.6 - 0.03 * (year - 2000))
-    d = pd.DataFrame({"year": year, "value": ["<0.6" if x < 0.6 else f"{x:.3f}" for x in v]})
+    year = np.repeat(np.arange(2000, 2016), 12)
+    d = pd.DataFrame({"year": year, "value": ["<1" if x < 1 else f"{x:.3f}" for x in np.exp(rng.normal(size=192))]})
 
     def slope(d):
-        r = st.linregress(d.year, d.value.str.replace("<0.6", "0.3").astype(float))
+        r = st.linregress(d.year, np.log(d.value.str.replace("<1", "0.5").astype(float)))
         return r.slope, r.slope - 2 * r.stderr, r.slope + 2 * r.stderr
     r = sc.check_interval(slope, d, "year", outcome="value", **QUICK)
     x = r.results[0]
     assert x.meaning.per == "per year" and not x.meaning.exact and len(x.planted) == 4
+    assert 0.6 < x.finds < 0.9 and "results such as <1" in " ".join(str(r).split())
+
+
+def test_an_interval_from_zero_to_zero_is_not_sound():
+    """With most results below the limit the median slope is exactly 0, and so are both ends: right only if nothing changes."""
+    rng = np.random.default_rng(1)
+    year = np.repeat(np.arange(2000, 2016), 6)
+    d = pd.DataFrame({"year": year, "value": ["<1" if x < 1 else f"{x:.2f}" for x in np.exp(rng.normal(size=96) - 0.6)]})
+    r = sc.check_interval(lambda d: st.theilslopes(d.value.str.replace("<1", "0.5").astype(float), d.year), d, "year", outcome="value", **QUICK)
+    x = r.results[0]
+    assert x.reported == (0, 0, 0) and 1 - x.rate > 0.95 and x.status == "misses" and x.contains < 0.5
 
 
 def test_a_needlessly_wide_interval_is_named():
@@ -254,10 +265,12 @@ def test_a_change_leaves_as_many_results_below_the_limit():
         assert abs(st.kendalltau(flat.year, flat.value.str.replace("<", "").astype(float))[0]) < 0.08
 
 
-def test_too_few_blocks_give_no_fair_interval():
-    d = clinics(np.random.default_rng(10), k=4, m=10)
-    r = sc.check_interval(rows, d, "treat", "site", outcome="y", **QUICK)
-    assert r.results[0].fair is None
+@pytest.mark.parametrize("k", [4, 6])
+def test_too_few_blocks_give_no_fair_interval(k):
+    """Three clinics against three can be arranged in 20 ways, and each has a mirror image: nothing can be odd enough."""
+    d = clinics(np.random.default_rng(10), k=k, m=10, effect=9)
+    r = sc.check_interval({"rows": rows, "means": means}, d, "treat", "site", outcome="y", **QUICK)
+    assert [x.fair for x in r.results] == [None, None] and "with too few blocks to shuffle" in " ".join(str(r).split())
 
 
 def test_the_level_counts():
