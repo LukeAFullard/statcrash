@@ -1,6 +1,6 @@
-# Windows, Mac and R. For a private repository, GitHub counts a minute on Windows as 2 and a minute on a Mac as 10. So this runs only
-# when asked: on GitHub, under Actions, choose
-# "everywhere" and "Run workflow". It also runs for a release (a tag such as v0.2.0) and when this file changes on a branch.
+# Windows, Mac and R. It runs only when asked, because for a private repository GitHub counts a minute on Windows as 2 and a minute
+# on a Mac as 10. To run it: on GitHub, under Actions, choose "everywhere" and then "Run workflow".
+# It also runs for a release (a tag such as v0.2.0) and when this file changes on a branch.
 name: everywhere
 
 on:
