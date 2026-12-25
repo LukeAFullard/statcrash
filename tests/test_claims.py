@@ -1,0 +1,282 @@
+"""check_claim: a quoted statistic against the series it comes from."""
+
+import json
+import math
+
+import numpy as np
+import pytest
+
+import statcrash as sc
+from statcrash.claims import _judge
+from statcrash.reading import NotUnderstood, When, read_claim
+
+Y = dict(zip(range(2010, 2021), [50, 52, 51, 55, 54, 58, 60, 59, 63, 62, 66]))
+
+
+# --------------------------------------------------------------------------- reading
+@pytest.mark.parametrize("text, kind, direction, amount, unit, bound, start, end, back", [
+    ("Exports have risen by 30% since 2015", "change", 1, 30, "percent", None, When(2015), None, None),
+    ("Crime is up 12 per cent since 2010.", "change", 1, 12, "percent", None, When(2010), None, None),
+    ("Violent crime down by a third in the last ten years", "change", -1, 100 / 3, "percent", "about", None, None, (10, "year")),
+    ("Waiting lists have doubled since January 2019", "change", 1, 2, "times", "about", When(2019, 1), None, None),
+    ("House prices have more than doubled since 2005", "change", 1, 2, "times", "least", When(2005), None, None),
+    ("The number of buses fell by 1,900 between 2010 and 2020", "change", -1, 1900, "number", None, When(2010), When(2020), None),
+    ("Real wages are 3 percentage points higher than in 2008", "change", 1, 3, "points", None, When(2008), None, None),
+    ("Rents rose 9.8% in 2023", "change", 1, 9.8, "percent", None, None, When(2023), (1, "year")),
+    ("Food bank use has increased tenfold over the past decade", "change", 1, 10, "times", "about", None, None, (10, "year")),
+    ("Homelessness has gone up by two-thirds since 2010", "change", 1, 200 / 3, "percent", "about", When(2010), None, None),
+    ("Arrests in 2022 were 20% lower than in 2012", "change", -1, 20, "percent", None, When(2012), When(2022), None),
+    ("Deaths were 5% above 2019 levels in 2021", "change", 1, 5, "percent", None, When(2019), When(2021), None),
+    ("The death rate was around 9 times lower in 2021 than it was in 1950", "change", -1, 9, "times", "about", When(1950), When(2021), None),
+    ("Spending is up £3.2bn since 2015", "change", 1, 3.2e9, "number", None, When(2015), None, None),
+    ("Admissions were up 14% in March 2022 compared with March 2021", "change", 1, 14, "percent", None, When(2021, 3), When(2022, 3), None),
+    ("Prices rose by 3.4% in the 12 months to November 2026", "change", 1, 3.4, "percent", None, None, When(2026, 11), (12, "month")),
+    ("CO2 is 50% higher than in 1960", "change", 1, 50, "percent", None, When(1960), None, None),
+    ("It has risen by 1062% since 1992", "change", 1, 1062, "percent", None, When(1992), None, None),
+    ("Up to 30% fewer birds than in 1990", "change", -1, 30, "percent", "most", When(1990), None, None),
+    ("There has been no warming since 1998", "flat", 1, None, None, None, When(1998), None, None),
+    ("Child poverty hasn't risen since 2010", "flat", 1, None, None, None, When(2010), None, None),
+    ("Unemployment is at its lowest since 1974", "record", -1, None, None, None, When(1974), None, None),
+    ("Inflation hits 40-year high", "record", 1, None, None, None, None, None, (40, "year")),
+    ("2020 was the warmest year on record", "record", 1, None, None, None, "first", When(2020), None),
+    ("More people are in work than ever", "record", 1, None, None, None, "first", None, None),
+    ("Deaths have fallen for the third consecutive year", "run", -1, None, None, None, None, None, (3, "year")),
+    ("The fifth annual rise in a row", "run", 1, None, None, None, None, None, (5, "year")),
+    ("Emissions have fallen every year since 2012", "run", -1, None, None, None, When(2012), None, None),
+])
+def test_reads_a_claim(text, kind, direction, amount, unit, bound, start, end, back):
+    c = read_claim(text)
+    assert (c.kind, c.direction, c.unit, c.bound, c.start, c.end, c.back) == (kind, direction, unit, bound, start, end, back)
+    assert c.amount == (amount if amount is None else pytest.approx(amount))
+
+
+@pytest.mark.parametrize("text, values, start, end", [
+    ("Unemployment fell from 6.1% to 4.2% between 2013 and 2022", (6.1, 4.2), 2013, 2022),
+    ("Net migration rose from 245,000 in 2012 to 745,000 in 2022", (245000, 745000), 2012, 2022),
+    ("Spending on research rose to 1.37% in 2018, up from 1.23% in 2015", (1.23, 1.37), 2015, 2018),
+    ("There were 558,988 births in 2025, 1.5% fewer than in 2024", (None, 558988), 2024, 2025),
+    ("Costs rose from $7.3 billion a year in 2008 to $10.2 billion in 2014", (7.3e9, 10.2e9), 2008, 2014),
+])
+def test_reads_the_values(text, values, start, end):
+    c = read_claim(text)
+    assert c.values == pytest.approx(values) if None not in values else c.values == values
+    assert (c.start.year, c.end.year) == (start, end)
+
+
+@pytest.mark.parametrize("text", [
+    "", "Crime is up", "Prices will rise 5% by 2030", "Tax is at its highest level since the 1950s", "GDP grew by 0.5% in the first quarter of 2021",
+    "up 20% and up 10% since 2010", "crime isn't up 10% since 2015", "Hospital admissions among 25-34 year olds up 10% since 2015",
+    "the biggest fall since 2008", "prices are up 3-4% since 2015", "waiting lists are at 7.6m, a record high", "Deaths fell for age groups 50 to 54 between 2024 and 2025",
+    "In 2024, only three countries had rates above 100, down from 41 countries in 2000", "Theft went from 19% to 41% but has since dropped to 33%",
+    "This was a slight increase from 82% in 2024", "Life expectancy was thirty years lower than Japan's in 2021", "The first rise since March 2026",
+    "The ten warmest years on record were in the last decade", "It has warmed by 1 degree per decade in the past 30 years",
+    "The proportion of people who fell ill and were tested was 83% in 2025", "It rose each year since they were first recorded in 2021",
+    "An average house cost two or three times the average income thirty years ago", "It fell from 2015 to 2012 by 5%",
+])
+def test_stops_when_it_is_not_sure(text):
+    with pytest.raises(NotUnderstood):
+        read_claim(text)
+
+
+def test_says_what_it_can_read():
+    with pytest.raises(ValueError, match='(?s)since when.*"up 30% since 2015"'):
+        sc.check_claim("Crime is up", Y)
+
+
+# --------------------------------------------------------------------------- the number
+def test_rounding_and_words():
+    assert _judge(32.4, 32, 1) == "right" and _judge(32.6, 32, 1) == "nearly right" and _judge(38, 32, 1) == "wrong"
+    assert _judge(3.24, 3.2, 0.1) == "right" and _judge(0.4, 0, 1) == "right"
+    assert _judge(35, 30, 1, "least") == "right" and _judge(28, 30, 1, "least") == "nearly right" and _judge(20, 30, 1, "least") == "wrong"
+    assert _judge(5, 30, 1, "most") == "right" and _judge(45, 30, 1, "most") == "wrong"
+    assert _judge(32, 30, 1, "about") == "right" and _judge(math.nan, 30, 1) == "cannot be checked"
+
+
+@pytest.mark.parametrize("text, number", [
+    ("up 32% since 2010", "right"), ("up 30% since 2010", "nearly right"), ("up 20% since 2010", "wrong"), ("down 32% since 2010", "wrong"),
+    ("up by almost a third since 2010", "right"), ("up by 16 points since 2010", "right"), ("rose by 16 since 2010", "right"),
+    ("rose from 50 to 66 since 2010", "right"), ("rose from 50 to 70 since 2010", "wrong"), ("has doubled since 2010", "wrong"),
+    ("up since 2010", "right"), ("down since 2010", "wrong"), ("it was 63 in 2018", "right"), ("it was 70 in 2018", "wrong"),
+    ("the highest since 2010", "right"), ("the lowest since 2010", "wrong"), ("a record high in 2019", "wrong"), ("a record 66", "right"),
+    ("rose for the second year in a row in 2016", "right"), ("rose every year since 2010", "wrong"),
+])
+def test_the_number(text, number):
+    assert sc.check_claim(text, Y).number == number
+
+
+@pytest.mark.parametrize("data, text, hint", [
+    ({2010: 10, 2015: 12, 2020: 14}, "up 4% since 2010", "percentage points"),
+    ({2010: 10, 2015: 12, 2020: 14}, "up 40 points since 2010", "right in percent"),
+    ({2010: 100, 2015: 180, 2020: 300}, "up 300% since 2010", "up to 300% of what it was, which is a rise of 200%"),
+    ({2010: 100, 2015: 180, 2020: 300}, "up 67% since 2010", "share of the last value|start in 2015"),
+    ({2010: 100, 2015: 180, 2020: 90}, "up 10% since 2010", "but it fell"),
+    ({2010: 100, 2015: 60, 2020: 90}, "up 50% since 2010", "start in 2015"),
+    ({2010: 100, 2019: 150, 2020: 180}, "up 50% since 2010", "newer number"),
+])
+def test_says_what_would_be_right(data, text, hint):
+    import re
+
+    r = sc.check_claim(text, data)
+    assert r.number == "wrong" and re.search(hint, " ".join(r.instead)) and r.instead[0] in " ".join(r.text().split())
+
+
+@pytest.mark.parametrize("text, why", [
+    ("up 30% since 2005", "starts in 2010, after 2005"), ("up 30% between 2012 and 2030", "ends in 2030"), ("up 3% in the last 20 years", "is earlier"),
+    ("up 3% since May 2015", "about months"),
+])
+def test_cannot_be_checked(text, why):
+    r = sc.check_claim(text, Y)
+    assert r.number == "cannot be checked" and why in r.why and r.text().startswith("RESULT: This claim cannot be checked") and not r.ok
+
+
+def test_percent_of_a_number_below_zero():
+    r = sc.check_claim("up 30% since 2010", {2010: -1.0, 2011: 0.5, 2012: 2.0})
+    assert r.number == "cannot be checked" and "above zero" in r.why
+
+
+# --------------------------------------------------------------------------- the start year
+def noisy(slope=0.0, n=40, seed=0, sd=1.0, level=50.0):
+    e = np.random.default_rng(seed).normal(0, sd, n)
+    return {1985 + i: float(level + slope * i + e[i]) for i in range(n)}
+
+
+def test_a_start_that_was_picked():
+    t = noisy()
+    t[2010] = 40.0
+    r = sc.check_claim("up more than 20% since 2010", t)
+    assert r.number == "right" and r.start_year == "decides" and not r.ok
+    assert "hangs on the start" in r.text() and "2010 was low for its time" in r.text() and "<- the claim" in r.text()
+
+
+def test_a_steady_rise_does_not_depend_on_the_start():
+    r = sc.check_claim("up since 1990", noisy(slope=1.0))
+    assert r.ok and r.start_year == "fits" and r.ups_and_downs == "more" and r.chance < 0.05
+
+
+def test_last_year_is_nobodys_choice():
+    r = sc.check_claim("up in the last year", {**noisy(), 2024: 53.0})
+    assert r.others == [] and r.start_year is None and "earlier changes from one year to the next" in r.text()
+
+
+# --------------------------------------------------------------------------- ordinary ups and downs
+def test_nothing_lasting_is_seldom_called_a_real_change():
+    rng, false, n = np.random.default_rng(5), 0, 60
+    for k in range(n):
+        e = rng.normal(size=40)
+        x = 100 + (np.cumsum(e) if k % 2 else e)
+        t = {1985 + i: float(v) for i, v in enumerate(x)}
+        r = sc.check_claim(f"{'up' if x[-1] > x[5] else 'down'} since 1990", t)
+        false += r.ups_and_downs == "more"
+    assert false <= 7
+
+
+def test_too_few_years():
+    r = sc.check_claim("up since 2010", {2010: 1.0, 2011: 2.0, 2012: 3.0})
+    assert r.number == "right" and r.ups_and_downs == "too few" and "At least six" in r.text()
+
+
+def test_pause_in_a_rise():
+    rng = np.random.default_rng(2)
+    goes_on = {1950 + i: float(10 + 0.1 * i + v) for i, v in enumerate(rng.normal(0, 1, 60))}
+    goes_on[2000] = goes_on[2009] + 0.3
+    r = sc.check_claim("has not risen since 2000", goes_on)
+    assert r.number in ("right", "nearly right") and r.ups_and_downs == "ordinary" and "does not show that" in r.text() and not r.ok
+    stopped = {1950 + i: float(10 + 0.5 * min(i, 40) + v) for i, v in enumerate(rng.normal(0, 0.5, 60))}
+    r = sc.check_claim("has not risen since 1991", stopped)
+    assert r.number != "wrong" and r.ups_and_downs in ("more", "unless picked")
+
+
+def test_record_and_run():
+    r = sc.check_claim("the highest on record", Y)
+    text = " ".join(r.text().split())
+    assert r.record["rank"] == 1 and "No earlier year" in text and "3 above the next one, 63 in 2018" in text
+    r = sc.check_claim("the highest since 2010 in 2019", Y)
+    assert r.number == "wrong" and "number 2 from the top" in " ".join(r.text().split())
+    r = sc.check_claim("rose every year since 2010", Y)
+    assert r.record["breaks"] == ["2012", "2014", "2017", "2019"]
+
+
+# --------------------------------------------------------------------------- other things that mislead
+def monthly(end="2024-09"):
+    pd = pytest.importorskip("pandas")
+    d = pd.date_range("2010-01-01", end + "-01", freq="MS")
+    y = 100 + 15 * np.cos((d.month - 7) / 12 * 2 * np.pi) + np.random.default_rng(3).normal(0, 1, len(d))
+    return pd.DataFrame({"date": d, "visits": y.round(1)})
+
+
+def test_unfinished_year():
+    r = sc.check_claim("up since 2012", monthly())
+    assert r.series.partial[:2] == (2024, 9) and r.to_dict()["end"] == "2023" and "not finished" in r.text()
+    r = sc.check_claim("up 5% between 2012 and 2024", monthly())
+    assert r.number == "cannot be checked" and "not finished" in r.why
+
+
+def test_season():
+    r = sc.check_claim("up 35% between January 2020 and July 2020", monthly())
+    assert r.seasonal and not r.ok and "every year between Jan and Jul" in r.text()
+    r = sc.check_claim("up between July 2012 and July 2020", monthly())
+    assert r.season is None and r.series.every == 12 and r.series.word == "year"
+
+
+def test_divided_by_the_population():
+    pd = pytest.importorskip("pandas")
+    t = pd.DataFrame({"year": range(2000, 2021), "crimes": np.linspace(1000, 1200, 21), "people": np.linspace(1e6, 1.5e6, 21)})
+    r = sc.check_claim("crime is up 20% since 2000", t, "crimes", per="people")
+    assert r.number == "right" and r.turned and not r.ok and "divided by people, it went down 20%" in " ".join(r.text().split())
+    r = sc.check_claim("crime is down 20% since 2000", t, "crimes", per="people")
+    assert r.number == "wrong" and "after dividing by people" in r.instead[0]
+    r = sc.check_claim("crime is up 20% since 2000", dict(zip(t.year, t.crimes)), per=dict(zip(t.year, t.people)))
+    assert r.adjusted[1] == pytest.approx(-20)
+
+
+def test_said_in():
+    r = sc.check_claim("the highest since 2010", Y, said=2018)
+    assert r.number == "right" and r.to_dict()["end"] == "2018" and r.later[-1] == ("2020", 66.0) and "SINCE THEN" in r.text()
+
+
+# --------------------------------------------------------------------------- tables as people have them
+def test_many_kinds_of_tables():
+    pd = pytest.importorskip("pandas")
+    years, vals = list(Y), list(Y.values())
+    want = sc.check_claim("up 32% since 2010", Y).to_dict()
+    index = pd.PeriodIndex([str(y) for y in years], freq="Y")
+    for data in (pd.DataFrame({"year": years, "n": vals}), pd.Series(vals, index=years), pd.Series(vals, index=index), {"year": years, "n": vals},
+                 pd.DataFrame({"when": [f"{y}/{(y + 1) % 100:02d}" for y in years], "n": vals}),
+                 pd.DataFrame({"date": [f"{y}-06-30" for y in years], "n": [f"{v:,}" for v in vals]}).astype({"n": float}),
+                 pd.DataFrame([vals], columns=[str(y) for y in years])):
+        got = sc.check_claim("up 32% since 2010", data).to_dict()
+        assert (got["number"], got["values"], got["start"], got["end"]) == ("right", want["values"], "2010", "2020")
+
+
+def test_year_and_month_columns():
+    m = monthly()
+    t = {"year": m.date.dt.year.to_numpy(), "mo": m.date.dt.month.to_numpy(), "visits": m.visits.to_numpy()}
+    a, b = (sc.check_claim("up between July 2012 and July 2020", x, "visits") for x in (t, m))
+    assert a.values == b.values
+
+
+def test_clear_errors():
+    pd = pytest.importorskip("pandas")
+    t = pd.DataFrame({"year": list(Y), "a": 1.0, "b": 2.0})
+    with pytest.raises(ValueError, match="which column holds the numbers.*a, b"):
+        sc.check_claim("up since 2010", t)
+    with pytest.raises(ValueError, match="no column called 'c'"):
+        sc.check_claim("up since 2010", t, "c")
+    with pytest.raises(ValueError, match="which column holds the time"):
+        sc.check_claim("up since 2010", t[["a"]], "a")
+    with pytest.raises(ValueError, match="Keep the one row"):
+        sc.check_claim("up since 2010", pd.DataFrame([[1, 2, 3, 4]] * 2, columns=["2010", "2011", "2012", "2013"]))
+    with pytest.raises(ValueError, match="below a limit"):
+        sc.check_claim("up since 2010", {"year": [2010, 2011], "x": ["<5", "7"]}, "x")
+    r = sc.check_claim("up since 2010", pd.concat([t, t]), "a")
+    assert "keep only those that the claim is about" in " ".join(r.text().split())
+
+
+def test_report_and_dictionary():
+    r = sc.check_claim("up 32% since 2010", Y)
+    d = json.loads(json.dumps(r.to_dict()))
+    assert d["claim"] == "up 32% since 2010" and d["actual"] == pytest.approx(32) and d["fair"].startswith("The value: 66 in 2020, up 32%")
+    assert str(r) == repr(r) and max(map(len, r.text().splitlines())) <= 110
+    assert sc.check_claim("up 32% since 2010", Y, seed=0).to_dict() == r.to_dict()
+    for word in ("misleading", "liar", "lying", "dishonest"):
+        assert word not in r.text()
