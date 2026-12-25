@@ -21,7 +21,7 @@ stopifnot(identical(back$arm, wards$arm), identical(back$size, wards$size), iden
           identical(back$well, wards$well), all.equal(back$y, wards$y), all(back$ward == wards$ward))
 
 # p-values are read from tests and models, and never guessed.
-near <- function(a, b) stopifnot(isTRUE(all.equal(a, b)))
+near <- function(a, b) stopifnot(isTRUE(all.equal(as.numeric(a), as.numeric(b))))
 fit <- lm(y ~ arm + day, wards)
 near(p_value(t.test(y ~ arm, wards)), t.test(y ~ arm, wards)$p.value)
 near(p_value(fit, "arm", wards), summary(fit)$coefficients["armnew", 4])
@@ -74,6 +74,23 @@ if (requireNamespace("nlme", quietly = TRUE)) {
   fit <- nlme::lme(y ~ arm, random = ~ 1 | ward, data = wards)
   near(p_value(fit, "arm", wards), summary(fit)$tTable["armnew", "p-value"])
 }
+
+# Intervals.
+fit <- lm(y ~ arm + day, wards)
+near(interval(t.test(y ~ arm, wards))[2:3], t.test(y ~ arm, wards)$conf.int)
+near(interval(fit, "arm", wards)[2:3], confint(fit)["armnew", ])
+near(interval(confint(fit), "arm", wards)[2:3], confint(fit)["armnew", ])
+near(interval(glm(well ~ arm, binomial, wards), "arm", wards)[2:3], confint.default(glm(well ~ arm, binomial, wards))["armnew", ])
+near(interval(data.frame(term = c("(Intercept)", "armnew"), estimate = 1:2, conf.low = 0:1, conf.high = 2:3), "arm", wards), c(2, 1, 3))
+near(interval(c(3, 1, 4)), c(3, 1, 4)); near(interval(c(1, 3, 4)), c(3, 1, 4)); near(interval(c(4, 1))[2:3], c(1, 4)); near(interval(c(NA, 1, 4))[2:3], c(1, 4))
+stopifnot(grepl("several intervals", said(interval(lm(y ~ size, wards), "size", wards))), grepl("no interval", said(interval("text"))),
+          grepl("level = 0.9", said(interval(t.test(y ~ arm, wards, conf.level = 0.9)))),
+          grepl("conf.int = TRUE", said(interval(wilcox.test(y ~ arm, wards, exact = FALSE)))))
+ends <- check_interval(list(rows = function(d) t.test(y ~ arm, d), means = function(d) t.test(y ~ arm, aggregate(y ~ ward + arm, d, mean))),
+                       wards, "arm", "ward", outcome = "y", runs = 400)
+print(ends)
+stopifnot(ends$results[[1]]$status == "misses", identical(unlist(ends$sound), "means"), ends$results[[1]]$meaning$measure == "difference")
+near(unlist(ends$results[[2]]$reported)[2:3], t.test(y ~ arm, aggregate(y ~ ward + arm, wards, mean))$conf.int)
 
 # A single test.
 good <- crash_test(function(x, y) wilcox.test(x, y, exact = FALSE), "two-sample", sims = 3000, witness = FALSE, name = "wilcox.test")

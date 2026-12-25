@@ -34,16 +34,64 @@ p_value <- function(result, about = NULL, data = NULL) {
   }
   p <- as.numeric(table[, column[length(column)]])
   terms <- trimws(rownames(table))
-  mine <- vapply(strsplit(terms, ":", fixed = TRUE), function(parts) any(vapply(about, function(k) {
-    v <- data[[k]]
-    any(parts %in% c(k, paste0(k, if (!is.numeric(v)) unique(as.character(v))), paste0(k, c(".L", ".Q", ".C"))))
-  }, logical(1))), logical(1))
+  mine <- .mine(terms, about, data)
   known <- is.finite(p)
   pick <- if (any(mine & known)) which(mine & known) else which(known & !terms %in% c("(Intercept)", "Residuals"))
   if (length(pick) == 1) return(p[pick])
   if (!any(known)) return(NA_real_)
   stop("the result holds several p-values (for ", paste(utils::head(terms[pick], 5), collapse = ", "), "). Return the one you mean, ",
        "for example summary(model)$coefficients[name, 4], or compare two models with anova()")
+}
+
+# The rows of a table of coefficients that belong to the columns `about`.
+.mine <- function(terms, about, data) vapply(strsplit(trimws(terms), ":", fixed = TRUE), function(parts) any(vapply(about, function(k) {
+  v <- data[[k]]
+  any(parts %in% c(k, paste0(k, if (!is.numeric(v)) unique(as.character(v))), paste0(k, c(".L", ".Q", ".C"))))
+}, logical(1))), logical(1))
+
+# Estimate, low and high end of the one interval that answers the question. It stops when several could be meant.
+interval <- function(result, about = NULL, data = NULL, level = 0.95) {
+  if (is.numeric(result) && is.null(dim(result)) && length(result) %in% 2:3) {
+    v <- as.numeric(result)
+    if (length(v) == 3 && is.na(v[1])) v <- v[2:3]
+    if (length(v) == 3 && !anyNA(v) && sort(v)[2] == v[3] && !any(v[1:2] == v[3])) {
+      stop("these three numbers are not an interval. Return c(low, high) or c(estimate, low, high)")
+    }
+    v <- sort(v, na.last = TRUE)
+    return(if (length(v) == 2) c(NA, v) else v[c(2, 1, 3)])
+  }
+  if (inherits(result, "htest")) {
+    if (is.null(result$conf.int)) stop("this test gives no interval. Some do with conf.int = TRUE, such as wilcox.test()")
+    given <- attr(result$conf.int, "conf.level")
+    if (!is.null(given) && abs(given - level) > 1e-9) stop("this is a ", 100 * given, "% interval. Say so with level = ", given)
+    e <- as.numeric(result$estimate)
+    return(c(if (length(e) == 1) e else NA, as.numeric(result$conf.int))) # t.test gives two means, not their difference
+  }
+  if (is.matrix(result) || is.data.frame(result)) {
+    table <- as.matrix(as.data.frame(result)[vapply(as.data.frame(result), is.numeric, logical(1))])
+    rownames(table) <- if (is.data.frame(result) && is.character(result[[1]])) result[[1]] else rownames(result)
+    low <- grep("low|lwr|lcl|^2\\.5 ?%|^conf\\.low|^5 ?%", colnames(table), ignore.case = TRUE)
+    high <- grep("high|upp|upr|ucl|^97\\.5 ?%|^95 ?%", colnames(table), ignore.case = TRUE)
+    if (length(low) != 1 || length(high) != 1) if (ncol(table) == 2) { low <- 1; high <- 2 } else {
+      stop("no columns for the low and the high end found. Return c(low, high) or c(estimate, low, high)")
+    }
+    est <- grep("^(est|estimate|coef|fit|diff)", colnames(table), ignore.case = TRUE)
+    table <- cbind(if (length(est) == 1) table[, est] else NA, table[, low], table[, high], deparse.level = 0)
+    terms <- if (is.null(rownames(result)) && !is.data.frame(result)) rep("", nrow(table)) else if (is.data.frame(result) && is.character(result[[1]])) result[[1]] else rownames(result)
+  } else {
+    s <- tryCatch(summary(result), error = function(e) NULL)
+    k <- if (is.list(s) && !is.null(s$tTable)) s$tTable else if (is.list(s) && is.matrix(s$coefficients)) s$coefficients
+    if (is.null(k) || ncol(k) < 2) stop("no interval found in a result of class ", class(result)[1], ". Return c(low, high) or c(estimate, low, high)")
+    terms <- rownames(k)
+    df <- if (any(c("df", "DF") %in% colnames(k))) k[, intersect(c("df", "DF"), colnames(k))[1]] else if (identical(class(result), "lm")) result$df.residual else Inf
+    half <- stats::qt(1 - (1 - level) / 2, df) * k[, grep("^Std", colnames(k))[1]]
+    table <- cbind(k[, 1], k[, 1] - half, k[, 1] + half)
+  }
+  mine <- .mine(terms, about, data)
+  pick <- if (any(mine)) which(mine) else if (nrow(table) == 1) 1 else which(!trimws(terms) %in% c("(Intercept)", ".sigma", ".sig01"))
+  if (length(pick) == 1) return(as.numeric(table[pick, ]))
+  stop("the result holds several intervals (for ", paste(utils::head(terms[pick], 5), collapse = ", "), "). Return the one you mean, ",
+       "for example confint(model)[name, ]")
 }
 
 # Python has no factors with an order, dates or NA of the kind R has. Send plain columns, and put them back before the analysis sees them.
@@ -103,6 +151,19 @@ check_analysis <- function(analysis, data, no_effect, keep_together = NULL, ...)
     p_value(f(d), no_effect, d)
   }))
   .keep_random(do.call(sc$check_analysis, c(list(calls, if (many) lapply(data, .send) else .send(data), no_effect, keep_together), .options(...))))
+}
+
+check_interval <- function(analysis, data, no_effect, keep_together = NULL, ..., level = 0.95) {
+  sc <- .statcrash()
+  like <- as.data.frame(data)
+  if (is.function(analysis)) analysis <- list("the analysis" = analysis)
+  calls <- lapply(analysis, function(f) function(d) .seeded({
+    d <- .back(d, like)
+    v <- interval(f(d), no_effect, d, level)
+    v[is.na(v)] <- NaN # Python reads NA as a missing value of another kind
+    v
+  }))
+  .keep_random(do.call(sc$check_interval, c(list(calls, .send(data), no_effect, keep_together, level = level), .options(...))))
 }
 
 crash_test <- function(test, design = NULL, ..., name = deparse(substitute(test))[1]) {

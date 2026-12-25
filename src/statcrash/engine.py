@@ -74,6 +74,7 @@ class Tally:
     hits: list = field(default_factory=lambda: [0] * len(ALPHAS))
     failed: int = 0
     error: str = ""
+    limits: tuple = LIMITS  # highest acceptable rate for each of the hits
 
     def add(self, other):
         self.n += other.n
@@ -87,7 +88,7 @@ class Tally:
 
     def fail_evidence(self):
         """Evidence that at least one false-alarm rate is above its limit (average of e-values)."""
-        ev = [evidence_above(k, self.n, lim) for k, lim in zip(self.hits, LIMITS)] if self.n else [0.0]
+        ev = [evidence_above(k, self.n, lim) for k, lim in zip(self.hits, self.limits)] if self.n else [0.0]
         m = max(ev)
         return m + math.log(sum(math.exp(e - m) for e in ev) / len(ev))
 
@@ -95,11 +96,11 @@ class Tally:
         """Evidence that every false-alarm rate is below its limit (weakest link)."""
         if not self.n:
             return 0.0
-        return min(evidence_below(k, self.n, lim) for k, lim in zip(self.hits, LIMITS))
+        return min(evidence_below(k, self.n, lim) for k, lim in zip(self.hits, self.limits))
 
     def score(self):
         """How bad this looks so far, pulled toward the limit while there is little data."""
-        return max((k + 2 * lim) / (self.n + 2) / lim for k, lim in zip(self.hits, LIMITS))
+        return max((k + 2 * lim) / (self.n + 2) / lim for k, lim in zip(self.hits, self.limits))
 
 
 # --------------------------------------------------------------------------- running

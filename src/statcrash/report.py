@@ -5,6 +5,7 @@ import textwrap
 
 import numpy as np
 
+from . import table as T
 from .designs import describe
 from .engine import LIMITS
 
@@ -295,6 +296,217 @@ def analysis_dict(rep):
                       "curve": sorted(r.curve.items()), "failed": r.tally.failed, "error": r.tally.error}
                      for r in rep.results],
         "pick_best_rate": rep.pick_best and rep.pick_best.rate(),
+        "groupings": [{"by": g.by, "rates": g.rates, "before": g.before, "p": g.p} for g in rep.groupings],
+        "looked_at": rep.looked_at, "nested": rep.nested, "neighbours": rep.neighbours, "seconds": round(rep.seconds, 1),
+    }
+
+
+# --------------------------------------------------------------------------- intervals
+FIT = {"sound": "sound", "misses": "NOT SOUND", "unclear": "unclear", "no answer": "NO ANSWER"}
+
+
+def _num(v):
+    if v != v or abs(v) == float("inf"):
+        return "no limit" if v == v else "NaN"
+    s = f"{v:.3g}"
+    return f"{v:,.0f}" if "e+" in s else s
+
+
+def _span(pair):
+    lo, hi = pair[-2:]
+    if lo == -float("inf"):
+        return "no limits" if hi == float("inf") else f"below {_num(hi)}"
+    if hi == float("inf"):
+        return f"above {_num(lo)}"
+    digits = int(np.clip(2 - np.floor(np.log10(hi - lo)), 0, 12)) if hi > lo else 3
+    return f"{lo:,.{digits}f} to {hi:,.{digits}f}"
+
+
+def _measure(rep, r):
+    """What the interval is about, in words."""
+    m, scr = r.meaning, rep.scramble
+    if m is None:
+        return "not known"
+    what = {"log ratio": "log of a ratio", "percent": "change in percent", "fraction": "change as a fraction"}.get(m.measure, m.measure)
+    logs = next((k for k in ("log2", "log10") if m.per.startswith(k)), "")
+    per = m.per[len(logs):].strip()
+    what = f"{logs} of a ratio" if logs else what
+    if scr.numeric:
+        return f"{what} in {rep.outcome}, {per or 'for each step in ' + scr.main}"
+    target = m.target if m.target is not None else r.compared
+    other = next((v for v in scr.levels if v != target), "") if len(scr.levels) == 2 else "other rows"
+    if m.unit < 0:
+        target, other = other, target
+    who = " against ".join(v if v == "other rows" else f"{scr.main} {T.short(v)}" for v in (target, other))
+    return f"{what} in {rep.outcome}, {who}" + (f" ({per})" if per else "")
+
+
+def interval_verdict(rep):
+    """The bottom line in one sentence."""
+    n, sound, promise = len(rep.results), rep.sound, f"{100 * rep.level:g}%"
+    if rep.groupings:
+        return f"not settled yet. Rows with the same {rep.groupings[0].by} are alike: are they separate evidence?"
+    if n > 1:
+        if not sound:
+            return f"none of the {n} intervals can be called sound on this table"
+        return f"all {n} intervals are sound" if len(sound) == n else f"{len(sound)} of {n} intervals " + (
+            "is" if len(sound) == 1 else "are") + f" sound on this table: {_names(sound)}"
+    r = rep.results[0]
+    if r.status == "sound":
+        if rep.looked_at and rep.keep_together is None:
+            return f"sound, but only if rows with the same {(rep.nested + rep.looked_at)[0]} are separate evidence"
+        return f"sound. The interval contains the truth {'at least' if r.wide else 'about'} as often as it promises, {promise} of the time"
+    if r.status == "misses":
+        return f"NOT SOUND. The {promise} interval contains the truth only {pct(r.contains)} of the time"
+    if r.status == "unclear":
+        lo, hi = r.range
+        return f"unclear. The {promise} interval contains the truth between {pct(lo)} and {pct(hi)} of the time"
+    return "no answer. The analysis fails on most shuffled copies of the table"
+
+
+def _nothing_there(pair, meaning):
+    """Does the interval leave "no effect" open?"""
+    lo, hi = pair[-2:]
+    zero = float(meaning.back(0.0))
+    return lo <= zero <= hi
+
+
+def _fairer(r):
+    """What to report in place of an analysis's own interval, and whether that changes the conclusion."""
+    if r.fair is None or not any(abs(v) < float("inf") for v in r.fair):
+        return "This table cannot give a fair interval instead: too few blocks can change places."
+    s = f"Report the fair interval, {_span(r.fair)}, not its own {_span(r.reported)}."
+    own, fair = _nothing_there(r.reported, r.meaning), _nothing_there(r.fair, r.meaning)
+    zero = _num(float(r.meaning.back(0.0)))
+    if own == fair:
+        return s + f" Both {'include' if fair else 'exclude'} {zero} (no effect), so the conclusion stays the same."
+    return s + f" It {'includes' if fair else 'excludes'} {zero} (no effect), so that changes the conclusion."
+
+
+def _interval_advice(rep):
+    """What to do next, most important first."""
+    scr, out, n = rep.scramble, [], len(rep.results)
+    one, blocks = scr.unit, scr.n_blocks < scr.n
+    for r in [r for r in rep.results if r.meaning and not r.meaning.sure][:1]:
+        k = abs(r.meaning.unit)
+        out.append(f"Ask yourself: what does {'the interval' if n == 1 else repr(r.name)} measure? "
+                   + (f"When {rep.outcome} changes by 1, it moves by {_num(k)}" if r.meaning.kind == "add" else
+                      f"It moves only {_num(k)} times as much as {rep.outcome} does")
+                   + ", which is no unit I know. If it should be a plain difference, ratio or slope, it is wrong. Say so with measures=, for "
+                   "example measures='difference', to have that checked.")
+    if rep.groupings:
+        g = rep.groupings[0]
+        k = max(g.rates, key=g.rates.get)
+        share = f" and share one value of {scr.main}" if g.shares else ""
+        it = f"'{k}'" if n > 1 else "the interval"
+        out.append(f"Ask yourself: is every row with the same {g.by} separate evidence? They resemble each other{share}, but were "
+                   f"shuffled separately. If they belong together, {it} contains the truth only {pct(1 - g.rates[k])} of the time, not "
+                   f"{pct(1 - g.before[k])}. Then run this again with keep_together={g.by!r}.")
+        return out
+    if (rep.nested or rep.looked_at) and rep.keep_together is None:
+        k = (rep.nested or rep.looked_at)[0]
+        out.append(f"Check first: do rows with the same {k} belong together? If they are not separate evidence, this result is too kind. "
+                   f"Run it again with keep_together={k!r}.")
+    bad, sound = [r for r in rep.results if r.status in ("misses", "unclear")], [rep[k] for k in rep.sound]
+    if sound and n > 1:
+        r = rep[rep.best] if rep.best else sound[0]
+        out.append(f"Use '{r.name}': {_span(r.reported)}." + (" Of the sound ones, its interval is the narrowest." if len(sound) > 1 and rep.best else ""))
+    elif sound:
+        out.append(f"You can rely on its interval, {_span(sound[0].reported)}" + (", as long as the blocks are right." if blocks else "."))
+    for r in bad if n > 1 or bad else []:
+        name = f"'{r.name}'" if n > 1 else "its interval"
+        if r.status == "unclear":
+            why = f"The interval of {name} may be too narrow." if n > 1 else "The interval may be too narrow."
+        elif r.finds is not None:
+            why = f"Do not rely on {name}. When {rep.outcome} really changes, its estimate shows only {pct(r.finds)} of that." if r.finds < 1 else (
+                f"Do not rely on {name}. Its estimate overstates changes: it shows {pct(r.finds)} of a real one.")
+        elif r.stretch > 1.1 and r.stretch < 1000:
+            why = f"Do not rely on {name}. It is too narrow: it should be about {r.stretch:.2g} times as wide."
+        else:
+            why = f"Do not rely on {name}. It misses the truth too often."
+        if r.meaning:
+            why += " " + (_fairer(r) if not sound or n == 1 else f"Its fair interval would be {_span(r.fair)}." if r.fair else "")
+        out.append(why.strip())
+    if bad and not sound and blocks:
+        out.append(f"Or try an analysis that is usually sound: reduce each {one} to one value, such as its average or median, and work from "
+                   "those. Then check that one too.")
+    if any(r.status == "unclear" for r in bad) and blocks:
+        out.append(f"Why unclear? It depends on how much one {one} differs from the next, and {scr.n_blocks} are too few to show that. More "
+                   f"rows for each {one} would not help. More of them would.")
+    for r in [r for r in rep.results if r.wide]:
+        out.append(f"{'The interval' if n == 1 else repr(r.name)} is wider than it needs to be: {r.stretch:.2g} times that width would do. "
+                   "It is safe, but it hides what the table could tell you.")
+    for r in [r for r in rep.results if r.meaning is None][:1]:
+        why = ("I could not tell whether it is a difference, a ratio or an odds ratio. Say so with measures=." if r.yes_no else
+               "its number does not follow a planted change in proportion. That is normal for a correlation. If it is a difference, "
+               "ratio or slope, say so with measures=.")
+        out.append(f"{'The interval' if n == 1 else repr(r.name)} was checked only on tables with nothing to find, because {why}")
+    if rep.neighbours:
+        what, c = rep.neighbours
+        out.append(f"Be careful: {'rows next to each other in time' if what == 'single rows' else 'neighbouring blocks'} resemble each other "
+                   f"(correlation {c:.2f}), so the interval may be narrower than it should be. Longer blocks would help.")
+    for r in [r for r in rep.results if r.tally.failed][:2]:
+        out.append(f"Look at why '{r.name}' gave no interval for {r.tally.failed / r.tally.n:.0%} of shuffled copies: {r.tally.error}.")
+    return out
+
+
+def interval_text(rep):
+    scr, promise = rep.scramble, f"{100 * rep.level:g}%"
+    blocks = scr.n_blocks < scr.n
+    rows = []
+    for r in rep.results:
+        lo, hi = r.range
+        doubted = r.status == "sound" and r.name not in rep.sound
+        rows.append([r.name, "not settled" if doubted else FIT[r.status], f"{pct(r.contains)} ({pct(lo)} to {pct(hi)})",
+                     _span(r.reported), "-" if doubted or r.fair is None else _span(r.fair)])
+    L = _wrapped(f"RESULT: {interval_verdict(rep)}.".replace("?.", "?"), "", "  ")
+    L += [""] + _grid(["Analysis", "Verdict", "Contains the truth", "Its interval", "Fair interval"], rows)
+    L += ["", "WHAT TO DO"]
+    for a in _interval_advice(rep):
+        L += _wrapped(a, "  - ", "    ")
+    L += ["", "WHAT THE COLUMNS MEAN"]
+    L += _wrapped(f"Contains the truth: how often its interval contains the true change, in tables where that is known. {promise} is right."
+                  + (f" In brackets: the range for tables like this one, because {scr.n_blocks} blocks show only roughly how much one "
+                     f"{scr.unit} differs from the next." if blocks else ""), "  ", "    ")
+    L += _wrapped("Fair interval: all changes that shuffling cannot rule out. It holds even when the analysis is not sound"
+                  + (", as long as the blocks are right." if blocks else "."), "  ", "    ")
+    L += ["", "WHAT WAS DONE"]
+    names = {}
+    for r in rep.results:
+        names.setdefault(_measure(rep, r), []).append(r.name)
+    for what, who in names.items():
+        given = all(r.meaning and r.meaning.given for r in rep.results if r.name in who)
+        L += _wrapped(f"What {'the interval' if len(names) == 1 else _names(who)} measures: {what}{'' if given or what == 'not known' else ' (worked out by trying)'}.",
+                      "  ", "    ")
+    L += _wrapped(f"Shuffled {', '.join(rep.no_effect + scr.also)} {rep.runs:,} times, in a table of {rep.rows:,} rows, and ran "
+                  "everything again each time.", "  ", "    ")
+    exact = [r for r in rep.results if r.meaning and r.meaning.exact]
+    tried = [r for r in rep.results if r.planted]
+    if exact:
+        L += _wrapped(("The interval moves" if len(rep.results) == 1 else "They move" if len(exact) == len(rep.results) else f"{_names([r.name for r in exact])} "
+                       + ("moves" if len(exact) == 1 else "move")) + " along exactly with any change planted in the table, so the result holds for changes of any size.", "  ", "    ")
+    if tried:
+        L += _wrapped(("It was" if len(rep.results) == 1 else f"{_names([r.name for r in tried])} " + ("was" if len(tried) == 1 else "were"))
+                      + f" also tried with {len(tried[0].planted)} changes of different sizes planted. The share shown is the lowest.", "  ", "    ")
+    L += _wrapped(f"What moved: {scr.describe()}; {_arrangements(scr)}.", "  ", "    ")
+    L += _wrapped(f"What was measured: {rep.outcome}{' (worked out by trying)' if rep.inferred else ''}{rep.form.describe()}. "
+                  f"Time: {max(rep.seconds, 1):.0f} s.", "  ", "    ")
+    return "\n".join(L)
+
+
+def interval_dict(rep):
+    def m(r):
+        x = r.meaning
+        return x and {"measure": x.measure, "unit": x.unit, "per": x.per, "exact": x.exact, "sure": x.sure, "words": _measure(rep, r)}
+
+    return {
+        "verdict": interval_verdict(rep), "advice": _interval_advice(rep), "ok": rep.ok, "rows": rep.rows, "outcome": rep.outcome,
+        "no_effect": rep.no_effect, "also_shuffled": rep.scramble.also, "moves": rep.scramble.describe(), "blocks": rep.scramble.n_blocks,
+        "log10_arrangements": rep.scramble.log10_count(), "runs": rep.runs, "level": rep.level, "best": rep.best, "sound": rep.sound,
+        "analyses": [{"name": r.name, "status": r.status, "contains": r.contains, "range": list(r.range), "reported": list(r.reported),
+                      "fair": r.fair and list(r.fair), "stretch": r.stretch, "wide": bool(r.wide), "finds": r.finds, "measures": m(r),
+                      "planted": [[size, 1 - t.rate()] for size, t in sorted(r.planted.items())], "failed": r.tally.failed,
+                      "error": r.tally.error} for r in rep.results],
         "groupings": [{"by": g.by, "rates": g.rates, "before": g.before, "p": g.p} for g in rep.groupings],
         "looked_at": rep.looked_at, "nested": rep.nested, "neighbours": rep.neighbours, "seconds": round(rep.seconds, 1),
     }

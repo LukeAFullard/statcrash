@@ -1,4 +1,6 @@
 export(check_analysis)
+export(check_interval)
 export(crash_test)
+export(interval)
 export(p_value)
 export(tables)

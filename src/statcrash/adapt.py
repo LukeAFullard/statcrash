@@ -111,6 +111,137 @@ def extract_p(res, named=False, about=()):
     raise NoPValue(f"no p-value found in a result of type {type(res).__name__}; return the p-value itself, or pass get=")
 
 
+# --------------------------------------------------------------------------- intervals
+class NoInterval(NoPValue):
+    """The function's result holds nothing recognisable as a confidence interval."""
+
+
+#: What the low end is called, and what the high end is called then.
+ENDS = (("lower", "upper"), ("lower", "higher"), ("low", "high"), ("low", "upp"), ("low", "up"), ("lwr", "upr"), ("lcl", "ucl"),
+        ("lci", "uci"), ("lo", "hi"), ("ll", "ul"), ("2.5", "97.5"), ("[0.025", "0.975]"), ("from", "to"))
+PAIRS = ("confidence_interval", "conf_int", "confint", "ci", "ci95", "ci95%", "interval", "conf.int", "hdi")
+ESTIMATES = ("estimate", "est", "effect", "slope", "coef", "coefficient", "point_estimate", "point", "difference", "diff",
+             "mean_diff", "mean_difference", "ratio", "odds_ratio", "risk_ratio", "rate_ratio", "theta", "params")
+
+
+def _ends(names):
+    """Pairs of names such as (ci_low, ci_high)."""
+    lower = {str(n).strip().lower(): n for n in names}
+    found = []
+    for n in lower:
+        for a, b in ENDS:
+            at = [m.start() for m in re.finditer(re.escape(a), n)]
+            if at and re.search(rf"(?<![a-z0-9]){re.escape(a)}(?![a-z0-9])", n.replace("_", " ")) or a == "low" and at:
+                hit = [m for m in (n[:i] + b + n[i + len(a):] for i in at) if m in lower]
+                if hit:
+                    found.append((lower[n], lower[hit[0]]))
+                    break
+    return list(dict.fromkeys(found))
+
+
+def _three(v):
+    """(estimate or NaN, low, high) from two or three numbers, or from an estimate and a pair."""
+    if len(v) == 2 and np.ndim(v[0]) == 0 and np.size(v[1]) == 2 and np.ndim(v[1]) == 1:
+        v = (v[0], *v[1])
+    v = _numbers(v)
+    if len(v) == 2:
+        return (np.nan, *sorted(v)) if np.all(v == v) else (np.nan,) * 3
+    if len(v) == 3:
+        if np.any(np.isnan(v)):  # without an estimate the two ends will do
+            return (np.nan, *sorted(v[1:])) if not np.any(np.isnan(v[1:])) else (np.nan,) * 3
+        lo, hi = sorted(v[1:])
+        if lo <= v[0] <= hi and not v[0] == v[1] < v[2]:  # the estimate first; the ends swap when signs are turned round
+            return v[0], lo, hi
+        if (v[1] - v[0]) * (v[2] - v[1]) >= 0:  # the estimate in the middle
+            return v[1], min(v), max(v)
+    raise NoInterval("the result is not an interval. Return (low, high) or (estimate, low, high)")
+
+
+def _row(labels, about):
+    """Which row of a table of coefficients answers the question."""
+    labels = [str(k) for k in labels]
+    mine = [i for i, k in enumerate(labels) if _mentions(k, about)] if about else []
+    mine = mine or ([i for i, k in enumerate(labels) if not NOT_EFFECTS.match(k)] if len(labels) > 1 else [0])
+    if len(mine) == 1:
+        return mine[0]
+    some = [labels[i] for i in mine] or labels
+    raise NoInterval(f"the result holds several intervals (for {', '.join(some[:5])}{', ...' if len(some) > 5 else ''}); return the "
+                     "one you mean, for example tuple(result.conf_int().loc[name])")
+
+
+def extract_interval(res, about=(), level=0.95):
+    """Find a confidence interval in a tuple, dict, table, fitted model or result object: (estimate, low, high).
+
+    The estimate is NaN when the result does not name one. ``about`` picks the right row out of a table of coefficients. When
+    several intervals could be meant, NoInterval is raised, because a wrong guess would go unnoticed.
+    """
+    if hasattr(res, "columns") and hasattr(res, "index"):  # a table with one row for each term
+        ends = _ends(res.columns) or ([tuple(res.columns)] if len(res.columns) == 2 else [])
+        pair = [c for c in res.columns if str(c).strip().lower() in PAIRS]
+        i = _row(_labels(res) or range(len(res)), about) if len(res) > 1 else 0
+        row = res.iloc[i]
+        if len(ends) != 1 and len(pair) != 1:
+            raise NoInterval("no columns for the low and the high end found; return (low, high)")
+        low, high = (row[ends[0][0]], row[ends[0][1]]) if len(ends) == 1 else np.asarray(row[pair[0]], float)
+        est = [row[c] for c in res.columns if str(c).strip(" .").lower() in ESTIMATES]
+        return _named(est, low, high)
+    f = getattr(res, "conf_int", None)
+    if callable(f) and hasattr(res, "params"):  # statsmodels
+        table = f(alpha=1 - level)
+        labels = table.index if hasattr(table, "index") else getattr(getattr(res, "model", None), "exog_names", None)
+        ends, params = np.asarray(table, float), _numbers(res.params)
+        i = _row(range(len(ends)) if labels is None or len(labels) != len(ends) else labels, about)
+        return (float(params[i]) if len(params) == len(ends) else np.nan, *ends[i])
+    f = getattr(res, "confidence_interval", None)
+    if callable(f):  # scipy
+        for args in ({"confidence_level": level}, {}):
+            try:
+                return _three(tuple(f(**args)))
+            except TypeError:
+                continue
+    if isinstance(res, dict) or hasattr(res, "_fields") or not isinstance(res, (tuple, list, np.ndarray)):
+        d = _fields(res)
+        est = [d[k] for e in ESTIMATES for k in d if str(k).strip().lower() == e and np.size(d[k]) == 1]
+        ends = [(a, b) for a, b in _ends(d) if np.size(d[a]) == np.size(d[b]) == 1]
+        if len(ends) == 1:
+            return _named(est, d[ends[0][0]], d[ends[0][1]])
+        if len(ends) > 1:
+            raise NoInterval(f"the result holds several intervals ({', '.join(str(a) for a, _ in ends[:4])}, ...); return the one you mean")
+        if hasattr(res, "iloc") and len(d) in (2, 3) and not est:
+            return _three(list(d.values()))
+        pair = [k for k in d if str(k).strip().lower() in PAIRS and np.size(np.asarray(d[k], object)) == 2]
+        if len(pair) == 1:
+            return _named(est, *d[pair[0]])
+        if len(d) in (2, 3) and hasattr(res, "_fields"):
+            raise NoInterval(f"no interval found in a result with {', '.join(map(str, d))}; return (estimate, low, high)")
+        raise NoInterval(f"no interval found in a result of type {type(res).__name__}; return (low, high) or (estimate, low, high), "
+                         "or pass get=")
+    return _three(res)
+
+
+def _fields(res):
+    """The named parts of a result."""
+    if isinstance(res, dict) or hasattr(res, "iloc"):
+        return dict(res) if isinstance(res, dict) else res.to_dict()
+    if hasattr(res, "_asdict"):
+        return res._asdict()
+    out = {}
+    for k in getattr(res, "_fields", None) or ([] if isinstance(res, (int, float, str, np.number)) else dir(res)):
+        try:
+            v = None if k.startswith("_") else getattr(res, k)
+        except Exception:
+            continue
+        if v is not None and not callable(v):
+            out[k] = v
+    return out
+
+
+def _named(est, low, high):
+    low, high = sorted((float(low), float(high)))
+    est = [float(e) for e in est if low <= float(e) <= high]
+    return est[0] if est else np.nan, low, high
+
+
 def infer_design(call, rng=None):
     """Work out what kind of question ``call`` answers from how it behaves.
 

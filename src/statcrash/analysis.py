@@ -17,15 +17,45 @@ import numpy as np
 from . import outcome as O
 from . import table as T
 from .adapt import NoPValue, extract_p
-from .engine import ALPHAS, LIMITS, CallTimeout, Tally, _time_limit, clopper_pearson, quiet
+from .engine import ALPHAS, CallTimeout, Tally, _time_limit, clopper_pearson, quiet
 
 SURE = math.log(100)
 #: Share of planted changes an analysis must find for a change of that size to count as detectable.
 POWER = 0.8
 
 
+class Judged:
+    """A verdict from ``tally``, and from ``low`` and ``high``: the same if blocks differ as little or as much as the table allows."""
+
+    @property
+    def rate(self):
+        return self.tally.rate(0)
+
+    @property
+    def interval(self):
+        """Range for the rate on tables like this one."""
+        lo, hi = clopper_pearson(self.tally.hits[0], self.tally.n, 0.99)
+        if self.low is None:
+            return lo, hi
+        return min(self.rate, self.low.rate()), max(self.rate, self.high.rate())
+
+    @property
+    def status(self):
+        """``sound``, ``false alarms``, ``unclear`` (this table cannot tell) or ``no answer``."""
+        t = self.tally
+        if t.failed > 0.5 * t.n:
+            return "no answer"
+        if t.fail_evidence() >= SURE and (self.low is None or self.low.fail_evidence() >= SURE):
+            return "false alarms"
+        if any(t.rate(i) > lim for i, lim in enumerate(t.limits)):
+            return "unclear"
+        if self.high is not None and clopper_pearson(self.high.hits[0], self.high.n, 0.9)[0] > t.limits[0]:
+            return "unclear"
+        return "sound"
+
+
 @dataclass
-class Checked:
+class Checked(Judged):
     """How one analysis behaves on scrambled copies of the table."""
 
     name: str
@@ -37,31 +67,6 @@ class Checked:
     curve: dict = field(default_factory=dict)  # planted size -> share found
     low: Tally | None = None  # the same if blocks differ as little as the table allows ...
     high: Tally | None = None  # ... and as much as it allows. None when single rows are scrambled
-
-    @property
-    def rate(self):
-        return self.tally.rate(0)
-
-    @property
-    def interval(self):
-        """Range for the false-alarm rate on tables like this one."""
-        lo, hi = clopper_pearson(self.tally.hits[0], self.tally.n, 0.99)
-        if self.low is None:
-            return lo, hi
-        return min(self.rate, self.low.rate()), max(self.rate, self.high.rate())
-
-    @property
-    def status(self):
-        """``sound``, ``false alarms``, ``unclear`` (this table cannot tell) or ``no answer``."""
-        if self.tally.failed > 0.5 * self.tally.n:
-            return "no answer"
-        if self.tally.fail_evidence() >= SURE and (self.low is None or self.low.fail_evidence() >= SURE):
-            return "false alarms"
-        if any(self.tally.rate(i) > lim for i, lim in enumerate(LIMITS)):
-            return "unclear"
-        if self.high is not None and clopper_pearson(self.high.hits[0], self.high.n, 0.9)[0] > LIMITS[0]:
-            return "unclear"
-        return "sound"
 
 
 @dataclass
@@ -154,9 +159,9 @@ _JOB = None  # inherited by forked workers, so that analyses need no pickling
 
 def _work(task):
     which, first, count, size, use = task
-    calls, scenes = _JOB
+    calls, scenes, ask, shape = _JOB
     scramble, data, amount, plant, seed = scenes[which]
-    out, why = np.full((count, len(use)), np.nan), ""
+    out, why = np.full((count, len(use), *shape), np.nan), ""
     with quiet():
         for i in range(count):
             rng = np.random.default_rng([*seed, first + i])
@@ -165,7 +170,7 @@ def _work(task):
             if size:
                 d = plant(d, size, rng)
             for j, k in enumerate(use):
-                out[i, j], w = _p(calls[k], d)
+                out[i, j], w = ask(calls[k], d)
                 why = why or w
     return out, why
 
@@ -183,8 +188,8 @@ class _Lab:
     The same copy number is the same scrambled table whatever is planted in it.
     """
 
-    def __init__(self, calls, scenes, workers, cost):
-        self.job, self.pool = (calls, scenes), None
+    def __init__(self, calls, scenes, workers, cost, ask=_p, shape=()):
+        self.job, self.pool = (calls, scenes, ask, shape), None
         self.chunk = int(np.clip(0.25 / max(cost, 1e-6), 1, 50))
         self.workers = _workers(workers)
         self.why = ""
@@ -274,10 +279,10 @@ def _could_be_outcome(data, k, no_effect):
     return not tied  # a class or a clinic with one treatment says who was measured, not what
 
 
-def _find_outcome(calls, data, skip, rng, no_effect):
+def _find_outcome(calls, data, skip, rng, no_effect, ask=_p):
     """The one column whose shuffling changes an answer."""
     with quiet():
-        base = [_p(c, data)[0] for c in calls]
+        base = [ask(c, data)[0] for c in calls]
         found = []
         for k in T.names(data):
             a = T.column(data, k)
@@ -285,7 +290,7 @@ def _find_outcome(calls, data, skip, rng, no_effect):
                 continue
             for _ in range(3):
                 other = T.with_columns(data, {k: T.taken(data, k, rng.permutation(len(a)))})
-                if any(abs(_p(c, other)[0] - b) > 1e-9 for c, b in zip(calls, base) if b == b):
+                if any(abs(ask(c, other)[0] - b) > 1e-9 for c, b in zip(calls, base) if b == b):
                     found.append(k)
                     break
     if len(found) == 1:
@@ -462,7 +467,7 @@ def _smallest(found, sizes):
 
 def _worse(whole, before, status):
     """Do false alarms clearly become more frequent when other blocks are kept whole?"""
-    more = max(whole.rate(i) / max(before.rate(i), lim) for i, lim in enumerate(LIMITS))
+    more = max(whole.rate(i) / max(before.rate(i), lim) for i, lim in enumerate(whole.limits))
     return whole.fail_evidence() >= SURE and more > (1.0 if status == "sound" else 1.5)
 
 
@@ -482,13 +487,13 @@ def _missed(options, before, status):
     return [(k, bad[k]) for k in sorted(bad, key=lambda k: (depth[k], -max(options[k][1][j].rate() for j in bad[k])))]
 
 
-def _prepare(analysis, get, no_effect):
+def _prepare(analysis, get, no_effect, find=extract_p):
     calls = (
         dict(analysis) if isinstance(analysis, dict) else {getattr(analysis, "__name__", "the analysis"): analysis}
     )
     calls = {"the analysis" if k == "<lambda>" else k: f for k, f in calls.items()}
     about = [no_effect] if isinstance(no_effect, str) else list(no_effect)
-    pick = get or functools.partial(extract_p, about=about)
+    pick = get or functools.partial(find, about=about)
     return list(calls), [functools.partial(lambda f, d: pick(f(d)), f) for f in calls.values()]
 
 
@@ -512,11 +517,46 @@ def _scrambler(data, no_effect, keep_together, within, outcome=None):
     return cols, T.Scramble(data, cols, blocks, words, strata, outcome), strata
 
 
-def _measured(analysis, calls, data, scr, keep_together, within, rng):
+def _measured(analysis, calls, data, scr, keep_together, within, rng, ask=_p):
     """The column that was measured, from a fitted model's formula or by trying."""
     raw = analysis.values() if isinstance(analysis, dict) else [analysis]
     skip = {*scr.cols, *scr.also, *(k for k in (keep_together, within) if isinstance(k, str))}
-    return _model_outcome(raw, data) or _find_outcome(calls, data, skip, rng, scr.main)
+    return _model_outcome(raw, data) or _find_outcome(calls, data, skip, rng, scr.main, ask)
+
+
+class _Stage:
+    """The scenes to run analyses in: the table itself, tables with nothing to find, and tables with other blocks kept whole."""
+
+    REAL, NULL, OTHER = range(3)
+
+    def __init__(self, data, scr, plant, cols, strata, rng, seed, change=None):
+        self.flat = flat = (change.flat if change else plant.without_effect)(data, scr, rng)
+        self.options = _candidates(flat, scr, cols, plant.form, strata, rng)
+        self.found = found = sorted((o for o in self.options if o[3] <= 0.01), key=lambda o: o[3])[:5]
+        where = dict(plant=change or plant, seed=(seed,))
+        scenes = [Scene(scr, data, **where), Scene(scr, plant.nothing_to_find(data, scr, rng, flat), **where)]
+        scenes += [Scene(f[2], plant.nothing_to_find(data, f[2], rng, flat), **where) for f in found]
+        self.blocks, self.LOW = scr.n_blocks < scr.n, None
+        if self.blocks:
+            shake = O.Shake(flat, plant, scr, rng, raw=data)
+            if plant.kind in ("flip", "recode"):  # words lose more than that when an effect is taken out of them
+                scenes[self.NULL] = Scene(scr, shake, shake.middle, **where)
+            self.LOW = len(scenes)
+            scenes += [Scene(scr, shake, amount, **where) for amount in (*shake.span, shake.middle)]
+        self.scenes = scenes
+
+    def groupings(self, res, tallies):
+        """Blocks that turn out to matter though nothing kept them together. ``tallies(scene)`` gives one tally for each result."""
+        kept, out = {f[0]: f for f in self.found}, []
+        seen = {
+            f[0]: (lambda k, b=f[2].block: _inside(b, kept[k][2].block), tallies(w))
+            for w, f in enumerate(self.found, self.OTHER)
+        }
+        for k, worse in _missed(seen, dict.fromkeys(seen, [r.tally for r in res]), [r.status for r in res]):
+            _, words, s, chance = kept[k]
+            rates, before = {res[j].name: seen[k][1][j].rate() for j in worse}, {res[j].name: res[j].rate for j in worse}
+            out.append(Grouping(k, words, rates, before, chance, s.kind == "labels"))
+        return out
 
 
 def _is_many(data):
@@ -617,21 +657,10 @@ def check_analysis(
             "the same thing out from another one? List every column that carries it in no_effect="
         )
 
-    flat = plant.without_effect(data, scr, rng)
-    options = _candidates(flat, scr, cols, plant.form, strata, rng)
-    found = sorted((o for o in options if o[3] <= 0.01), key=lambda o: o[3])[:5]
-    where = dict(plant=plant, seed=(seed,))
-    scenes = [Scene(scr, data, **where), Scene(scr, plant.nothing_to_find(data, scr, rng, flat), **where)]
-    scenes += [Scene(f[2], plant.nothing_to_find(data, f[2], rng, flat), **where) for f in found]
-    REAL, NULL, OTHER = range(3)
-    blocks = scr.n_blocks < scr.n
-    if blocks:
-        shake = O.Shake(flat, plant, scr, rng, raw=data)
-        if plant.kind in ("flip", "recode"):  # words lose more than that when an effect is taken out of them
-            scenes[NULL] = Scene(scr, shake, shake.middle, **where)
-        LOW = len(scenes)
-        scenes += [Scene(scr, shake, amount, **where) for amount in (*shake.span, shake.middle)]
-    lab = _Lab(calls, scenes, workers, cost)
+    stage = _Stage(data, scr, plant, cols, strata, rng, seed)
+    flat, options, found, blocks = stage.flat, stage.options, stage.found, stage.blocks
+    REAL, NULL, LOW = stage.REAL, stage.NULL, stage.LOW
+    lab = _Lab(calls, stage.scenes, workers, cost)
     share = 2 + blocks + 0.5 * len(found) + 1.5 * bool(sensitivity)
     if runs is None:
         runs = int(np.clip(0.9 * seconds * lab.workers / max(cost, 1e-6) / share, 100, 2000))
@@ -657,15 +686,7 @@ def check_analysis(
         if blocks:
             for r, lo, hi in zip(res, lab.pvalues(half, LOW).T, lab.pvalues(half, LOW + 1).T):
                 r.low, r.high = _tally(lo), _tally(hi)
-        kept = {f[0]: f for f in found}
-        seen = {
-            f[0]: (lambda k, b=f[2].block: _inside(b, kept[k][2].block), [_tally(c) for c in lab.pvalues(half, w).T])
-            for w, f in enumerate(found, OTHER)
-        }
-        for k, worse in _missed(seen, dict.fromkeys(seen, [r.tally for r in res]), [r.status for r in res]):
-            _, words, s, chance = kept[k]
-            rates, before = {labels[j]: seen[k][1][j].rate() for j in worse}, {labels[j]: res[j].rate for j in worse}
-            rep.groupings.append(Grouping(k, words, rates, before, chance, s.kind == "labels"))
+        rep.groupings = stage.groupings(res, lambda w: [_tally(c) for c in lab.pvalues(half, w).T])
         if sensitivity and scr.log10_count() >= math.log10(20) and time.time() - t0 < 4 * seconds:
             few = int(np.clip(runs // 5, 50, 400))
             # The table with its effect taken out has slightly too little difference between blocks, so use the best guess.

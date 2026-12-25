@@ -124,7 +124,7 @@ def taken(data, key, idx):
 
 
 def with_columns(data, new, order=None):
-    """A private copy with some columns replaced, and then the rows put in ``order``."""
+    """A private copy with some columns replaced or added, and then the rows put in ``order``."""
     if hasattr(data, "columns"):
         out = data.copy()
         for k, v in new.items():
@@ -133,7 +133,7 @@ def with_columns(data, new, order=None):
             out = out.iloc[order]
             out.index = data.index
         return out
-    out = {k: np.array(new.get(k, v)) for k, v in data.items()}
+    out = {k: np.array(v) for k, v in {**data, **new}.items()}
     return out if order is None else {k: v[order] for k, v in out.items()}
 
 
