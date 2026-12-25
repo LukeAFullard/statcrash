@@ -1,5 +1,7 @@
 import json
 import math
+import signal
+import time
 
 import numpy as np
 import pytest
@@ -8,7 +10,7 @@ from scipy import stats as st
 
 import statcrash as sc
 from statcrash.adapt import NoPValue, extract_p, infer_design
-from statcrash.engine import (LIMITS, Runner, Tally, clopper_pearson, evidence_above, evidence_below, run_batch)
+from statcrash.engine import (LIMITS, CallTimeout, Runner, Tally, _watched, clopper_pearson, evidence_above, evidence_below, run_batch)
 from statcrash.hunt import covers
 
 FAST = {"sims": 6000, "workers": 1, "seed": 1}
@@ -278,12 +280,32 @@ def test_clopper_pearson_matches_scipy():
         assert clopper_pearson(k, n, 0.99) == pytest.approx((ci.low, ci.high), abs=1e-6)
 
 
-def test_slow_functions_are_stopped():
+@pytest.mark.parametrize("system", ["with signals", "without, such as Windows"])
+def test_slow_functions_are_stopped(system, monkeypatch):
+    if system != "with signals":
+        monkeypatch.delattr(signal, "SIGALRM", raising=False)
+
     def stuck(x):
         while True:
             pass
     t = run_batch(stuck, lambda rng: (rng.normal(size=5),), 0, 10, limit=0.2)
-    assert t.failed == 3 and "no answer" in t.error
+    assert t.failed == 3 and "no answer after 0.2 s" in t.error
+
+
+def test_a_time_limit_never_strikes_too_late():
+    """Work that ends just when its time is up is either stopped or left alone. Nothing may go off afterwards."""
+    stopped = 0
+    for i in range(120):
+        end = time.perf_counter() + 0.01 + (i % 12) * 1e-3  # Python lets the other thread in every 5 ms
+        try:
+            with _watched(0.01):
+                while time.perf_counter() < end:
+                    pass
+        except CallTimeout:
+            stopped += 1
+        for _ in range(200):  # a late strike would hit here
+            sum(range(100))
+    assert 0 < stopped < 120
 
 
 def test_covers_groups_ties_and_mirrors_sizes():

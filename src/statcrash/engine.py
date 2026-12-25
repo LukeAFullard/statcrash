@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import contextlib
+import ctypes
 import math
 import multiprocessing as mp
 import os
@@ -105,10 +106,46 @@ class CallTimeout(Exception):
 
 
 @contextlib.contextmanager
-def _time_limit(seconds):
-    usable = hasattr(signal, "SIGALRM") and threading.current_thread() is threading.main_thread()
-    if not usable or not seconds:
+def _watched(seconds):
+    """A time limit without signals, for Windows and for threads: a second thread raises CallTimeout in this one."""
+    class Stopped(CallTimeout):
+        def __str__(self):
+            return f"no answer after {seconds} s"
+
+    raise_in = ctypes.pythonapi.PyThreadState_SetAsyncExc
+    me, lock, state = ctypes.c_ulong(threading.get_ident()), threading.Lock(), {"over": False, "sent": False}
+
+    def stop():
+        with lock:
+            if not state["over"]:
+                state["sent"] = True
+                raise_in(me, ctypes.py_object(Stopped))
+
+    watch = threading.Timer(seconds, stop)
+    watch.daemon = True
+    watch.start()
+    arrived = False
+    try:
         yield
+    except Stopped:
+        arrived = True
+        raise
+    finally:
+        with lock:
+            state["over"] = True
+            if state["sent"] and not arrived:  # sent at the very last moment: take it back
+                raise_in(me, None)
+        watch.cancel()
+
+
+@contextlib.contextmanager
+def _time_limit(seconds):
+    if not seconds:
+        yield
+        return
+    if not hasattr(signal, "SIGALRM") or threading.current_thread() is not threading.main_thread():
+        with _watched(seconds):
+            yield
         return
 
     def boom(*_):
