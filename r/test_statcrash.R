@@ -1,0 +1,81 @@
+# Checks of the R side: Rscript r/test_statcrash.R   (run it in the main folder of the repository)
+source("r/statcrash.R")
+said <- function(code) tryCatch({ force(code); "" }, error = function(e) conditionMessage(e))
+set.seed(1)
+k <- 24
+wards <- data.frame(
+  ward = rep(seq_len(k), each = 8L),
+  day = rep(as.Date("2020-01-15") + 31 * 0:7, k),
+  arm = factor(rep(sample(rep(c("usual", "new"), k / 2)), each = 8), levels = c("usual", "new")),
+  size = factor(sample(c("small", "middle", "large"), 8 * k, TRUE), levels = c("small", "middle", "large"), ordered = TRUE),
+  note = sample(c("a", NA), 8 * k, TRUE)
+)
+wards$y <- 10 + rep(rnorm(k), each = 8) + rnorm(8 * k)
+wards$well <- wards$y > 10
+
+# What goes to Python and comes back is the same table.
+back <- .back(.send(wards), wards)
+stopifnot(identical(back$arm, wards$arm), identical(back$size, wards$size), identical(back$day, wards$day), identical(back$note, wards$note),
+          identical(back$well, wards$well), all.equal(back$y, wards$y), all(back$ward == wards$ward))
+
+# p-values are read from tests and models, and never guessed.
+near <- function(a, b) stopifnot(isTRUE(all.equal(a, b)))
+fit <- lm(y ~ arm + day, wards)
+near(p_value(t.test(y ~ arm, wards)), t.test(y ~ arm, wards)$p.value)
+near(p_value(fit, "arm", wards), summary(fit)$coefficients["armnew", 4])
+near(p_value(anova(lm(y ~ day, wards), fit), "arm", wards), anova(lm(y ~ day, wards), fit)[2, "Pr(>F)"])
+near(p_value(aov(y ~ arm + size, wards), "size", wards), summary(aov(y ~ arm + size, wards))[[1]][2, "Pr(>F)"])
+near(p_value(glm(well ~ arm + day, binomial, wards), "arm", wards), summary(glm(well ~ arm + day, binomial, wards))$coefficients["armnew", 4])
+stopifnot(grepl("several p-values", said(p_value(lm(y ~ size, wards), "size", wards))), grepl("no p-value", said(p_value("text"))))
+
+# A whole analysis: rows treated as separate evidence give false alarms, ward means do not.
+rows <- function(d) lm(y ~ arm, data = d)
+means <- function(d) { stopifnot(is.factor(d$arm), inherits(d$day, "Date")); t.test(y ~ arm, data = aggregate(y ~ ward + arm, d, mean)) }
+r <- check_analysis(list(rows = rows, means = means), wards, "arm", "ward", outcome = "y", runs = 600, sensitivity = FALSE)
+print(r)
+stopifnot(r$results[[1]]$status != "sound", r$results[[2]]$status == "sound", identical(r$sound, "means"))
+
+# The same seed gives the same answer, however many processes are used, also when the analysis uses random numbers itself.
+shuffled <- function(d) { s <- replicate(19, abs(diff(tapply(sample(d$y), d$arm, mean)))); mean(c(s, 0) >= abs(diff(tapply(d$y, d$arm, mean))) - 1e-12) + 0.01 }
+before <- .Random.seed
+one <- check_analysis(shuffled, wards, "arm", "ward", outcome = "y", runs = 100, sensitivity = FALSE, workers = 1)
+two <- check_analysis(shuffled, wards, "arm", "ward", outcome = "y", runs = 100, sensitivity = FALSE, workers = 2)
+stopifnot(identical(one$results[[1]]$rate, two$results[[1]]$rate), identical(before, .Random.seed))
+
+# Dates, yes/no results and many tables.
+late <- function(d) t.test(y ~ late, data = transform(d, late = day > as.Date("2020-05-01")))
+trend <- check_analysis(late, wards, "day", outcome = "y", runs = 100, sensitivity = FALSE)
+well <- check_analysis(function(d) fisher.test(d$arm, d$well), wards, "arm", "ward", outcome = "well", runs = 100, sensitivity = FALSE)
+stopifnot(well$plant$kind == "flip")
+sites <- do.call(rbind, lapply(c("north", "south", "east"), function(s) transform(wards, site = s, y = sample(y))))
+many <- check_analysis(means, sites, "arm", "ward", by = "site", outcome = "y", runs = 60, sensitivity = FALSE)
+apart <- check_analysis(means, split(sites, sites$site), "arm", "ward", outcome = "y", runs = 60, sensitivity = FALSE)
+stopifnot(nrow(tables(many)) == 3, setequal(tables(many)$table, c("north", "south", "east")), nrow(tables(apart)) == 3)
+
+# Mistakes are explained.
+stopifnot(grepl("no column called", said(check_analysis(rows, wards, "drug", "ward"))),
+          grepl("object 'nothing' not found", said(check_analysis(function(d) nothing, wards, "arm", "ward", outcome = "y"))))
+
+# Mixed models, when the packages are there.
+if (requireNamespace("lmerTest", quietly = TRUE)) {
+  plain <- function(d) lme4::lmer(y ~ arm + (1 | ward), data = d)
+  tested <- function(d) lmerTest::lmer(y ~ arm + (1 | ward), data = d)
+  compared <- function(d) anova(lme4::lmer(y ~ 1 + (1 | ward), d, REML = FALSE), lme4::lmer(y ~ arm + (1 | ward), d, REML = FALSE))
+  near(p_value(tested(wards), "arm", wards), summary(tested(wards))$coefficients["armnew", "Pr(>|t|)"])
+  near(p_value(compared(wards), "arm", wards), compared(wards)[2, "Pr(>Chisq)"])
+  stopifnot(grepl("lme4 gives none", said(p_value(plain(wards), "arm", wards))))
+  mixed <- check_analysis(tested, wards, "arm", "ward", outcome = "y", runs = 200, sensitivity = FALSE)
+  print(mixed)
+  stopifnot(mixed$results[[1]]$status != "false alarms", mixed$results[[1]]$tally$failed == 0)
+}
+if (requireNamespace("nlme", quietly = TRUE)) {
+  fit <- nlme::lme(y ~ arm, random = ~ 1 | ward, data = wards)
+  near(p_value(fit, "arm", wards), summary(fit)$tTable["armnew", "p-value"])
+}
+
+# A single test.
+good <- crash_test(function(x, y) wilcox.test(x, y, exact = FALSE), "two-sample", sims = 3000, witness = FALSE, name = "wilcox.test")
+print(good)
+bad <- crash_test(function(x, y) t.test(x, y)$p.value / 3, "two-sample", sims = 3000, witness = FALSE)
+stopifnot(good$ok, !bad$ok)
+cat("all checks of the R side passed\n")

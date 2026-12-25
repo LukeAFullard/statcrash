@@ -1,0 +1,82 @@
+# Use it from R
+
+Your analysis stays an ordinary R function. statcrash itself runs in Python, and R talks to it through the package
+[reticulate](https://rstudio.github.io/reticulate/).
+
+## Set up, once
+
+1. In R, install reticulate from CRAN. Take a recent version: this was tested with 1.48. Version 1.35, which
+   comes with some Linux systems, is too old for the current numpy.
+
+   ```r
+   install.packages("reticulate")
+   ```
+
+2. Install statcrash and pandas in a Python environment, as described in the [README](../README.md#install).
+3. Get the file [`r/statcrash.R`](../r/statcrash.R) from this repository.
+
+## Check your analysis
+
+```r
+reticulate::use_python("path/to/python")      # the Python that has statcrash
+source("statcrash.R")
+
+pupils <- read.csv("examples/classes.csv")    # columns: classroom, method, score
+
+every_pupil <- function(d) t.test(score ~ method, data = d)
+
+class_averages <- function(d) {
+  t.test(score ~ method, data = aggregate(score ~ classroom + method, d, mean))
+}
+
+check_analysis(
+  list("every pupil" = every_pupil, "class averages" = class_averages),
+  pupils,
+  no_effect = "method",
+  keep_together = "classroom"
+)
+```
+
+```text
+RESULT: 1 of 2 analyses is sound on this table: 'class averages'.
+
+  Analysis         Verdict     False alarms          Its p-value   Fair p-value   Notices 80% of the time
+  every pupil      NOT SOUND   40% (21% to 47%)      0.005         0.233          -
+  class averages   sound       4.8% (4.4% to 4.8%)   0.218         0.227          a rise of 8.08 (0.67 SD)
+
+WHAT TO DO
+  - Use 'class averages': p = 0.218.
+  - Do not rely on the p-value of 'every pupil'.
+  - Choose one analysis and stay with it. Running both and reporting the smallest p-value gives 40% false
+    alarms.
+```
+
+The report and all options are the same as in Python, so [the guide](check-your-analysis.md) applies. Options are written the R way: `by = "school"`,
+`runs = 500`, `sensitivity = FALSE`.
+
+Your function may return:
+
+- a test, such as `t.test()`, `wilcox.test()` or `fisher.test()`;
+- a fitted model: `lm`, `glm`, `aov`, `lme`, or `lmer` with the package lmerTest loaded. The p-value of the column in `no_effect` is picked out;
+- a comparison of two models with `anova()`;
+- a p-value.
+
+If more than one p-value could be meant, it stops and asks you to return the right one.
+
+With many tables, `tables(report)` gives a data frame with one line for each.
+
+## Check a test
+
+```r
+crash_test(function(x, y) wilcox.test(x, y, exact = FALSE), "two-sample")
+```
+
+[Check a test](check-a-test.md) explains the result.
+
+## Good to know
+
+- **Use the arguments of your function.** Work with `d`, not with the table outside the function, or shuffling has no effect.
+- **Factors, their order, dates and missing values** arrive in your function as they were in your table.
+- **RStudio and Windows use one processor core.** Elsewhere it uses up to eight. In RStudio you can still get them all by running your script
+  with `Rscript`.
+- **Random numbers.** If your analysis uses them, the same `seed =` still gives the same report. Your own random numbers go on as if nothing had happened.

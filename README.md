@@ -12,6 +12,8 @@ is 20% or 40%, and nothing in the output tells you. statcrash measures it.
 | "I analysed my data. Can I trust the result?" | `check_analysis` | [Check your analysis](docs/check-your-analysis.md) |
 | "I wrote, or want to use, a statistical test. Is it reliable?" | `crash_test` | [Check a test](docs/check-a-test.md) |
 
+Do you work in R? [It checks R functions and models too](docs/use-from-r.md).
+
 ## Install
 
 ```bash

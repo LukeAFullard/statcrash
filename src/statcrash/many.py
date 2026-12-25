@@ -98,6 +98,8 @@ class ManyReport:
     def __str__(self):
         return self.text()
 
+    __repr__ = __str__  # so that notebooks and R show the report too
+
     def to_dict(self):
         from .report import many_dict
 
@@ -362,17 +364,20 @@ def check_many(
         near = [r.near for r in ready if r.near]
         if near and together([v[2] for v in near]) <= 0.01 and np.mean([v[1] for v in near]) > 0:
             rep.neighbours = near[0][0], float(np.mean([v[1] for v in near]))
+        blocks = {k: {o[0]: o[2].block for o in options[k]} for k in suspects}
+
+        def inside(f):  # in every table that has both
+            return lambda k: all(A._inside(b, blocks[k][i]) for i, b in blocks[f].items() if i in blocks[k])
+
+        seen, before = {}, {}
         for k in suspects:
             here = [o[0] for o in options[k]]
-            got, rates, before = lab.each(half, [place[k, i] for i in here]), {}, {}
-            for j, r in enumerate(res):
-                t, b = pooled(got, j), pooled([null[i] for i in here], j)
-                if A._worse(t, b, r.status):
-                    rates[r.name], before[r.name] = t.rate(), b.rate()
-            if rates:
-                kind = options[k][0][2].kind
-                rep.groupings.append(A.Grouping(k, options[k][0][1], rates, before, alike[k], kind == "labels"))
-        rep.groupings.sort(key=lambda g: -max(g.rates.values()))
+            got = lab.each(half, [place[k, i] for i in here])
+            seen[k] = inside(k), [pooled(got, j) for j in range(len(res))]
+            before[k] = [pooled([null[i] for i in here], j) for j in range(len(res))]
+        for k, worse in A._missed(seen, before, [r.status for r in res]):
+            rates, was = ({labels[j]: t[k][j].rate() for j in worse} for t in ({k: seen[k][1]}, before))
+            rep.groupings.append(A.Grouping(k, options[k][0][1], rates, was, alike[k], options[k][0][2].kind == "labels"))
         _find_odd(rep, ready, lab, [place[OWN, i] for i in everyone], amounts[2], rng)
         rep.tables, rep.shuffles = _fair_for_each(lab, ready, labels, [place[REAL, i] for i in everyone], t0, seconds)
         if few and time.time() - t0 < 4 * seconds:

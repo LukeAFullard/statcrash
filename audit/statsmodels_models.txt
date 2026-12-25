@@ -1,0 +1,87 @@
+===== epilepsy
+
+RESULT: 1 of 4 analyses is sound on this table: 'one total per patient, logs'.
+
+  Analysis                              Verdict     False alarms          Its p-value   Fair p-value   Notices 80% of the time
+  Poisson regression, visits separate   NOT SOUND   64% (64% to 86%)      0.001         0.410          -
+  GEE, as documented                    unclear     8.2% (8.2% to 12%)    0.372         0.409          -
+  GEE, bias-reduced                     unclear     5.7% (5.7% to 8.8%)   0.428         0.402          -
+  one total per patient, logs           sound       4.6% (4.6% to 5.7%)   0.026         0.024          a rise of 145%
+
+WHAT TO DO
+  - Use 'one total per patient, logs': p = 0.026.
+  - Do not rely on the p-values of 'Poisson regression, visits separate', 'GEE, as documented' and 'GEE,
+    bias-reduced'.
+  - Choose one analysis and stay with it. Running all 4 and reporting the smallest p-value gives 65% false
+    alarms.
+
+WHAT THE COLUMNS MEAN
+  False alarms: how often it reports p <= 0.05 when there is nothing to find. About 5% is right. In brackets:
+    the range for tables like this one, because 59 blocks show only roughly how much one subject differs from
+    the next.
+  Fair p-value: the share of shuffled copies that look at least as striking as your table.
+  Notices 80% of the time: the smallest real change in y it would usually find, in rows where trt is
+    'progabide'. Given for sound analyses only.
+
+WHAT WAS DONE
+  Shuffled trt 2,000 times, in a table of 236 rows, and ran everything again each time.
+  What moved: blocks with the same subject (59: 28 'placebo', 31 'progabide'); over 100,000 arrangements.
+  What was measured: y. Time: 202 s.
+
+
+--- the same without saying that visits belong to patients
+
+RESULT: not settled yet. Rows with the same subject are alike: are they separate evidence?
+
+  Analysis                              Verdict     False alarms         Its p-value   Fair p-value
+  Poisson regression, visits separate   NOT SOUND   49% (43% to 56%)     0.001         0.247
+  GEE, as documented                    unclear     11% (7.1% to 15%)    0.372         0.439
+  GEE, bias-reduced                     unclear     9.0% (5.7% to 13%)   0.428         0.471
+  one total per patient, logs           sound       7.2% (4.3% to 11%)   0.026         0.027
+
+WHAT TO DO
+  - Ask yourself: is every row with the same subject separate evidence? They resemble each other and share one
+    value of trt, but were shuffled separately. If they belong together, 'Poisson regression, visits separate'
+    gives 61% false alarms, not 49%. Then run this again with keep_together='subject'.
+  - The same question applies to base (70% false alarms).
+  - Choose one analysis and stay with it. Running all 4 and reporting the smallest p-value gives 54% false
+    alarms.
+
+WHAT THE COLUMNS MEAN
+  False alarms: how often it reports p <= 0.05 when there is nothing to find. About 5% is right.
+  Fair p-value: the share of shuffled copies that look at least as striking as your table.
+
+WHAT WAS DONE
+  Shuffled trt 400 times, in a table of 236 rows, and ran everything again each time.
+  What moved: single rows (236: 112 'placebo', 124 'progabide'); over 100,000 arrangements.
+  What was measured: y. Time: 52 s.
+
+
+===== pigs
+
+RESULT: 2 of 3 analyses are sound on this table: 'mixed model, a level and a growth rate' and 'one growth rate
+  per pig'.
+
+  Analysis                                 Verdict     False alarms          Its p-value   Fair p-value
+  mixed model, a level for each pig        NOT SOUND   42% (42% to 47%)      0.537         0.804
+  mixed model, a level and a growth rate   sound       5.7% (5.7% to 8.3%)   0.813         0.815
+  one growth rate per pig                  sound       5.3% (5.3% to 7.7%)   0.818         0.817
+
+WHAT TO DO
+  - Use 'mixed model, a level and a growth rate': p = 0.813.
+  - Do not rely on the p-value of 'mixed model, a level for each pig'.
+  - Choose one analysis and stay with it. Running all 3 and reporting the smallest p-value gives 42% false
+    alarms.
+
+WHAT THE COLUMNS MEAN
+  False alarms: how often it reports p <= 0.05 when there is nothing to find. About 5% is right. In brackets:
+    the range for tables like this one, because 72 blocks show only roughly how much one Pig differs from the
+    next.
+  Fair p-value: the share of shuffled copies that look at least as striking as your table.
+
+WHAT WAS DONE
+  Shuffled copper 600 times, in a table of 861 rows, and ran everything again each time.
+  What moved: blocks with the same Pig (72: 23 0.0, 25 0.35, 24 1.75); over 100,000 arrangements.
+  What was measured: Weight. Time: 282 s.
+
+

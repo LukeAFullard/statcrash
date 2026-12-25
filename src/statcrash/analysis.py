@@ -119,7 +119,7 @@ class AnalysisReport:
 
         return analysis_text(self)
 
-    __str__ = text
+    __str__ = __repr__ = text  # notebooks and R show the report too
 
     def to_dict(self):
         from .report import analysis_dict
@@ -344,7 +344,9 @@ def _candidates(data, scramble, no_effect, form, within, rng, most=999):
     if main is not None and "year" not in options:
         options["year"] = (T.codes(main)[0], "whole years")
     out, seen = [], []
-    for k, (c, words) in options.items():
+    # Of columns that make the same blocks, the first gives its name. Names and whole numbers go before measurements.
+    measured = {k for k in options if k in T.names(data) and _fractions(T.column(data, k))}
+    for k, (c, words) in sorted(options.items(), key=lambda o: o[0] in measured):
         g = T.codes(c[first])[0]
         groups = len(np.unique(g))
         nested = np.array_equal(g[unit], T.codes(c[rows])[0]) or T.same_partition(
@@ -358,7 +360,28 @@ def _candidates(data, scramble, no_effect, form, within, rng, most=999):
             continue
         seen.append(g)
         out.append((k, words, s, _alike(value, _cells(s)[first], s.base[first], rng, most)))
+    # Visits of one patient have the same age, so they are alike "by age" too. Such a column counts only if it makes the finer
+    # blocks alike as well. Years, months and days always count.
+    calendar = {*T.date_parts(data), "year"}
+    for i, (k, words, s, chance) in enumerate(out):
+        for j, finer in enumerate(out):
+            if i != j and k not in calendar and max(chance, finer[3]) <= 0.01 and _inside(seen[j], seen[i]):
+                inner, at = T.codes(seen[j])[0], np.unique(T.codes(seen[j])[0], return_index=True)[1]
+                means = np.stack([np.bincount(inner, v) / np.bincount(inner) for v in value.T], axis=1)
+                chance = max(chance, _alike(means, seen[i][at], np.zeros(len(at), int), rng, most))
+        out[i] = k, words, s, chance
     return out
+
+
+def _fractions(a):
+    """Is this a measured quantity, with values such as 1.7, and so not the name of anything?"""
+    return a.dtype.kind == "f" and bool(np.any(a[np.isfinite(a)] % 1))
+
+
+def _inside(fine, coarse):
+    """Does every block of ``fine`` lie in one block of ``coarse``, with fewer blocks in ``coarse``?"""
+    pairs = len(np.unique(np.stack([fine, coarse]), axis=1).T)
+    return pairs == len(np.unique(fine)) > len(np.unique(coarse))
 
 
 def _neighbours(data, scramble, form, rng, most=999):
@@ -441,6 +464,22 @@ def _worse(whole, before, status):
     """Do false alarms clearly become more frequent when other blocks are kept whole?"""
     more = max(whole.rate(i) / max(before.rate(i), lim) for i, lim in enumerate(LIMITS))
     return whole.fail_evidence() >= SURE and more > (1.0 if status == "sound" else 1.5)
+
+
+def _missed(options, before, status):
+    """Which options turn out to matter, and for which analyses: [(name, analyses)] in the order in which to ask about them.
+
+    ``options`` holds {name: (is it inside another option?, tallies)}. Visits belong to a patient before they belong to a
+    clinic, so finer blocks come first, and are named even when only the coarser ones make a big difference.
+    """
+    bad = {k: [j for j, t in enumerate(ts) if _worse(t, before[k][j], status[j])] for k, (_, ts) in options.items()}
+    for k in [k for k, js in bad.items() if js]:
+        for f, (inside, ts) in options.items():
+            if f != k and inside(k) and not bad[f]:
+                bad[f] = [j for j in bad[k] if ts[j].fail_evidence() >= SURE and ts[j].rate() > before[f][j].rate()]
+    bad = {k: js for k, js in bad.items() if js}
+    depth = {k: sum(f != k and options[f][0](k) for f in bad) for k in bad}
+    return [(k, bad[k]) for k in sorted(bad, key=lambda k: (depth[k], -max(options[k][1][j].rate() for j in bad[k])))]
 
 
 def _prepare(analysis, get, no_effect):
@@ -618,16 +657,15 @@ def check_analysis(
         if blocks:
             for r, lo, hi in zip(res, lab.pvalues(half, LOW).T, lab.pvalues(half, LOW + 1).T):
                 r.low, r.high = _tally(lo), _tally(hi)
-        for w, (k, words, s, chance) in enumerate(found, OTHER):
-            t = [_tally(c) for c in lab.pvalues(half, w).T]
-            worse = []
-            for j, r in enumerate(res):
-                if _worse(t[j], r.tally, r.status):
-                    worse.append(j)
-            if worse:
-                rates, before = {labels[j]: t[j].rate() for j in worse}, {labels[j]: res[j].rate for j in worse}
-                rep.groupings.append(Grouping(k, words, rates, before, chance, s.kind == "labels"))
-        rep.groupings.sort(key=lambda g: -max(g.rates.values()))
+        kept = {f[0]: f for f in found}
+        seen = {
+            f[0]: (lambda k, b=f[2].block: _inside(b, kept[k][2].block), [_tally(c) for c in lab.pvalues(half, w).T])
+            for w, f in enumerate(found, OTHER)
+        }
+        for k, worse in _missed(seen, dict.fromkeys(seen, [r.tally for r in res]), [r.status for r in res]):
+            _, words, s, chance = kept[k]
+            rates, before = {labels[j]: seen[k][1][j].rate() for j in worse}, {labels[j]: res[j].rate for j in worse}
+            rep.groupings.append(Grouping(k, words, rates, before, chance, s.kind == "labels"))
         if sensitivity and scr.log10_count() >= math.log10(20) and time.time() - t0 < 4 * seconds:
             few = int(np.clip(runs // 5, 50, 400))
             # The table with its effect taken out has slightly too little difference between blocks, so use the best guess.

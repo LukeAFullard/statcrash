@@ -112,7 +112,7 @@ class Report:
         from .report import to_text
         return to_text(self)
 
-    __str__ = text
+    __str__ = __repr__ = text  # notebooks and R show the report too
 
     def to_dict(self):
         from .report import to_dict

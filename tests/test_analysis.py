@@ -507,3 +507,28 @@ def test_the_report_starts_with_the_answer_and_then_says_what_to_do():
     assert lines[0].startswith("RESULT: NOT SOUND") and lines.index("WHAT TO DO") < 8
     assert "Report its fair p-value" in r.text() and "reduce each site to one value" in " ".join(r.text().split())
     assert r.to_dict()["advice"] and max(map(len, lines)) <= 125
+
+
+def test_visits_belong_to_the_patient_first():
+    """Age is the same at every visit, and patients share clinics. The question to ask first is about patients."""
+    rng = np.random.default_rng(3)
+    k, n = 36, 5
+    who = np.repeat(np.arange(k), n)
+    d = pd.DataFrame({"age": rng.integers(20, 32, k)[who], "weight": (50.3 + 1.1 * rng.permutation(k))[who], "clinic": who // 3,
+                      "patient": [f"P{i}" for i in who], "treat": np.where(rng.permutation(np.arange(k) % 2)[who] > 0, "a", "b")})
+    d["y"] = np.round(rng.normal(size=k)[who] + rng.normal(size=k * n), 3)
+    r = sc.check_analysis(lambda d: st.ttest_ind(d.y[d.treat == "a"], d.y[d.treat == "b"]).pvalue, d, "treat", outcome="y", runs=300,
+                          sensitivity=False)
+    assert [g.by for g in r.groupings][:1] == ["patient"] and "keep_together='patient'" in r.text()
+    assert "age" not in [g.by for g in r.groupings] and "weight" not in r.looked_at
+
+
+def test_the_whole_school_is_asked_about_when_only_it_matters():
+    rng = np.random.default_rng(1)
+    school, room = np.repeat(np.arange(24), 12), np.repeat(np.arange(72), 4)
+    d = pd.DataFrame({"room": room, "school": school, "treat": np.where(rng.permutation(np.arange(24) % 2)[school] > 0, "a", "b"),
+                      "y": rng.normal(size=24)[school] + rng.normal(size=288)})
+    f = lambda d: st.ttest_ind(d.y[d.treat == "a"], d.y[d.treat == "b"]).pvalue  # noqa: E731
+    asked = [g.by for g in sc.check_analysis(f, d, "treat", outcome="y", runs=300, sensitivity=False).groupings]
+    assert asked == ["room", "school"]
+    assert [g.by for g in sc.check_analysis(f, d, "treat", "room", outcome="y", runs=300, sensitivity=False).groupings] == ["school"]

@@ -14,7 +14,9 @@ A *block* is a set of rows that stay together: a class, a clinic, a year.
    your table still allows, makes tables with each, and reruns the analysis on them. That gives the range in brackets. An analysis is called sound only if it holds
    up at both ends, and is accused only if it fails at both.
 4. **Look for missed blocks.** Every other column, and the years, months and days of the date, are searched for rows that resemble each
-   other more than chance allows. If keeping them together raises the false-alarm rate, you get a warning.
+   other more than chance allows. If keeping them together raises the false-alarm rate, you get a warning. The smallest blocks come first: visits belong to
+   a patient before patients belong to a clinic. A column such as age, which only looks important because it is the same at every visit of a patient,
+   is left out.
 5. **Plant known changes.** Changes of different sizes are added to shuffled tables to find the smallest one that is noticed 80% of the time.
    A value such as `<0.5` stays there until the change lifts it above the limit.
 

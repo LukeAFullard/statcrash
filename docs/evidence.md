@@ -74,6 +74,24 @@ One record at a time, about two in three verdicts on the row-by-row analyses wer
 39 records are left after allowing for 166. Many of these records cover the same years in the same region, so they are not fully separate
 evidence. The check took 8 minutes on four cores.
 
+### It tells suitable models from unsuitable ones in a well-known package
+
+[statsmodels](https://www.statsmodels.org) is one of the main statistics packages for Python. Its models do what they should. But several fit the same data, and
+nothing in the output says which one suits repeated measurements. `audit/statsmodels_models.py` checks models from its documentation on the data used there.
+
+| Data and question | Model | False alarms | Verdict |
+|---|---|---|---|
+| Epilepsy trial, 59 patients with 4 visits: does the drug work? | Poisson regression, visits separate | **64%** | not sound |
+| | GEE, [as documented](https://www.statsmodels.org/stable/gee.html) | 8.2% | unclear |
+| | GEE with `cov_type="bias_reduced"` | 5.7% | unclear |
+| | One total per patient | 4.6% | sound |
+| 72 pigs weighed weekly: does copper change growth? | Mixed model, a level for each pig | **42%** | not sound |
+| | The same with a growth rate for each pig (`re_formula="~Time"`) | 5.7% | sound |
+| | One growth rate per pig | 5.3% | sound |
+
+The [mixed-model page](https://www.statsmodels.org/stable/mixed_linear.html) models growth only. The question about copper was added here. The same Poisson regression
+in R, on the same trial (`MASS::epil`), gives 63%.
+
 ## `crash_test`
 
 Every number here is reproduced by a script in `validation/` or `audit/`.
