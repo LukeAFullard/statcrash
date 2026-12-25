@@ -49,7 +49,7 @@ def main(argv=None):
         print(r.text())
         reps = {fn: r}
     if a.json:
-        with open(a.json, "w") as f:
+        with open(a.json, "w", encoding="utf-8") as f:
             json.dump({k: r.to_dict() for k, r in reps.items()}, f, indent=1, default=float)
     return 0 if all(r.ok for r in reps.values()) else 1
 

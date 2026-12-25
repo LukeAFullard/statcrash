@@ -1,5 +1,7 @@
-# Checks of the R side: Rscript r/test_statcrash.R   (run it in the main folder of the repository)
-source("r/statcrash.R")
+# Checks of the R side. They run with R CMD check, or with Rscript once the package is installed.
+library(statcrash)
+.send <- statcrash:::.send
+.back <- statcrash:::.back
 said <- function(code) tryCatch({ force(code); "" }, error = function(e) conditionMessage(e))
 set.seed(1)
 k <- 24

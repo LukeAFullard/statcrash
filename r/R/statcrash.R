@@ -1,24 +1,18 @@
-# statcrash from R.
-#
-#   source("statcrash.R")
-#   check_analysis(function(d) t.test(score ~ method, data = d), pupils, no_effect = "method", keep_together = "classroom")
-#   crash_test(function(x, y) wilcox.test(x, y), "two-sample")
-#
-# It needs the R package reticulate and a Python with statcrash and pandas. If that is not the Python that reticulate finds by
-# itself, run reticulate::use_python("path/to/python") or use_virtualenv("name") first.
-#
-# An analysis is any R function that takes a data frame and returns a p-value, a test such as t.test(), or a fitted model.
+# The analysis is an R function, and the work is done in Python by the code in inst/python. This file connects the two.
 
 .sc <- new.env()
 
+.onLoad <- function(libname, pkgname) {
+  reticulate::py_require(c("numpy", "pandas"), python_version = ">=3.10") # fetched by reticulate unless you chose a Python yourself
+}
+
 .statcrash <- function() {
   if (is.null(.sc$py)) {
-    if (!requireNamespace("reticulate", quietly = TRUE)) stop('install.packages("reticulate") first', call. = FALSE)
-    for (m in c("statcrash", "pandas")) if (!reticulate::py_module_available(m)) {
-      stop("the Python that reticulate uses (", reticulate::py_config()$python, ") has no ", m,
-           ". Install it there, or choose another with reticulate::use_python()", call. = FALSE)
+    for (m in c("numpy", "pandas")) if (!reticulate::py_module_available(m)) {
+      stop("the Python that reticulate uses (", reticulate::py_config()$python, ") has no ", m, ". Install it with ",
+           'reticulate::py_install("', m, '"), or start R again without choosing a Python yourself', call. = FALSE)
     }
-    .sc$py <- reticulate::import("statcrash")
+    .sc$py <- reticulate::import_from_path("statcrash", system.file("python", package = "statcrash", mustWork = TRUE))
     .sc$random <- reticulate::import("numpy")$random
   }
   .sc$py
@@ -63,7 +57,7 @@ p_value <- function(result, about = NULL, data = NULL) {
   rownames(data) <- NULL
   gone <- names(data)[vapply(data, function(v) !is.numeric(v) && anyNA(v), logical(1))]
   out <- reticulate::r_to_py(data)
-  for (k in gone) reticulate::py_set_item(out, k, lapply(data[[k]], function(x) if (is.na(x)) NULL else x))
+  if (length(gone)) out <- do.call(out$assign, lapply(data[gone], function(v) lapply(v, function(x) if (is.na(x)) NULL else x)))
   out
 }
 

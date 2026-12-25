@@ -134,7 +134,8 @@ def test_every_row_can_carry_its_own_block_and_several_columns_can_split():
 def test_allowing_for_many_tables():
     p = np.array([0.001, 0.04, 0.03, np.nan, 0.5])
     assert np.allclose(M.allowing_for_many(p), [0.004, 0.16 / 3, 0.16 / 3, np.nan, 0.5], equal_nan=True)
-    assert np.allclose(M.allowing_for_many(p[[0, 1, 2, 4]]), st.false_discovery_control(p[[0, 1, 2, 4]]))
+    if hasattr(st, "false_discovery_control"):  # scipy 1.11 or later
+        assert np.allclose(M.allowing_for_many(p[[0, 1, 2, 4]]), st.false_discovery_control(p[[0, 1, 2, 4]]))
     assert M.together([0.05, 0.2, 0.01]) == pytest.approx(st.combine_pvalues([0.05, 0.2, 0.01]).pvalue)
     assert M.together([1e-3] * 400) >= 0 and M.together([1.0, 1.0]) == 1.0
 

@@ -1,0 +1,37 @@
+# All tests on Linux, with the oldest and the newest versions of Python, numpy, scipy and pandas.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 5 * *" # once a month, to notice when a new version of another package breaks something
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: oldest versions, python: "3.10", pins: "numpy==1.24.0 scipy==1.10.0 pandas==1.5.3" }
+          - { name: newest versions, python: "3.14", pins: "" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install ".[dev]" ${{ matrix.pins }}
+      - run: ruff check --select E9,F src tests
+      - run: python -m pytest -q -n auto --durations=5 tests

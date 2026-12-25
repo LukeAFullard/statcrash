@@ -1,0 +1,4 @@
+^\.Rcheck$
+^.*\.tar\.gz$
+^update\.py$
+__pycache__

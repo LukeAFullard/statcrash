@@ -16,13 +16,29 @@ Do you work in R? [It checks R functions and models too](docs/use-from-r.md).
 
 ## Install
 
+**Python** 3.10 or newer:
+
 ```bash
-git clone https://github.com/LukeAFullard/statcrash
-cd statcrash
-pip install .
+pip install "statcrash[examples] @ git+https://github.com/LukeAFullard/statcrash"
 ```
 
-You need Python 3.10 or newer. statcrash itself needs only numpy. The examples also use pandas and scipy.
+`[examples]` adds pandas and scipy, which the examples use. statcrash itself needs only numpy.
+
+**R** 4.1 or newer. You do not need Python: it is fetched for you.
+
+```r
+install.packages("remotes")
+remotes::install_github("LukeAFullard/statcrash", subdir = "r")
+```
+
+This repository is private for now, so both commands need access to it: `git` signed in to GitHub, and for R also a
+[GitHub token](https://usethis.r-lib.org/articles/git-credentials.html).
+
+It runs on Linux, Mac and Windows. To try the examples below, also download this repository, because they read files from its `examples` folder:
+
+```bash
+git clone https://github.com/LukeAFullard/statcrash
+```
 
 ## Check your analysis
 

@@ -5,20 +5,37 @@ build-backend = "hatchling.build"
 [project]
 name = "statcrash"
 version = "0.1.0"
-description = "Crash tests for statistical methods: finds realistic data where a p-value or interval misleads"
+description = "Checks whether your statistics cry wolf: how often an analysis or a test finds something when nothing is there"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "LukeAFullard" }]
+keywords = ["statistics", "p-value", "false positives", "permutation test", "pseudoreplication"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering",
+]
 dependencies = ["numpy>=1.24"]
 
 [project.optional-dependencies]
-dev = ["pytest", "scipy", "pandas", "ruff"]
+examples = ["pandas>=1.5", "scipy>=1.10"]
+dev = ["pytest", "pytest-xdist", "scipy>=1.10", "pandas>=1.5", "ruff"]
+
+[project.urls]
+Repository = "https://github.com/LukeAFullard/statcrash"
 
 [project.scripts]
 statcrash = "statcrash.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/statcrash"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "examples", "docs"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

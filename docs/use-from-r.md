@@ -1,27 +1,25 @@
 # Use it from R
 
-Your analysis stays an ordinary R function. statcrash itself runs in Python, and R talks to it through the package
-[reticulate](https://rstudio.github.io/reticulate/).
+Your analysis stays an ordinary R function. The work is done in Python, but you do not need to know or install it.
 
-## Set up, once
+## Install
 
-1. In R, install reticulate from CRAN. Take a recent version: this was tested with 1.48. Version 1.35, which
-   comes with some Linux systems, is too old for the current numpy.
+```r
+install.packages("remotes")
+remotes::install_github("LukeAFullard/statcrash", subdir = "r")
+```
 
-   ```r
-   install.packages("reticulate")
-   ```
+If you have downloaded the repository, this does the same: `remotes::install_local("statcrash/r")`.
 
-2. Install statcrash and pandas in a Python environment, as described in the [README](../README.md#install).
-3. Get the file [`r/statcrash.R`](../r/statcrash.R) from this repository.
+The first check fetches Python with numpy and pandas. That takes a minute or less, needs the internet, and happens once. It is kept apart from any Python
+you already have.
 
 ## Check your analysis
 
 ```r
-reticulate::use_python("path/to/python")      # the Python that has statcrash
-source("statcrash.R")
+library(statcrash)
 
-pupils <- read.csv("examples/classes.csv")    # columns: classroom, method, score
+pupils <- read.csv(system.file("extdata", "classes.csv", package = "statcrash"))    # classroom, method, score
 
 every_pupil <- function(d) t.test(score ~ method, data = d)
 
@@ -51,7 +49,7 @@ WHAT TO DO
     alarms.
 ```
 
-The report and all options are the same as in Python, so [the guide](check-your-analysis.md) applies. Options are written the R way: `by = "school"`,
+The report and all options are the same as in Python, so [the guide](check-your-analysis.md) applies. `?check_analysis` lists the options. Options are written the R way: `by = "school"`,
 `runs = 500`, `sensitivity = FALSE`.
 
 Your function may return:
@@ -77,6 +75,7 @@ crash_test(function(x, y) wilcox.test(x, y, exact = FALSE), "two-sample")
 
 - **Use the arguments of your function.** Work with `d`, not with the table outside the function, or shuffling has no effect.
 - **Factors, their order, dates and missing values** arrive in your function as they were in your table.
+- **Your own Python.** To use it, call `reticulate::use_python()` before the first check. It needs numpy and pandas.
 - **RStudio and Windows use one processor core.** Elsewhere it uses up to eight. In RStudio you can still get them all by running your script
   with `Rscript`.
 - **Random numbers.** If your analysis uses them, the same `seed =` still gives the same report. Your own random numbers go on as if nothing had happened.
