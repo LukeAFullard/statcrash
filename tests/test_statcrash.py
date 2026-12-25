@@ -294,18 +294,24 @@ def test_slow_functions_are_stopped(system, monkeypatch):
 
 def test_a_time_limit_never_strikes_too_late():
     """Work that ends just when its time is up is either stopped or left alone. Nothing may go off afterwards."""
-    stopped = 0
-    for i in range(120):
-        end = time.perf_counter() + 0.01 + (i % 12) * 1e-3  # Python lets the other thread in every 5 ms
+    def work(seconds):
+        end = time.perf_counter() + seconds
+        while time.perf_counter() < end:
+            pass
+
+    def is_stopped(seconds):
         try:
-            with _watched(0.01):
-                while time.perf_counter() < end:
-                    pass
+            with _watched(0.02):
+                work(seconds)
         except CallTimeout:
-            stopped += 1
-        for _ in range(200):  # a late strike would hit here
-            sum(range(100))
-    assert 0 < stopped < 120
+            return True
+        work(0.002)  # a late strike would hit here
+        return False
+
+    assert is_stopped(20) and not is_stopped(0)
+    for i in range(60):
+        is_stopped(0.02 + i * 0.001)
+    work(0.2)
 
 
 def test_covers_groups_ties_and_mirrors_sizes():

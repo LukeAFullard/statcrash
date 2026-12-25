@@ -3,7 +3,7 @@ name: tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, easier-install]
   pull_request:
   workflow_dispatch:
   schedule:

@@ -3,11 +3,13 @@ from __future__ import annotations
 
 import contextlib
 import ctypes
+import functools
 import math
 import multiprocessing as mp
 import os
 import signal
 import threading
+import time
 import warnings
 from dataclasses import dataclass, field
 
@@ -105,37 +107,74 @@ class CallTimeout(Exception):
     pass
 
 
+@functools.lru_cache(maxsize=None)
+def _stopped(seconds):
+    """Another thread can only raise a class here, not an object with a message, so every limit gets a class."""
+    return type("Stopped", (CallTimeout,), {"__str__": lambda self: f"no answer after {seconds} s"})
+
+
+class _Job:
+    def __init__(self, seconds):
+        self.thread, self.end, self.error = ctypes.c_ulong(threading.get_ident()), time.monotonic() + seconds, _stopped(seconds)
+        self.over = self.sending = self.sent = False
+
+
+class _Watch:
+    """One thread that looks every 0.05 s whether a call is late, and raises CallTimeout in the thread that waits for it."""
+
+    def __init__(self):
+        self.jobs = set()
+
+    def look(self):
+        while True:
+            time.sleep(0.05 if self.jobs else 0.2)
+            for job in tuple(self.jobs):
+                if time.monotonic() > job.end:
+                    self.jobs.discard(job)
+                    job.sending = True  # before looking at "over": see _watched
+                    if not job.over:
+                        _raise_in(job.thread, ctypes.py_object(job.error))
+                    job.sent = True
+
+
+_raise_in = ctypes.pythonapi.PyThreadState_SetAsyncExc
+_WATCHES = {}  # one for each process, because threads do not survive a fork
+
+
+def _watch():
+    pid = os.getpid()
+    if pid not in _WATCHES:
+        new = _Watch()
+        if _WATCHES.setdefault(pid, new) is new:  # only one thread wins
+            threading.Thread(target=new.look, daemon=True, name="statcrash time limit").start()
+    return _WATCHES[pid]
+
+
 @contextlib.contextmanager
 def _watched(seconds):
-    """A time limit without signals, for Windows and for threads: a second thread raises CallTimeout in this one."""
-    class Stopped(CallTimeout):
-        def __str__(self):
-            return f"no answer after {seconds} s"
+    """A time limit without signals, for Windows and for threads.
 
-    raise_in = ctypes.pythonapi.PyThreadState_SetAsyncExc
-    me, lock, state = ctypes.c_ulong(threading.get_ident()), threading.Lock(), {"over": False, "sent": False}
+    What runs inside must be a call. Python 3.12 and 3.13 can let the error of a loop pass by the handlers of the function that
+    holds the loop, but not by those of its callers.
 
-    def stop():
-        with lock:
-            if not state["over"]:
-                state["sent"] = True
-                raise_in(me, ctypes.py_object(Stopped))
-
-    watch = threading.Timer(seconds, stop)
-    watch.daemon = True
-    watch.start()
-    arrived = False
+    There are no locks here, nor Python's own helpers that use them, such as Event: a lock can stay locked when the error arrives
+    while it is taken. Instead each side first says what it does and then looks at the other. Either the watch sees that the call
+    is over, or this thread sees that the error is on its way and takes it back.
+    """
+    jobs, job, arrived = _watch().jobs, _Job(seconds), False
+    jobs.add(job)
     try:
         yield
-    except Stopped:
+    except job.error:
         arrived = True
         raise
     finally:
-        with lock:
-            state["over"] = True
-            if state["sent"] and not arrived:  # sent at the very last moment: take it back
-                raise_in(me, None)
-        watch.cancel()
+        job.over = True
+        jobs.discard(job)
+        if job.sending and not arrived:
+            while not job.sent:
+                time.sleep(0)
+            _raise_in(job.thread, None)
 
 
 @contextlib.contextmanager
