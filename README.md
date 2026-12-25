@@ -116,7 +116,7 @@ full report.
 
 - [How it works](docs/how-it-works.md)
 - [The evidence that it works](docs/evidence.md): 0 of 262 sound analyses were accused, and 0 of 84 bad ones were called sound
-- Folders: `src` is the package, `examples` holds the example data, `validation` and `audit` hold the scripts and results behind the evidence,
+- Folders: `src` is the Python package, `r` is the R package (after a change in `src`, run `python r/update.py`), `examples` holds the example data, `validation` and `audit` hold the scripts and results behind the evidence,
   `page` is the results page, and `drafts` holds an unposted report for SciPy
 
 MIT licence.
