@@ -50,7 +50,9 @@ _HEDGE = (r"(?:(?P<least>more than|greater than|over|at least|upwards of|in exce
 _PLAIN = _HEDGE.replace("?P<least>", "?:").replace("?P<most>", "?:").replace("?P<near>", "?:").replace("?P<about>", "?:")
 _FUTURE = (r"\b(?:will|would|could|might|should|expect(?:s|ed|ation|ations)?|forecasts?|project(?:ed|ion|ions)|predict(?:s|ed|ion|ions)?|target|outlook|"
            r"by 20[3-9]\d|next (?:year|month|quarter|decade|week|spring|summer|autumn|winter)|coming (?:year|month|decade)s?|set to|on track to|likely to|"
-           r"due to (?:rise|fall|increase))\b")
+           r"due to (?:rise|fall|increase)|must|poised to|on course (?:to|for)|plan(?:s|ned|ning)? to|intend(?:s|ed)? to|aim(?:s|ed)? to|pledged? to|promised? to)\b|"
+          r"(?<!continued )(?<!continue )(?<!continues )(?<!began )(?<!started )(?<!voted )(?<!decided )\bto (?:fall|rise|increase|grow|drop|decline|shrink|"
+          r"climb|jump|double|halve|decrease)\b(?=.*(?:\d|\b(?:next|year|half|third)\b))")
 _CONDITION = r"\b(?:if|unless|except|excluding|apart from|outside|not counting|leaving out|among the|one of the)\b"
 _NO = r"\b(?:not|never|hasn't|haven't|didn't|isn't|wasn't|no|nor|false|denied|neither)\b"
 
@@ -208,6 +210,16 @@ class _Text:
         s = re.sub(rf"\b({_words(MORE, FEWER)}) (?:a|per) (?:year|month)\b", r"\1", s)  # "50 more a month than in 2019"
         half = rf"(?:a|one|two|three)[ -](?:{'|'.join(PARTS)})s?"
         s = re.sub(rf"\bfrom ({half}) to ({half})\b", lambda m: f"from {_part(m[1])} to {_part(m[2])}", s)
+        # "better than expected" is about a forecast, not about the series
+        s = re.sub(r"(?:, )?\b(?:(?:[a-z]+ly )?(?:more|less|better|worse|faster|slower|lower|higher|bigger|smaller|weaker|stronger|larger)[- ]than[- ](?:had been )?"
+                   r"(?:expected|forecast|predicted|feared|anticipated)\b(?! (?:to|by|in)\b))", " ", s)
+        s = re.sub(rf"\b(since|from|and|until|between|on|to|in|by) \d{{1,2}}(?:st|nd|rd|th)? (?:of )?(?={_MONTH})", r"\1 ", s)  # "since 1 January"
+        s = re.sub(rf"\bby (?:early |mid[- ]|late |the end of )?(?=(?:{_DATE}),? (?:[a-z]+ ){{1,4}}had\b)", "in ", s)  # "by late November it had dropped"
+        s = re.sub(rf"\b(?:early|mid|late)[- ](?={_MONTH})", "", s)
+        s = re.sub(rf"\b(?:below|from|than|since|on) (?:its|the|their) (?:peak|high|low|record)(?: (?:recorded|reached|seen|set|hit))? (?:in|of) (?={_MONTH} {_YEAR})", "since ", s)
+        s = re.sub(r"\bthan (?:it|they|that) (?:was|were|is|did|does|had|cost|stood)(?: at)? (?=last year|a year|\d+ (?:years|months) ago|twelve months ago)", "than ", s)
+        s = re.sub(r"\b(?:in|over|during) the year(?= *[,.]| *$)", "in a year", s)
+        s = re.sub(r"\bjump-start\w*|\bcut-price\b|\bstep up\b", " ", s)
         s = re.sub(rf"\blast quarter of (?={_YEAR})", "fourth quarter of ", s)
         s = re.sub(r"\b(more than|less than|fewer than|over|under|almost|nearly|just under|just over|at least|up to|only|just) about (?=\d)", r"\1 ", s)
         s = re.sub(rf"^([^:]*\b(?:in|for) (?:{_WHEN})): (?=(?:about )?{_N})", r"\1 was ", s)  # "Unemployment in June: 4.2%"
@@ -327,7 +339,7 @@ def read_claim(text):
             if any(a < y and x < b for x, y, _ in good):
                 continue
             try:
-                good.append((a, b, _read(body[a:b].strip(_EDGE))))
+                good.append((a, b, _read(re.sub(r"^(?:but|and|while|although|though|whereas|as)\b ", "", body[a:b].strip(_EDGE), flags=re.I))))
             except NotUnderstood:
                 pass
     if len(good) == 1:
@@ -376,7 +388,7 @@ def _silent(p):
     """May this part be left out? Not if it holds a number, a record, a denial or a condition."""
     s = p.lower()
     return not (re.search(r"\d|\bper ?cent\b", s) or re.search(rf"\b(?:{_words(MOST, LEAST, STEEP, GENTLE, PARTS, FOLDS)}|record|halved)s?\b", s) or re.search(_NO, s)
-                or re.search(_CONDITION, s) or re.search(_FUTURE, s) or re.search(r"\b(?:adjust\w+|real terms|per (?:person|head|capita)|only|so far|peak\w*)\b", s)
+                or re.search(_CONDITION, s) or re.search(_FUTURE, s) or re.search(r"\b(?:adjust\w+|real terms|per (?:person|head|capita)|only|so far|peak\w*|where|ago|earlier|previous)\b", s)
                 or re.search(rf"\b(?:{_MONTH}|(?:last|this|next) (?:year|month|quarter|decade))\b", re.sub(r"\bmay\b", "", s)))
 
 
@@ -393,7 +405,7 @@ def _read(text):
     m = re.search(r"(?:\b(?:twice|half)|times|%) (?:as |more )?(?:fast|slow|quick|rapid)\w*|\b(?:more|less) (?:slow|quick|rapid)ly", t.s)
     if m:
         raise NotUnderstood(f"{m[0].strip('% ')!r} compares two speeds. Give one change, such as 'up 3% a year since 2010'")
-    m = re.search(r"\b(?:above|below|over|under|than|beat|with|to) (?:the |its |their |a )?(?:[\w-]+ ){0,3}(?:averages?|mean|median|norms?|normal|usual|targets?|trend|forecasts?|expect\w+)\b", t.s)
+    m = re.search(r"\b(?:above|below|over|under|than|beat|with|to) (?:the |its |their |a |an )?(?:[\w-]+ ){0,3}(?:averages?|mean|median|norms?|normal|usual|targets?|trend|forecasts?|expect\w+)\b(?! (?:[a-z]+ ){0,2}(?:of|at) )", t.s)
     if m:
         raise NotUnderstood(f"this compares with something else ({m[0]!r}), and a claim about one series over time is all I can check")
     m = re.search(r"\b(?:almost|nearly|close to|near|approaching|just short of|not quite|just (?:above|below|over|under)) (?:at |the |an? |its |their |new )*"
@@ -403,6 +415,20 @@ def _read(text):
     m = re.search(rf"\b(?:{_COUNT}|{'|'.join(o for o in ORDINALS if o != 'first')}|\d+(?:st|nd|rd|th))[- ](?:of the )?(?:{_COUNT} )?(?:{_words(MOST, LEAST, STEEP, GENTLE)})\b(?! than)", t.s)
     if m and not re.search(r" (?:more|less|fewer|most|least)$", m[0]):
         raise NotUnderstood(f"I can check who is first, not a group or a place further down such as {m[0]!r}")
+    m = re.search(r"\brecord (?:highs|lows)\b|\bfrom (?:an? |its |their |the )?(?:record|all-time)\b|\bthe record for\b|\bnear[- ]record\b", t.s)
+    if m:
+        raise NotUnderstood(f"I cannot tell what {m[0]!r} says here. Write 'a record high in 2002', or 'the highest since 2002'")
+    m = re.search(rf"\blast (?:[a-z]+ ){{0,2}}(?:{_words(UP_NOUNS, DOWN_NOUNS)}) was\b|\brevised\b|\b(?:so far|(?:year|month)[- ]to[- ]date)\b|"
+                  rf"\b(?:first|last|final|opening) (?:{_COUNT}|few|half) ?(?:years|months|weeks|quarters|days)? (?:of|in) (?!{_DATE}\b(?=.*\bto\b))", t.s)
+    if m:
+        raise NotUnderstood(f"I cannot turn {m[0].strip()!r} into a date or a change. Write, for example, 'since January 2026'")
+    m = re.search(rf"\b(?:{_words(UP, DOWN)}|hit|hits|reached)\b.*\b(?:after|as|while|when|following)\b(?! <).*\b(?:record|{_words(MOST, LEAST)})\b", t.s)
+    if m and not re.search(rf"\bas (?:the |a |an )?(?:record|{_words(MOST, LEAST)})\b", t.s):
+        raise NotUnderstood("the record seems to belong to something else in this sentence. Give one claim at a time")
+    m = re.search(rf"\b(?:average annual|annual average|average yearly|annuali[sz]ed|average annuali[sz]ed) (?:[a-z]+ ){{0,3}}?(?:{_words(UP_NOUNS, DOWN_NOUNS)}|rate|return)s?(?: [a-z]+){{0,3}}? (?:of|at|was|by) "
+                  rf"(?:just |only )?(?:{_PLAIN})?{_NUMBER}(?:%| points)", t.s)
+    if m:  # "average annual growth of 0.8% over the past decade" is a rate
+        t.s = t.s[: m.start()] + re.sub(r"\b(?:average annual|annual average|average yearly|average annuali[sz]ed|annuali[sz]ed) ", "", m[0]) + " a year" + t.s[m.end():]
     m = re.search(r"\bpeak(?:ed|s|ing)?\b", t.s)
     if m:
         raise NotUnderstood(f"what does {m[0]!r} say here? Write 'a record high in 2002', or 'was 900 in 2002'")
@@ -685,6 +711,7 @@ def _records(t, c):
         t.s = t.s[: m.start()] + " | " + t.s[m.end() + (one.end() if one else 0):]
         return
     m = (re.search(rf"\b(?:{_words(UP, DOWN)})(?: [a-z]+ly)? (?:by )?(?P<cut>(?:an? |the )?(?:new )?record)(?P<noun>)(?: (?:amounts?|margin|rate|pace|numbers?)\b| (?=(?:{_PLAIN})?{_N}))", t.s)
+         or re.search(rf"\b(?:{_words(UP, DOWN)}) (?P<cut>at (?:an? |its |their )?record (?:pace|rate|speed))(?P<noun>)\b", t.s)
          or re.search(rf"\b(?P<cut>(?:an? |the )?(?:new )?record) (?:(?:annual|yearly|monthly|quarterly) |{_N}(?:~[\d.]+~)?%? )*(?P<noun>{nouns})\b", t.s))
     if m:  # "rose by a record 12%", "a record fall"
         c.kind, c.of, c.word = "record", "change", m["cut"].strip()
@@ -703,6 +730,9 @@ def _records(t, c):
         n = re.search(rf"(\d+|{_W})-(year|month|quarter|decade)", m[0])
         if n:
             c.back = _back(_count(n[1]), n[2])
+        c.same_month = any(x.role == "in" and x.said.startswith("for ") and x.when.year is None for x in map(t.at, re.findall(r"<[a-z]>", t.s)))  # "for November"
+        if n:
+            pass
         elif not re.search(r"<", t.s) or not any(x.role in ("start", "window", "first") for x in map(t.at, re.findall(r"<[a-z]>", t.s))):
             c.start = "first"
         return
@@ -761,6 +791,8 @@ def _runs(t, c):
         what = m["what"]
         if what:
             c.direction, c.word = (1 if what in UP_NOUNS else -1), what
+        if m["span"] == "year" and re.match(r"[ |]*-(?:on|over)-year", t.s[m.start():]):
+            raise NotUnderstood("is this a run of years, or of months that are compared with a year before? Write 'for 11 years in a row' or 'for 11 months in a row'")
         if c.run < 2:
             raise NotUnderstood("a run needs at least two years")
         return
@@ -899,7 +931,7 @@ def _level(t, c):
     """It was 12.3 in 2020; 20% of adults smoke; more than half of all homes."""
     part = rf"(?:a |an |one )?(?P<k>(?:two|three|four)[ -])?(?P<p>{'|'.join(PARTS)})s?(?= of\b)"
     before = t.s
-    m = (t.take(rf"\b(?:{_IS}) {_SMALL}(?:{_HEDGE})?{_SMALL}(?:(?P<v>{_NUMBER}%?)|{part})(?! ?(?:-|to|or) ?\d)")
+    m = (t.take(rf"\b(?:{_IS}) {_SMALL}(?:{_HEDGE})?{_SMALL}(?:(?P<v>{_NUMBER}%?)|{part})(?! ?(?:-|to|or) ?\d| years? old)")
          or t.take(rf"^ (?:only |just )?(?:{_HEDGE})?(?:(?P<v>{_NUMBER}%)(?= of\b)|{part})")
          or (t.take(rf"^ (?:\| ?|it was )*(?:{_HEDGE})?(?P<v>{_NUMBER}%?) ?[|. ]*$") if c.start is None and c.back is None else None))
     if not m:
