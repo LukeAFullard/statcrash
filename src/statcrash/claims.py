@@ -7,33 +7,36 @@ from __future__ import annotations
 
 import math
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
 from . import table as T
-from .reading import MONTHS, Claim, NotUnderstood, When, _when, read_claim
+from .reading import MONTHS, Claim, NotUnderstood, Stretch, When, _when, read_claim
 
 #: Series without any lasting change: from values that jump about a fixed level (0) to ones that wander off (1) and even keep going for a while.
 KINDS = {"steady": (0.0, 0.3, 0.6, 0.8, 0.9), "wandering": (0.0, 0.3, 0.5, 0.7, 0.85), "noisy": (0.3, 0.5, 0.7, 0.85)}
 RARE, COMMON = 0.05, 0.2
 EXAMPLES = ('Claims that I can read: "up 30% since 2015", "fell from 12 to 9 between 2010 and 2020", "has doubled in the last ten years", '
-            '"the highest since 2008", "has not risen since 1998", "the fifth rise in a row", "12.3 in 2020".')
+            '"up 2% a year since 2010", "the highest since 2008", "the biggest fall since 2008", "the first rise in three years", '
+            '"has not risen since 1998", "the fifth rise in a row", "12.3 in 2020".')
+PER = {"year": 1, "quarter": 4, "month": 12}  # steps in a year
 
 
 # --------------------------------------------------------------------------- the series
 @dataclass
 class Series:
-    """One value per year or month. Gaps are nan."""
+    """One value per year, quarter or month. Gaps are nan."""
 
     name: str
-    step: str  # "year" or "month"
-    first: int  # the first year, or 12 * year + month - 1
+    step: str  # "year", "quarter" or "month"
+    first: int  # the first year, or 4 * year + quarter - 1, or 12 * year + month - 1
     y: np.ndarray
     how: str = "mean"
     many: bool = False  # were several values put together for each year?
     partial: tuple | None = None  # (year, months it has, value so far) of an unfinished last year
     every: int = 1  # 12 when only one month of each year is kept
+    roll: int = 1  # 3 when each value covers the three months up to this one
 
     def at(self, k):
         i, r = divmod(k - self.first, self.every)
@@ -41,12 +44,22 @@ class Series:
 
     def label(self, i):
         k = self.first + i * self.every
-        return str(k) if self.step == "year" else f"{MONTHS[k % 12].capitalize()[:3]} {k // 12}"
+        if self.step == "year":
+            return str(k)
+        if self.step == "quarter":
+            return f"Q{k % 4 + 1} {k // 4}"
+        month = f"{MONTHS[k % 12].capitalize()[:3]} {k // 12}"
+        return month if self.roll == 1 else f"year to {month}" if self.roll == 12 else f"{MONTHS[(k - self.roll + 1) % 12].capitalize()[:3]}-{month}"
 
     @property
     def word(self):
         """What one step is called: every July of a monthly series is a year apart."""
-        return "month" if self.step == "month" and self.every == 1 else "year"
+        return "year" if self.every == PER[self.step] else "quarter" if self.every == 3 else self.step
+
+    @property
+    def in_year(self):
+        """How many steps make a year."""
+        return PER[self.step] / self.every
 
     @property
     def last(self):
@@ -206,18 +219,45 @@ def _monthly(name, years, months, v, how):
     return Series(name, "month", first, y, how, len(v[ok]) > np.isfinite(y).sum())
 
 
-def _season(y, first):
-    """What each month usually adds, from the distance to the average of the year around it."""
-    n = len(y)
-    if n < 36:
+def _quarterly(name, years, months, v, how):
+    """Quarters from a table with one row for each quarter, or from whole quarters of months."""
+    ok = np.isfinite(v) & (months > 0)
+    kinds = set(months[ok].tolist())
+    if len(kinds) < 3:
+        return None
+    first, y = _grid_of(4 * years[ok] + (months[ok] - 1) // 3, v[ok], how)
+    if len(kinds) > 4:
+        month = np.unique(12 * years[ok] + months[ok] - 1)
+        have = np.bincount(month // 3 - first, minlength=len(y))
+        y[have < 3] = np.nan
+    good = np.flatnonzero(np.isfinite(y))
+    if not len(good):
+        return None
+    return Series(name, "quarter", first + int(good[0]), y[good[0]: good[-1] + 1], how, len(kinds) > 4)
+
+
+def _rolled(s, k, how):
+    """Every value becomes the total or average of the ``k`` months up to this one."""
+    if len(s.y) < k:
+        return None
+    y = np.lib.stride_tricks.sliding_window_view(s.y, k)
+    y = {"mean": np.mean, "median": np.median, "sum": np.sum}[how](y, axis=1)
+    good = np.flatnonzero(np.isfinite(y))
+    return replace(s, first=s.first + k - 1, y=y[: good[-1] + 1], roll=k) if len(good) else None
+
+
+def _season(y, first, p=12):
+    """What each month or quarter usually adds, from the distance to the average of the year around it."""
+    n, h = len(y), p // 2
+    if n < 3 * p:
         return None
     gap = np.full(n, np.nan)
-    for i in range(6, n - 6):
-        around = np.r_[y[i - 6] / 2, y[i - 5: i + 6], y[i + 6] / 2]
-        gap[i] = y[i] - around.sum() / 12
-    month = (first + np.arange(n)) % 12
+    for i in range(h, n - h):
+        around = np.r_[y[i - h] / 2, y[i - h + 1: i + h], y[i + h] / 2]
+        gap[i] = y[i] - around.sum() / p
+    month = (first + np.arange(n)) % p
     with np.errstate(all="ignore"):
-        s = np.array([np.nanmedian(gap[month == m]) if np.isfinite(gap[month == m]).any() else np.nan for m in range(12)])
+        s = np.array([np.nanmedian(gap[month == m]) if np.isfinite(gap[month == m]).any() else np.nan for m in range(p)])
     return None if np.isnan(s).any() else s - s.mean()
 
 
@@ -384,6 +424,8 @@ class ClaimReport:
     record: dict = field(default_factory=dict)
     adjusted: tuple | None = None  # (name of the other column, change after dividing by it)
     season: float | None = None  # the part of a change between two months that is there every year
+    rate: dict = field(default_factory=dict)  # for "2% a year": the same from first to last, along a line, and simply divided
+    other: list = field(default_factory=list)  # (words, state, change) when the claim does not say what it compares with
     later: list = field(default_factory=list)  # what the table shows after the claim was made
     notes: list = field(default_factory=list)
 
@@ -426,9 +468,10 @@ class ClaimReport:
 
 
 def _key(w, step, last=False):
-    if step == "year":
-        return w.year
-    return 12 * w.year + ((w.month or (12 if last else 1)) - 1)
+    if isinstance(w, Stretch):
+        return w.last * PER[step] + PER[step] - 1
+    month = w.month or (12 if last else 1)
+    return w.year if step == "year" else 4 * w.year + (month - 1) // 3 if step == "quarter" else 12 * w.year + month - 1
 
 
 def check_claim(claim, data, value=None, time=None, *, how="mean", per=None, said=None, seed=0):
@@ -439,8 +482,9 @@ def check_claim(claim, data, value=None, time=None, *, how="mean", per=None, sai
 
     Parameters
     ----------
-    claim : a sentence with one claim, such as "up 30% since 2015", "has halved between 2000 and 2020", "the highest since 2008",
-        "has not risen since 1998" or "the fifth rise in a row". The report says how it was read.
+    claim : a sentence with one claim, such as "up 30% since 2015", "has halved between 2000 and 2020", "up 2% a year since 2010",
+        "the highest since 2008", "the biggest fall on record", "has not risen since 1998" or "the fifth rise in a row". The report says how
+        it was read.
     data : the public series: a table with a column for the time and one for the numbers, a pandas Series, or ``{year: number}``.
     value, time : names of the two columns. Worked out when there is only one candidate.
     how : "mean", "median" or "sum": how several numbers from one year are put together.
@@ -468,30 +512,25 @@ def check_claim(claim, data, value=None, time=None, *, how="mean", per=None, sai
             raise ValueError(f"the table starts after {said}")
         later = None if keep.all() else _yearly(name, years, months, v, how)
         years, months, v = years[keep], months[keep], v[keep]
-    monthly = any(isinstance(w, When) and w.month for w in (c.start, c.end)) or bool(c.back and c.back[1] == "month")
-    s = _monthly(name, years, months, v, how) if monthly else _yearly(name, years, months, v, how)
-    if s is None:
-        s = _yearly(name, years, months, v, how)
-        return ClaimReport(c, s, why="the claim is about months, and the table has none")
-    rep = ClaimReport(c, s)
-    if s.partial and c.end is None and not monthly:
-        rep.notes.append(f"{s.partial[0]} is not finished in this table ({s.partial[1]} of {s.partial[3]} months), so {s.label(len(s.y) - 1)} is the last year "
-                         "used. Comparing an unfinished year with whole ones is a common mistake.")
-    if s.many and not monthly:
-        word = {"mean": "average", "median": "median", "sum": "total"}[how]
-        rep.notes.append(f"Each year is the {word} of its {'months or days' if months.any() else 'rows'} in the table." + (
-            "" if months.any() else " If the rows are different places or groups, keep only those that the claim is about."))
-    if not _places(rep):
-        return rep
-    s = rep.series
-    if c.kind == "level":
-        _level(rep)
-    elif c.kind == "record":
-        _record(rep, seed)
-    elif c.kind == "run":
-        _run(rep, seed)
+    table, options = (name, years, months, v), _options(c)
+    reps = [_check(o, table, how, seed, quick=True) for o, _ in options]
+    order = [RIGHT, NEARLY, WRONG, CANNOT]
+    best = min(range(len(reps)), key=lambda i: order.index(reps[i].number))
+    whole = _whole_rows([o for o, _ in options])  # not what the sentence leaves open, but what the table may be: worth a word, no more
+    fits = [_check(o, table, how, seed, quick=True) for o in whole] if reps[best].number != RIGHT else []
+    if reps[best].number == CANNOT and any(r.number != CANNOT for r in fits):
+        k = min(range(len(fits)), key=lambda i: order.index(fits[i].number))
+        rep, best = _check(whole[k], table, how, seed), 0
+        rep.notes.append(f"This takes each row of the table as {c.end.span} months already, up to the month that is named.")
     else:
-        _changed(rep, seed, (years, months, v, how, monthly))
+        rep = _check(options[best][0], table, how, seed)
+        if any(r.number == RIGHT for r in fits):
+            rep.instead.append(f"It is right if each row of the table already covers {c.end.span} months")
+    rep.other = [(words, r.number, r.values, r.series.label(r.start)) for i, ((_, words), r) in enumerate(zip(options, reps))
+                 if i != best and r.number != CANNOT and r.start is not None and (c.open or best)]
+    if best and not c.open:
+        rep.notes.insert(0, f"It fits if {options[best][1]}, so that is how it was read.")
+    c, s = rep.claim, rep.series
     if per is not None and c.kind in ("change", "flat"):
         _adjust(rep, data, per, value, time, how, raw)
     if later is not None and s.step == "year" and later.last > s.last:
@@ -500,17 +539,118 @@ def check_claim(claim, data, value=None, time=None, *, how="mean", per=None, sai
     return rep
 
 
+def _options(c):
+    """The ways in which a claim can be meant when it leaves something open, the first one first: (claim, words)."""
+    e, out = c.end, [(c, f"the {c.back[1]} before" if c.back else "")]
+    if c.open and c.back and c.back[1] != "year":
+        out.append((replace(c, back=(1, "year")), f"the same {c.back[1]} a year earlier"))
+    if isinstance(e, When) and e.month and e.span == 1 and c.kind == "change" and c.back in ((1, "year"), (12, "month")) and re.search(
+            r"\b(?:year|months),? (?:up )?to\b", c.text, re.I):
+        out.append((replace(c, end=replace(e, span=12), back=(1, "year")), "the twelve months up to that month are compared with the twelve before them"))
+    return out
+
+
+def _whole_rows(claims):
+    """The same claims for a table in which each row covers three or twelve months already."""
+    out = []
+    for c in claims:
+        if isinstance(c.end, When) and c.end.span > 1:
+            back = (3 * c.back[0], "month") if c.back and c.back[1] == "quarter" else c.back
+            start = replace(c.start, span=1) if isinstance(c.start, When) else c.start
+            out.append(replace(c, end=replace(c.end, span=1), start=start, back=back))
+    return out
+
+
+def _grain(c, months):
+    """(year, quarter or month, months in each value): what the claim is about."""
+    dates = [w for w in (c.start, c.end) if isinstance(w, When) and w.month]
+    units = {c.over} | ({c.back[1]} if c.back else set())
+    if dates:
+        spans = {w.span for w in dates}
+        if spans == {3} and all(w.month % 3 == 0 for w in dates) and "month" not in units:
+            return "quarter", 1
+        return "month", max(spans)
+    if "month" in units:
+        return "month", 1
+    if "quarter" in units:
+        return "quarter", 1
+    if c.kind == "run" and c.back and c.back[1] is None:  # "the third rise in a row": one row after another
+        kinds = len(set(months.tolist()) - {0})
+        return ("month" if kinds > 4 else "quarter" if kinds > 2 else "year"), 1
+    return "year", 1
+
+
+def _check(c, table, how, seed, quick=False):
+    """The report for one way to read the claim. ``quick`` stops when it is known whether the number is right."""
+    name, years, months, v = table
+    grain, roll = _grain(c, months)
+    if c.kind == "run" and c.back and c.back[1] is None:
+        c = replace(c, back=(c.run, grain))
+    s = {"year": _yearly, "quarter": _quarterly, "month": _monthly}[grain](name, years, months, v, how)
+    if s is not None and roll > 1:
+        s = _rolled(s, roll, how)
+    if s is None:
+        s = _yearly(name, years, months, v, how)
+        only = set(months[np.isfinite(v)].tolist())
+        dates = [w for w in (c.start, c.end) if isinstance(w, When)]
+        if len(only) == 1 and only != {0} and all(w.month in only for w in dates if w.month) and (not c.back or c.back[1] == "year" or c.back == (12, "month")):
+            c = replace(c, back=(1, "year") if c.back == (12, "month") else c.back,  # one row for each year up to June
+                        start=replace(c.start, month=None, span=1) if isinstance(c.start, When) else c.start,
+                        end=replace(c.end, month=None, span=1, year=c.end.year or s.last) if c.end else None)
+            grain, roll = "year", 1
+        else:
+            return ClaimReport(c, s, why=f"the claim is about {grain}s, and the table has none")
+    rep = ClaimReport(c, s)
+    if s.partial and c.end is None and grain == "year":
+        rep.notes.append(f"{s.partial[0]} is not finished in this table ({s.partial[1]} of {s.partial[3]} months), so {s.label(len(s.y) - 1)} is the last year "
+                         "used. Comparing an unfinished year with whole ones is a common mistake.")
+    word = {"mean": "average", "median": "median", "sum": "total"}[how]
+    if s.many and grain == "year":
+        rep.notes.append(f"Each year is the {word} of its {'months or days' if months.any() else 'rows'} in the table." + (
+            "" if months.any() else " If the rows are different places or groups, keep only those that the claim is about."))
+    elif s.many and grain == "quarter":
+        rep.notes.append(f"Each quarter is the {word} of its three months.")
+    elif roll > 1:
+        rep.notes.append(f"Each value is the {word} of {roll} months, up to the month that is named.")
+    _shares(rep)
+    if not _places(rep):
+        return rep
+    if c.began and s.first / PER[s.step] > c.began + 1 and c.start == "first":
+        rep.notes.append(f"Records began in {c.began} according to the claim, and this table starts in {s.label(0)}.")
+    {"level": lambda: _level(rep), "record": lambda: (_record if c.of == "value" else _record_change)(rep, seed, quick), "run": lambda: _run(rep, seed, quick),
+     "first": lambda: _first(rep, seed, quick)}.get(c.kind, lambda: _changed(rep, seed, (years, months, v, how, grain != "year"), quick))()
+    return rep
+
+
+def _shares(rep):
+    """A table with 0.042 and a claim with 4.2% mean the same."""
+    c, s = rep.claim, rep.series
+    if not (c.percent or c.unit == "points"):
+        return
+    said = [abs(x) for x in ((c.level,) if c.level is not None else c.values or (c.amount,)) if x is not None]
+    top = np.nanmax(np.abs(s.y))
+    if said and top <= 1 and max(said) > 1.5 * top:
+        rep.series = replace(s, y=100 * s.y)
+        rep.notes.append("The table holds shares, so 0.05 is taken as 5%.")
+
+
 def _places(rep):
     """Find the start and the end of the claim in the series."""
     c, s = rep.claim, rep.series
+    per = PER[s.step]
     if c.end is not None:
-        k = _key(c.end, s.step, True)
+        end = c.end
+        if end.year is None:  # "in June": the last June in the table
+            k = _key(replace(end, year=2000), s.step, True) - 2000 * per
+            end = replace(end, year=(s.last - k) // per)
+            rep.record["last"] = True
+        k = _key(end, s.step, True)
         e = s.at(k)
         if e is None or not np.isfinite(s.y[e]):
             inside = s.first <= k <= s.last
             unfinished = s.partial and k == s.partial[0]
-            rep.why = (f"{c.end} is not finished in the table" if unfinished else f"the table has no number for {c.end}" if inside else
-                       f"the table runs from {s.label(0)} to {s.label(len(s.y) - 1)}, and the claim ends in {c.end}")
+            rep.why = (f"{end} is not finished in the table" if unfinished else f"the table has no number for {end}" if inside else
+                       f"the table runs from {s.label(0)} to {s.label(len(s.y) - 1)}, and the claim ends in {end}")
             return False
     else:
         e = len(s.y) - 1
@@ -518,32 +658,47 @@ def _places(rep):
     if c.kind == "level":
         rep.values = (None, float(s.y[e]))
         return True
+    looks_back = c.kind in ("record", "run", "first")
     if c.start == "first":
         b = int(np.flatnonzero(np.isfinite(s.y))[0])
     elif c.start is not None:
-        k = _key(c.start, s.step)
+        start = c.start
+        if isinstance(start, When) and start.year is None:  # "since March": the last one before the end
+            k = _key(replace(start, year=2000), s.step) - 2000 * per
+            start = replace(start, year=(s.first + e - 1 - k) // per)
+        k = _key(start, s.step, c.kind in ("record", "first"))
         b = s.at(k)
-        if b is None and c.kind == "record" and k < s.first:
-            rep.why = f"the table starts in {s.label(0)}, after {c.start}"
+        if b is None and looks_back and k < s.first:
+            rep.why = f"the table starts in {s.label(0)}, after {start}"
             return False
     else:
         n, what = c.back
-        n = n * 12 if what == "year" and s.step == "month" else n
-        b = e - n
-    if b is None or b < 0 or (c.kind not in ("record", "run") and not np.isfinite(s.y[b])):
-        first = c.start if c.start not in (None, "first") else None
+        b = e - round(n * per / PER[what])
+    if b is None or b < 0 or (not looks_back and not np.isfinite(s.y[b])):
+        first = start if c.start not in (None, "first") else None
         rep.why = (f"the table has no number for {first}" if first and s.first <= _key(first, s.step) <= s.last else
                    f"the table starts in {s.label(0)}" + (f", after {first}" if first else f", and {c.back[0]} {c.back[1]}s before {s.label(e)} is earlier"))
         return False
     if b >= e:
         rep.why = f"nothing has happened yet: the table ends in {s.label(e)}"
         return False
-    if s.step == "month" and (e - b) % 12 == 0 and c.kind in ("change", "flat"):  # the same month every year: no season to worry about
-        keep = np.arange(e % 12, len(s.y), 12)
-        rep.series = s = Series(s.name, "month", s.first + int(keep[0]), s.y[keep], s.how, s.many, None, 12)
-        b, e = (b - keep[0]) // 12, (e - keep[0]) // 12
-    rep.start, rep.end, rep.values = int(b), int(e), (float(s.y[b]), float(s.y[e]))
+    if per > 1 and ((e - b) % per == 0 and c.kind in ("change", "flat") or c.same_month):  # the same month every year: no season to worry about
+        _thin(rep, per, b, e)
+    elif s.roll > 1 and (e - b) % s.roll == 0 and c.kind in ("change", "flat"):  # periods that do not overlap
+        _thin(rep, s.roll, b, e)
+    else:
+        rep.start, rep.end = int(b), int(e)
+    s = rep.series
+    rep.values = (float(s.y[rep.start]), float(s.y[rep.end]))
     return True
+
+
+def _thin(rep, every, b, e):
+    """Keep one month of every year, or one of every three months."""
+    s = rep.series
+    keep = np.arange(e % every, len(s.y), every)
+    rep.series = replace(s, first=s.first + int(keep[0]), y=s.y[keep], partial=None, every=every)
+    rep.start, rep.end = max(0, -(-(b - int(keep[0])) // every)), (e - int(keep[0])) // every
 
 
 def _level(rep):
@@ -552,13 +707,13 @@ def _level(rep):
     rep.number = _judge(rep.actual, c.level, c.step, c.bound, loose=0.05)
 
 
-def _changed(rep, seed, raw):
+def _changed(rep, seed, raw, quick=False):
     c, s, b = rep.claim, rep.series, rep.start
     first, last = rep.values
     d = c.direction or (1 if last >= first else -1)
-    unit = c.unit or ("percent" if np.nanmin(s.y) > 0 else "number")
+    unit = c.unit or ("points" if c.percent else "percent" if np.nanmin(s.y) > 0 else "number")
     if c.kind == "flat":
-        _flat(rep, d, unit, seed)
+        _flat(rep, d, unit, seed, quick)
         return
     rep.actual = _amount(first, last, unit, d)
     if unit in ("percent", "times") and first <= 0 or not math.isfinite(rep.actual):
@@ -566,14 +721,19 @@ def _changed(rep, seed, raw):
         rep.why = f"{s.name} was {low[0]:g} in {low[1]}, and a percentage or a multiple of a number that is not above zero means nothing"
         return
     states = []
-    if c.amount is not None:
+    if c.every:
+        states.append(_rate(rep, d, unit))
+    elif c.amount is not None:
         states.append(_judge(rep.actual, c.amount, c.step if unit != "times" else 0.1 * c.amount, c.bound))
+    if c.also:
+        states.append(_judge(_amount(first, last, c.also[1], d), c.also[0], c.also[2], c.bound))
     if c.values:
-        wanted = ((c.values[0], first, c.step), (c.values[1], last, c.level_step if c.values[0] is None else c.step))
-        states += [_judge(x, w, st, loose=0.05) for w, x, st in wanted if w is not None]
-    if not states:
-        states.append(RIGHT if d * (last - first) > 0 else WRONG)
+        wanted = ((c.values[0], first, c.step, None), (c.values[1], last, c.level_step if c.values[0] is None else c.step, c.end_bound))
+        states += [_judge(x, w, st, bound, loose=0.05) for w, x, st, bound in wanted if w is not None]
+    states.append(RIGHT if d * (last - first) > 0 else WRONG)
     rep.number = _worst(states)
+    if quick:
+        return
     if rep.number != RIGHT:
         _what_instead(rep, d, unit, raw)
     if d * (last - first) > 0:
@@ -582,15 +742,38 @@ def _changed(rep, seed, raw):
         _luck(rep, seed, plain)
 
 
+def _rate(rep, d, unit):
+    """A change per year: from the first to the last value, or along a straight line through all of them. Both are in use, so either may fit."""
+    c, s, b, e = rep.claim, rep.series, rep.start, rep.end
+    n, what = c.every
+    steps = n * s.in_year / PER[what]  # steps in "a year" or "a decade"
+    times = (e - b) / steps
+    first, last = rep.values
+    x = np.arange(b, e + 1)
+    good = np.isfinite(s.y[x])
+    if unit == "percent":
+        ends = d * 100 * ((last / first) ** (1 / times) - 1) if last > 0 else math.nan
+        level = np.log(s.y[x][good]) if np.nanmin(s.y[x]) > 0 else None
+        line = d * 100 * (math.exp(np.polyfit(x[good], level, 1)[0] * steps) - 1) if level is not None and good.sum() >= 5 else None
+    else:
+        ends = d * (last - first) / times
+        line = d * float(np.polyfit(x[good], s.y[x][good], 1)[0]) * steps if good.sum() >= 5 else None
+    simple = d * _amount(first, last, unit, 1) / times
+    rep.rate = {"ends": ends, "line": line, "simple": simple, "times": times}
+    rep.actual = ends
+    states = [_judge(v, c.amount, c.step, c.bound) for v in (ends, line) if v is not None]
+    return min(states, key=[RIGHT, NEARLY, WRONG, CANNOT].index)
+
+
 def _without_season(rep):
     """The series without what every year shows, if the claim compares two different months."""
     s = rep.series
-    season = _season(s.y, s.first) if s.word == "month" else None
+    season = _season(s.y, s.first, PER[s.step]) if s.word == s.step != "year" and s.roll == 1 else None
     if season is None:
         return s.y
     k = s.first + np.arange(len(s.y))
-    rep.season = float(season[k[rep.end] % 12] - season[k[rep.start] % 12])
-    return s.y - season[k % 12]
+    rep.season = float(season[k[rep.end] % len(season)] - season[k[rep.start] % len(season)])
+    return s.y - season[k % len(season)]
 
 
 def _what_instead(rep, d, unit, raw):
@@ -606,6 +789,13 @@ def _what_instead(rep, d, unit, raw):
             return all(_judge(x, w, c.step) == RIGHT for x, w in zip((a, z), c.values))
         return False
 
+    if c.every:
+        fit = {k: v is not None and _judge(v, c.amount, c.step, c.bound) == RIGHT for k, v in (("simple", rep.rate["simple"]), ("total", rep.rate["simple"] * rep.rate["times"]))}
+        if fit["total"]:
+            rep.instead.append(f"It is right as the change over the whole time, and not for each {c.every[1] if c.every[0] == 1 else f'{c.every[0]} {c.every[1]}s'}")
+        elif fit["simple"] and unit == "percent":
+            rep.instead.append("It is right if the whole change is simply divided by the years, but percentages build on each other")
+        return
     out = [f"It is right if {text}" for text, a, z in _readings(rep, raw) if fits(a, z)]
     if c.amount is not None:
         if fits(first, last, -d):
@@ -623,7 +813,7 @@ def _what_instead(rep, d, unit, raw):
     if not out:
         if c.end is None and e - 1 > b and np.isfinite(s.y[e - 1]) and fits(first, s.y[e - 1]):
             out.append(f"It was right for {s.label(e - 1)}, but there is a newer number")
-        ok = [i for i in range(e) if 0 < abs(i - b) <= (12 if s.word == "month" else 5) and np.isfinite(s.y[i]) and fits(s.y[i], last)]
+        ok = [i for i in range(e) if 0 < abs(i - b) <= max(5, s.in_year) and np.isfinite(s.y[i]) and fits(s.y[i], last)]
         near = sorted(ok, key=lambda i: abs(i - b))[:3]
         if near:
             out.append(f"It would be right for a start in {' or '.join(s.label(i) for i in sorted(near))}")
@@ -676,11 +866,11 @@ def _other_starts(rep, d, unit, plain=None):
         steps = steps[:-1][np.isfinite(steps[:-1])]
         rep.others, rep.record["usual"] = [], (int(np.sum(steps >= seen * (1 - 1e-9))), len(steps))
         return
-    month = s.word == "month"
-    wide = next((h for h in ((12, 6, 3) if month else (2, 1)) if b - h >= 0 and b + h < e and np.isfinite(y[b - h: b + h + 1]).all()), 0)
+    p = int(s.in_year)
+    wide = next((h for h in ((p, p // 2, p // 4) if p > 1 else (2, 1)) if h and b - h >= 0 and b + h < e and np.isfinite(y[b - h: b + h + 1]).all()), 0)
     near = np.arange(b - wide, b + wide + 1)
     if not wide:  # nothing in between yet: only the years before the start are left to compare with
-        near = np.arange(b - (12 if month else 3), b)
+        near = np.arange(b - max(3, p), b)
     if near[0] >= 0 and np.isfinite(y[near]).all():
         rep.around = float(_amount(y[near].mean(), last, unit, d))
         rep.record["around"] = (s.label(near[0]), s.label(near[-1]))
@@ -754,7 +944,7 @@ def _verdict(rep, p):
     rep.ups_and_downs = "more" if top <= RARE else "unless picked" if p <= RARE else "ordinary" if p > COMMON else "unclear"
 
 
-def _flat(rep, d, unit, seed):
+def _flat(rep, d, unit, seed, quick=False):
     """No rise since 1998: does the series really stand still, and would it if an earlier rise went on?"""
     c, s, b, e = rep.claim, rep.series, rep.start, rep.end
     first, last = rep.values
@@ -769,7 +959,16 @@ def _flat(rep, d, unit, seed):
     still = abs(last - first) if not c.direction else moved
     rep.number = RIGHT if still <= 0.25 * size else NEARLY if still <= size else WRONG
     rep.record.update(slope=slope, direction=d, size=float(size))
+    if c.level is not None:  # "unchanged at 4.2%"
+        if all(_judge(x, c.level, c.step) == RIGHT for x in rep.values):
+            rep.number = RIGHT
+        rep.number = _worst([rep.number, _judge(last, c.level, c.step, c.bound, loose=0.05)])
+    if quick:
+        return
     _other_starts(rep, d, unit)
+    if not rep.others:  # from one step to the next: nothing to say about a stretch
+        rep.start_year = None
+        return
     rep.start_year = None
     ups = [x[2] * d > 0 for x in rep.others if x[0] != s.label(b)]
     near = [d * (last - s.y[i]) for i in range(max(0, b - 3), min(e, b + 4)) if i != b and np.isfinite(s.y[i])]
@@ -787,7 +986,7 @@ def _flat(rep, d, unit, seed):
             _verdict(rep, rep.chance)
 
 
-def _record(rep, seed):
+def _record(rep, seed, quick=False):
     c, s, b, e = rep.claim, rep.series, rep.start, rep.end
     y, last = s.y, rep.values[1]
     if c.start == "first":
@@ -814,7 +1013,7 @@ def _record(rep, seed):
     rep.record.update(direction=d, n=len(window), since=s.label(beaten[-1]) if beaten else None, best=(s.label(best), float(y[best])),
                       rank=1 + int(np.sum(d * window > d * last)), size=float(_steps(y[: e + 1])[0]))
     rep.actual = last
-    if states[0] == RIGHT:
+    if states[0] == RIGHT and not quick:
         def extreme(x):
             w = x[:, begin:e]
             return (x[:, e] >= np.nanmax(w, axis=1)) | (x[:, e] <= np.nanmin(w, axis=1))
@@ -822,7 +1021,104 @@ def _record(rep, seed):
         _sum_up(rep, y[: e + 1], {"two": extreme}, seed)
 
 
-def _run(rep, seed):
+def _record_change(rep, seed, quick=False):
+    """The biggest fall since 2008: the last change against all the changes before it, in numbers and in percent."""
+    c, s, b, e = rep.claim, rep.series, rep.start, rep.end
+    lag = _lag(rep)
+    begin = max(lag, b + 1 if c.start != "first" else b)
+    move, share = _moves(s.y, lag)
+    if e < lag or not np.isfinite(move[e]) or not np.isfinite(move[begin:e]).any():
+        rep.why = "the table has no change to compare it with"
+        return
+    d = c.direction or (1 if move[e] >= 0 else -1)
+    ways = {"number": move, "percent": share} if share is not None else {"number": move}
+    if c.unit in ("percent", "points", "number"):
+        only = "percent" if c.unit == "percent" else "number"
+        ways = {only: ways[only]} if only in ways else ways
+    tops, found = {}, {}
+    for k, m in ways.items():
+        window = d * m[begin:e]
+        mine = d * m[e]
+        tops[k] = bool(mine > 0 and (mine <= np.nanmin(window) if c.gentle else mine >= np.nanmax(window)))
+        i = begin + int(np.nanargmin(window) if c.gentle else np.nanargmax(window))
+        found[k] = {"now": float(m[e]), "best": (s.label(i), float(m[i])), "rank": 1 + int(np.nansum(window < mine if c.gentle else window > mine)), "n": int(np.isfinite(window).sum())}
+    main = next((k for k in tops if tops[k]), "percent" if "percent" in ways and share is not None else next(iter(ways)))
+    states = [RIGHT if any(tops.values()) else WRONG]
+    if c.amount is not None:
+        states.append(_judge(d * (share if c.unit == "percent" and share is not None else move)[e], c.amount, c.step, c.bound))
+    if c.values:
+        ends = zip((s.y[e - lag], s.y[e]), c.values, (None, c.end_bound))
+        states += [_judge(x, w, c.level_step, bound, loose=0.05) for x, w, bound in ends if w is not None]
+    rep.number = _worst(states)
+    rep.actual = found[main]["now"]
+    rep.values = (float(s.y[e - lag]), float(s.y[e]))
+    rep.record.update(direction=d, lag=lag, unit=main, tops=tops, found=found, **{"before": s.label(e - lag)})
+    if states[0] == RIGHT and not quick:
+        def extreme(x):
+            m = x[:, lag:] - x[:, :-lag]
+            now, then = m[:, e - lag], m[:, begin - lag: e - lag]
+            return (now > np.nanmax(then, axis=1)) | (now < np.nanmin(then, axis=1))
+
+        _sum_up(rep, s.y[: e + 1], {"two": extreme}, seed)
+
+
+def _lag(rep):
+    """Steps in "the biggest annual fall": one, unless a table with months is asked for years."""
+    return max(1, round(PER[rep.series.step] / PER[rep.claim.over] / rep.series.every)) if rep.claim.over else 1
+
+
+def _moves(y, lag):
+    """Changes over ``lag`` steps, as numbers and in percent."""
+    move = np.full(len(y), np.nan)
+    move[lag:] = y[lag:] - y[:-lag]
+    share = None
+    if np.nanmin(y) > 0:
+        share = np.full(len(y), np.nan)
+        share[lag:] = 100 * (y[lag:] / y[:-lag] - 1)
+    return move, share
+
+
+def _first(rep, seed, quick=False):
+    """The first rise since 2019, or above 6% for the first time in three years."""
+    c, s, b, e = rep.claim, rep.series, rep.start, rep.end
+    y, d = s.y, c.direction
+    if c.level is not None:
+        near = 0.5 * c.step * (1 + 1e-9)
+        beyond = d * (y - c.level) >= -near
+        begin = b + 1 if c.start != "first" else b
+        states = [RIGHT if beyond[e] and not beyond[begin:e].any() else WRONG]
+        lag = 0
+    else:
+        lag = _lag(rep)
+        move, _ = _moves(y, lag)
+        begin = max(lag, b + 1 if c.start != "first" else b)
+        beyond = d * move > 0
+        if e < lag or not np.isfinite(move[e]) or not np.isfinite(move[begin:e]).any():
+            rep.why = "the table has no change to compare it with"
+            return
+        states = [RIGHT if beyond[e] and not beyond[begin:e].any() else WRONG]
+        rep.values = (float(y[e - lag]), float(y[e]))
+        rep.record["before"] = s.label(e - lag)
+    if c.values:
+        states += [_judge(y[e], c.values[1], c.level_step if c.values[0] is None else c.step, c.end_bound, loose=0.05)] if c.values[1] is not None else []
+        states += [_judge(rep.values[0], c.values[0], c.step, loose=0.05)] if c.values[0] is not None else []
+    if c.amount is not None and lag:
+        states.append(_judge(_amount(*rep.values, c.unit, d), c.amount, c.step, c.bound))
+    rep.number = _worst(states)
+    rep.actual = float(y[e])
+    others = [i for i in range(begin, e) if beyond[i]]
+    earlier = [i for i in range(max(lag, 0), begin) if beyond[i]]
+    rep.record.update(direction=d, lag=lag, now=bool(beyond[e]), others=[s.label(i) for i in others], since=s.label(earlier[-1]) if earlier else None, n=e - begin)
+    if states[0] == RIGHT and lag and not quick:
+        def first(x):
+            m = x[:, lag:] - x[:, :-lag]
+            now, then = m[:, e - lag], m[:, begin - lag: e - lag]
+            return (now > 0) & ~(then > 0).any(axis=1) | (now < 0) & ~(then < 0).any(axis=1)
+
+        _sum_up(rep, y[: e + 1], {"two": first}, seed)
+
+
+def _run(rep, seed, quick=False):
     c, s, b, e = rep.claim, rep.series, rep.start, rep.end
     steps = np.diff(s.y[b: e + 1])
     d = c.direction or (1 if np.nansum(np.sign(steps)) >= 0 else -1)
@@ -835,29 +1131,37 @@ def _run(rep, seed):
         k += 1
     rep.actual = float(k)
     rep.record.update(direction=d, run=k, breaks=[s.label(b + 1 + int(i)) for i in np.flatnonzero(d * steps <= 0)])
-    if rep.number == RIGHT:
+    if rep.number == RIGHT and not quick:
         _sum_up(rep, s.y[: e + 1], {"two": lambda x: (lambda q: (q > 0).all(axis=1) | (q < 0).all(axis=1))(np.diff(x[:, b: e + 1], axis=1))}, seed)
 
 
 def _adjust(rep, data, per, value, time, how, raw):
     """The same change after dividing by the population, prices or whatever else grew too."""
     s = rep.series
-    if s.step != "year":
-        rep.notes.append("per= works for years only, so far.")
+    if rep.start is None or rep.end is None or rep.number == CANNOT:
         return
     if isinstance(per, str) and hasattr(data, "keys"):
         label, py, pm, pv = _columns(data, per, time)
     else:
         label, py, pm, pv = _columns(per, None, None)
-    p = _yearly(label, py, pm, pv, "mean")
-    i, j = p.at(s.first + rep.start), p.at(s.first + rep.end)
+    dates = [s.first + i * s.every for i in (rep.start, rep.end)]
+    p = {"year": _yearly, "quarter": _quarterly, "month": _monthly}[s.step](label, py, pm, pv, "mean")
+    if p is not None and s.roll > 1:
+        p = _rolled(p, s.roll, "mean")
+    if p is None:  # one number for each year is enough for something that changes slowly
+        p, dates = _yearly(label, py, pm, pv, "mean"), [k // PER[s.step] for k in dates]
+        rep.notes.append(f"{label} has one number for each year, and both dates use the number of their year.")
+    i, j = map(p.at, dates)
     if i is None or j is None or not (np.isfinite(p.y[[i, j]]).all() and p.y[i] > 0 and p.y[j] > 0):
-        rep.notes.append(f"{label} has no number for both years, so nothing was divided by it.")
+        rep.notes.append(f"{label} has no number for both dates, so nothing was divided by it.")
         return
     a, z = rep.values[0] / p.y[i], rep.values[1] / p.y[j]
     rep.adjusted = (label, float(100 * (z / a - 1)) if a > 0 else math.nan, float(100 * (p.y[j] / p.y[i] - 1)))
     c = rep.claim
-    if rep.number in (WRONG, NEARLY) and c.unit == "percent" and _judge(_amount(a, z, "percent", c.direction), c.amount, c.step, c.bound) == RIGHT:
+    if rep.number not in (WRONG, NEARLY) or c.unit != "percent" or c.amount is None or not a > 0 or not z > 0:
+        return
+    change = c.direction * 100 * ((z / a) ** (1 / rep.rate["times"]) - 1) if c.every and rep.rate else _amount(a, z, "percent", c.direction)
+    if _judge(change, c.amount, c.step, c.bound) == RIGHT:
         rep.instead.insert(0, f"It is right after dividing by {label}")
 
 

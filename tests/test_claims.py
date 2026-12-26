@@ -64,18 +64,57 @@ def test_reads_the_values(text, values, start, end):
 
 
 @pytest.mark.parametrize("text", [
-    "", "Crime is up", "Prices will rise 5% by 2030", "Tax is at its highest level since the 1950s", "GDP grew by 0.5% in the first quarter of 2021",
-    "up 20% and up 10% since 2010", "crime isn't up 10% since 2015", "Hospital admissions among 25-34 year olds up 10% since 2015",
-    "the biggest fall since 2008", "prices are up 3-4% since 2015", "waiting lists are at 7.6m, a record high", "Deaths fell for age groups 50 to 54 between 2024 and 2025",
+    "", "Crime is up", "Prices will rise 5% by 2030", "up 20% and up 10% since 2010", "crime isn't up 10% since 2015", "prices are up 3-4% since 2015", "waiting lists are at 7.6m, a record high", "Deaths fell for age groups 50 to 54 between 2024 and 2025",
     "In 2024, only three countries had rates above 100, down from 41 countries in 2000", "Theft went from 19% to 41% but has since dropped to 33%",
-    "This was a slight increase from 82% in 2024", "Life expectancy was thirty years lower than Japan's in 2021", "The first rise since March 2026",
-    "The ten warmest years on record were in the last decade", "It has warmed by 1 degree per decade in the past 30 years",
-    "The proportion of people who fell ill and were tested was 83% in 2025", "It rose each year since they were first recorded in 2021",
+    "This was a slight increase from 82% in 2024", "Life expectancy was thirty years lower than Japan's in 2021",
+    "The ten warmest years on record were in the last decade", "It rose each year since they were first recorded in 2021",
     "An average house cost two or three times the average income thirty years ago", "It fell from 2015 to 2012 by 5%",
+    "Prices could rise 5% if taxes rose 2% since 2015", "Crime fell to a third since 1990", "It fell 19%, from 15 to 10, between 2010 and 2020",
+    "Prices have risen since the 1950s", "Violent crime has gone up 50% under Labour", "Prices rose 5% in a year and wages rose 3% in a year",
+    "The biggest fall was in the north", "Two of the three biggest falls since 2008 were in 2020",
 ])
 def test_stops_when_it_is_not_sure(text):
     with pytest.raises(NotUnderstood):
         read_claim(text)
+
+
+@pytest.mark.parametrize("text, expected", [
+    # so much a year
+    ("Prices rose 2% a year between 2010 and 2020", dict(kind="change", amount=2, unit="percent", every=(1, "year"), start=When(2010), end=When(2020))),
+    ("It has warmed by 1 degree per decade in the past 30 years", dict(kind="change", amount=1, unit="number", every=(10, "year"), back=(30, "year"))),
+    ("Prices have risen by 3% each year since 2010", dict(kind="change", amount=3, every=(1, "year"), start=When(2010))),
+    ("Unemployment fell by 0.2 percentage points a year since 2010", dict(kind="change", direction=-1, unit="points", every=(1, "year"))),
+    # months, quarters and the year to a month
+    ("GDP grew by 0.5% in the first quarter of 2021", dict(kind="change", amount=0.5, end=When(2021, 3, 3), back=(1, "quarter"), open=True)),
+    ("House prices rose 7.1% in the year to June", dict(kind="change", amount=7.1, end=When(None, 6), back=(1, "year"), open=False)),
+    ("Wages rose 5% in the three months to May compared with a year earlier", dict(kind="change", end=When(None, 5, 3), back=(1, "year"))),
+    ("Car sales fell 3% on the previous month", dict(kind="change", direction=-1, back=(1, "month"))),
+    # the biggest change and the first one
+    ("the biggest fall since 2008", dict(kind="record", of="change", direction=-1, start=When(2008))),
+    ("The biggest annual rise in unemployment in ten years", dict(kind="record", of="change", direction=1, over="year", back=(10, "year"))),
+    ("Food prices rose at their slowest pace since March 2022", dict(kind="record", of="change", gentle=True, start=When(2022, 3))),
+    ("The first rise since March 2026", dict(kind="first", direction=1, start=When(2026, 3), level=None)),
+    ("Hospital admissions rose for the first time in five years", dict(kind="first", direction=1, back=(5, "year"))),
+    ("Unemployment is above 4% for the first time since 2021", dict(kind="first", direction=1, level=4, start=When(2021))),
+    # runs without a year
+    ("Unemployment fell for the fifth quarter in a row", dict(kind="run", direction=-1, run=5, over="quarter")),
+    ("House prices have fallen for six months in a row", dict(kind="run", direction=-1, run=6, over="month")),
+    # one number
+    ("Unemployment was 4.2% in 2024", dict(kind="level", level=4.2, percent=True, end=When(2024))),
+    ("One in four adults has diabetes", dict(kind="level", level=25, bound="about", percent=True)),
+    ("Unemployment is now below 5%", dict(kind="level", level=5, bound="most")),
+    ("The proportion of people who fell ill and were tested was 83% in 2025", dict(kind="level", level=83, end=When(2025))),
+    # the same words in another order, and parts that are left out
+    ("Tax is at its highest level since the 1950s", dict(kind="record", of="value", direction=1)),
+    ("Hospital admissions among 25-34 year olds up 10% since 2015", dict(kind="change", amount=10, start=When(2015))),
+    ("Average rent is £1,200 a month, up 7% on last year", dict(kind="change", amount=7, values=(None, 1200), back=(1, "year"))),
+    ("Sea ice shrank by 12% between 1979 and 2020, as the oceans warmed", dict(kind="change", amount=12, ignored=["as the oceans warmed"])),
+    ("The minister said that crime has fallen by 10% since 2015", dict(kind="change", direction=-1, amount=10)),
+])
+def test_reads_everyday_sentences(text, expected):
+    c = read_claim(text)
+    got = {k: getattr(c, k) for k in expected}
+    assert got == {k: pytest.approx(v) if isinstance(v, float) else v for k, v in expected.items()}
 
 
 def test_says_what_it_can_read():
