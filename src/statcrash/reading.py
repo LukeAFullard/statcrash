@@ -163,6 +163,7 @@ def _when(s):
         raise NotUnderstood(f"{s.strip()!r} is not a date")
     span = 1 if month is None else 3 if re.search(r"(?:3|three)[- ]months?", s) else 12 if re.search(r"\b(?:ye|ending|ended|to the end of)\b", s) else 1
     return When(year, 1 + [x[:3] for x in MONTHS].index(month[0][:3]) if month else None, span)
+_SAID = r"(?:said|says|say|found|finds|shows?|showed|reported|reports|claims?|claimed|estimates?|estimated|announced|warned|reveals?|revealed|confirmed|wrote|added that|argued|insisted)"
 
 
 class _Text:
@@ -201,6 +202,9 @@ class _Text:
             s = re.sub(rf"({_N})(?:~1~)?\s?{word}\b", lambda m, k=k: f"{_plain(float(m[1]) * k)}~{_plain(_step(m[1]) * k)}~", s)
         s = re.sub(r"\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[- ](one|two|three|four|five|six|seven|eight|nine)\b",
                    lambda m: str(WORDS[m[1]] + WORDS[m[2]]), s)
+        s = re.sub(r"\b(?:a )?half (?:of )?(?:an? ?|one )?(?=%| points?\b)", "0.5", s)  # "half a per cent", "two and a half points"
+        s = re.sub(rf"\b({_COUNT}) and (?:a half|0\.5)(?=%| (?:points|times|million|billion|years)\b)", lambda m: _plain(_count(m[1]) + 0.5), s)
+        s = re.sub(rf"\b(?:a )?({_W})(?=%| points\b)", lambda m: _plain(WORDS[m[1]]), s)  # "two per cent"
         s = re.sub(rf"\b(minus|negative) (?={_N})", "-", s)
         s = re.sub(rf"\b({_COUNT}) (?:in|out of(?: every)?|of every) (5|10|20|100|four|five|six|seven|eight|nine|ten|twenty|hundred)\b(?! (?:{_SPAN}|days|weeks|hours|minutes|cases)\b)(?!~|\.\d|%)",
                    lambda m: f"about {_plain(100 * _count(m[1]) / _count(m[2]))}% of ", s)  # one in five
@@ -210,10 +214,16 @@ class _Text:
         s = re.sub(rf"\b({_words(MORE, FEWER)}) (?:a|per) (?:year|month)\b", r"\1", s)  # "50 more a month than in 2019"
         half = rf"(?:a|one|two|three)[ -](?:{'|'.join(PARTS)})s?"
         s = re.sub(rf"\bfrom ({half}) to ({half})\b", lambda m: f"from {_part(m[1])} to {_part(m[2])}", s)
+        s = re.sub(rf"\b(since|on|ended|ending|until|to|from|by|after|a|her|his|the|its|their) ({_MONTH})\.? \d{{1,2}}(?:st|nd|rd|th)?(?![\d%~]|\.\d| (?:people|million|billion|points|{_MONTH}))", lambda m: f"{'in' if m[1] == 'on' else m[1]} {m[2]}", s)
+        s = re.sub(rf"^ (?:on|in) {_MONTH}(?: {_YEAR})?,? (?=.*\b{_SAID}\b)", " ", s)  # the day on which it was said
+        s = re.sub(rf"\b(three|3) months (?:ended|ending)(?: in)? (?={_MONTH})", r"\1 months to ", s)
+        s = re.sub(rf"\bchristmas(?: day| eve)? (?={_YEAR})", "december ", s)
+        s = re.sub(r"\b(march|june|september|december) quarter\b", lambda m: {"march": "first", "june": "second", "september": "third", "december": "fourth"}[m[1]] + " quarter", s)
+        s = re.sub(r"\bat an? (?:loss|gain|profit)\b", " ", s)
         # "better than expected" is about a forecast, not about the series
         s = re.sub(r"(?:, )?\b(?:(?:[a-z]+ly )?(?:more|less|better|worse|faster|slower|lower|higher|bigger|smaller|weaker|stronger|larger)[- ]than[- ](?:had been )?"
                    r"(?:expected|forecast|predicted|feared|anticipated)\b(?! (?:to|by|in)\b))", " ", s)
-        s = re.sub(rf"\b(since|from|and|until|between|on|to|in|by) \d{{1,2}}(?:st|nd|rd|th)? (?:of )?(?={_MONTH})", r"\1 ", s)  # "since 1 January"
+        s = re.sub(rf"\b(since|from|and|until|between|on|to|in|by) \d{{1,2}}(?:st|nd|rd|th)? (?:of )?(?={_MONTH})", lambda m: "in " if m[1] == "on" else f"{m[1]} ", s)  # "since 1 January"
         s = re.sub(rf"\bby (?:early |mid[- ]|late |the end of )?(?=(?:{_DATE}),? (?:[a-z]+ ){{1,4}}had\b)", "in ", s)  # "by late November it had dropped"
         s = re.sub(rf"\b(?:early|mid|late)[- ](?={_MONTH})", "", s)
         s = re.sub(rf"\b(?:below|from|than|since|on) (?:its|the|their) (?:peak|high|low|record)(?: (?:recorded|reached|seen|set|hit))? (?:in|of) (?={_MONTH} {_YEAR})", "since ", s)
@@ -231,6 +241,7 @@ class _Text:
         s = re.sub(r"\bhalf a century\b", "50 years", re.sub(r"\ba quarter of a century\b", "25 years", s))
         self.s = re.sub(r"\s+", " ", s)
         self.times = []
+        self.now = False  # "last month": the last one in the table, compared with the one before or not
 
     def _source(self, m):
         self.asides.append(m[0].strip(" ,."))
@@ -308,7 +319,6 @@ _JOIN = (r"\b(?:but|while|whereas|although|though|however|despite|respectively|e
          r"fuell?ed by|suggesting|reversing|defying|indicating|marking|compounding|easing|leaving|according to|which|who|when|where)\b")
 _SPLIT = re.compile(rf"\s*(?:[;:]|\.(?= )|\s-\s|,?\s*{_JOIN}|,\s(?:as|with|and|or|an?|the|after|before|following|up|down|well|its|their|in|on|from)?\b|"
                     r"\b(?:as(?! (?:of|at|much|many|high|low|large|big|little|a|an|the same)\b)|after|before|following|and|with)\b(?! <))\s*")
-_SAID = r"(?:said|says|say|found|finds|shows?|showed|reported|reports|claims?|claimed|estimates?|estimated|announced|warned|reveals?|revealed|confirmed|wrote|added that|argued|insisted)"
 
 
 def read_claim(text):
@@ -325,6 +335,7 @@ def read_claim(text):
     text = text.strip()
     body = re.sub(r"^(?:(?:but|and|so|yet|however|meanwhile|overall|indeed|still|now|also|in fact|in total|nationally|globally|worldwide|yes|well)\b,? )+", "", text, flags=re.I)
     body = re.sub(r",? however(?=[.,]?$)", "", body)
+    body = re.sub(r"\b(Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\.(?= )", r"\1", body)
     try:
         c = _read(body)
         c.text = text
@@ -367,7 +378,7 @@ def _neat(part):
 def _parts(text):
     """Where the clauses of a sentence begin and end."""
     m = re.match(rf"^(?!.*\bthere\b)(.{{3,90}}?\b{_SAID}\b(?: (?:on|last|this|earlier)(?: [a-z]+){{1,2}}(?= that))?(?: that|:|,)?) (?=\S+ \S+ \S+)", text, re.I)
-    begin = m.end() if m and not re.search(r"\d", m[1]) else 0
+    begin = m.end() if m and not re.search(r"\d", re.sub(rf"\b{_MONTH} \d{{1,2}}\b", "", m[1], flags=re.I)) else 0
     m = re.search(rf",? (?:the |[a-z]+ ){{0,6}}?{_SAID}\b[^,]*[.]?$", text[begin:], re.I)
     end = begin + m.start() if m and m[0][0] == "," and not re.search(r"\d", m[0]) else len(text)
     marks = [0, begin] if begin else [0]
@@ -415,7 +426,7 @@ def _read(text):
     m = re.search(rf"\b(?:{_COUNT}|{'|'.join(o for o in ORDINALS if o != 'first')}|\d+(?:st|nd|rd|th))[- ](?:of the )?(?:{_COUNT} )?(?:{_words(MOST, LEAST, STEEP, GENTLE)})\b(?! than)", t.s)
     if m and not re.search(r" (?:more|less|fewer|most|least)$", m[0]):
         raise NotUnderstood(f"I can check who is first, not a group or a place further down such as {m[0]!r}")
-    m = re.search(r"\brecord (?:highs|lows)\b|\bfrom (?:an? |its |their |the )?(?:record|all-time)\b|\bthe record for\b|\bnear[- ]record\b", t.s)
+    m = re.search(r"\brecord (?:highs|lows)\b|\bthe (?:[a-z]+ ){0,2}record (?:is|was|stands|remains)\b|\bfrom (?:an? |its |their |the )?(?:record|all-time)\b|\bthe record for\b|\bnear[- ]record\b", t.s)
     if m:
         raise NotUnderstood(f"I cannot tell what {m[0]!r} says here. Write 'a record high in 2002', or 'the highest since 2002'")
     m = re.search(rf"\blast (?:[a-z]+ ){{0,2}}(?:{_words(UP_NOUNS, DOWN_NOUNS)}) was\b|\brevised\b|\b(?:so far|(?:year|month)[- ]to[- ]date)\b|"
@@ -472,7 +483,7 @@ def _read(text):
     m = re.search(r"\b(?:since|between|until|prior to)\b", t.s)
     if m:
         raise NotUnderstood(f"I do not understand the period after {m[0]!r}. Write the year or the month, such as 'since 2015'")
-    left = re.findall(r"\d[\d.]*%?", re.sub(r"~[\d.]+~", "", t.s))
+    left = re.findall(r"\d[\d.]*%?|[a-z-]*%", re.sub(r"~[\d.]+~", "", t.s))
     if left:
         raise NotUnderstood(f"I do not know what to do with {left[0].rstrip('.')!r} in this sentence. Give one claim at a time, and leave out "
                             "numbers that are not part of it")
@@ -522,6 +533,8 @@ def _times(t):
     # the beginning of the table
     t.time(rf"\bsince (?:the )?(?:our |its |this |these |monthly |quarterly |annual |comparable |current |modern |official |the )*(?:records?|measurements?|data|counting|(?:data )?collection|time series|series|"
            rf"figures) (?:began|begins|started|start|existed?)(?: (?:being )?(?:kept|collected|in|on))?(?: in)?(?: ({_POINT}))?\b", lambda m: _Time("first", _when(m[1]) if m[1] else None))
+    t.time(rf"\bsince (?:[a-z]+ ){{1,4}}(?:began|started) (?:to )?(?:collect|collecting|record|recording|keep|keeping|count|counting|measure|measuring|track|tracking|publish|publishing)(?: (?:its|the|this|these))?"
+           rf"(?: (?:data|records|figures|numbers|statistics|it|them))?(?: in)?(?: ({_POINT}))?\b", lambda m: _Time("first", _when(m[1]) if m[1] else None))
     t.time(r"\b(?:on record|(?:in|on) (?:recorded |the )?(?:history|series)|of all time|ever(?: recorded| measured| seen)?)\b", lambda m: _Time("first"))
     t.time(r"\bsince (?:the )?(?P<part>early |late |mid[- ])?(?P<d>1[5-9]\d0|20\d0)s\b", _decade)
     t.time(rf"\bsince (?:at least |around |about )?(?P<part>early |late |mid[- ])?({_WHEN})\b(?! rate| figure)", lambda m: _since(m))
@@ -619,7 +632,7 @@ def _settle(t, c):
         if c.kind in ("record", "first"):
             c.over = c.over or now[0].back[1]
         else:
-            c.back, c.open = now[0].back, now[0].back[1] != "year"
+            c.back, c.open, t.now = now[0].back, now[0].back[1] != "year", True
     elif now and c.kind in ("record", "first", "run") and now[0].back[1] != "year":
         c.over = c.over or now[0].back[1]
     if isinstance(c.start, Stretch) and c.kind not in ("record", "first"):
@@ -832,7 +845,7 @@ def _amounts(t, c):
     if lone:
         raise NotUnderstood(f"I cannot tell what {lone[0]} does here. If it is a year, write 'in {lone[0]}' or 'since {lone[0]}', and give one claim at a time")
     if c.kind == "record" and c.of == "value" or c.kind == "first" and c.word.endswith("time"):  # "at 5.2%, the highest since 2008"; "hits 6% for the first time"
-        m = t.take(rf"\b(?P<w>at|of|to|with|is|was|were|hit|hits|reached|reaches|passed|topped|exceeded|above|over|below|under)(?: \|)? (?:{_HEDGE})?{small}{v}") or t.take(rf"(?P<w>)(?<![\d.\[]){v}")
+        m = t.take(rf"\b(?P<w>at|of|to|with(?!.{{0,20}}% of)|is|was|were|hit|hits|reached|reaches|passed|topped|exceeded|above|over|below|under)(?: \|)? (?:{_HEDGE})?{small}{v}") or (t.take(rf"(?P<w>)(?<![\d.\[]){v}(?![\d%~]|\.\d| of\b)") if c.kind == "record" else None)
         if m:
             c.level, c.step = _value(m[m.lastindex])
             c.percent = m[m.lastindex].endswith("%")
@@ -873,7 +886,7 @@ def _amounts(t, c):
             found = unit, m
     if found is None and c.kind in ("change", "record") and (c.values is None or c.values[0] is None):
         directed, before = t.has(UP + DOWN) or re.search(rf"\b(?:{_words(MORE, FEWER)})\b(?! than \d)", t.s), t.s
-        m = t.take(rf"{hedge}(?P<v>{_NUMBER})(?!\d)") if directed else None
+        m = t.take(rf"{hedge}(?P<v>{_NUMBER})(?!\d| times\b)") if directed else None
         if m and not _belongs(before, m, "number"):
             if _is_level(before, m) and c.values is None:
                 t.s, m = before, None
@@ -933,6 +946,7 @@ def _level(t, c):
     before = t.s
     m = (t.take(rf"\b(?:{_IS}) {_SMALL}(?:{_HEDGE})?{_SMALL}(?:(?P<v>{_NUMBER}%?)|{part})(?! ?(?:-|to|or) ?\d| years? old)")
          or t.take(rf"^ (?:only |just )?(?:{_HEDGE})?(?:(?P<v>{_NUMBER}%)(?= of\b)|{part})")
+         or (t.take(rf"^[ |,]*(?:{_HEDGE})?(?P<v>{_NUMBER}) (?!(?:years?|months?|weeks?|days?|hours?|of)\b)[a-z]+(?: [a-z-]+){{0,6}}(?=[ |.,]*$)") if c.start is None and (c.end is not None or t.now) else None)
          or (t.take(rf"^ (?:\| ?|it was )*(?:{_HEDGE})?(?P<v>{_NUMBER}%?) ?[|. ]*$") if c.start is None and c.back is None else None))
     if not m:
         if re.search(_NUMBER, t.s) and not t.has(UP + DOWN + MORE + FEWER) and c.word not in MOST + LEAST:
@@ -952,11 +966,11 @@ def _level(t, c):
     if flat:
         c.kind, c.word, c.direction = "flat", flat[0], 0
         if c.start is None and c.back is None:
-            if c.end is None or not c.end.month:
+            if c.end is None:
                 raise NotUnderstood("unchanged since when? Add a period, such as 'since 2015'")
             c.back, c.open = _before(c.end), True
         return
-    if c.start is not None or c.back is not None and not c.open:
+    if c.start is not None or c.back is not None and not c.open and not t.now:
         raise NotUnderstood("up, down, or simply that much? Write 'rose by ...', 'fell to ...' or 'was ... in 2020'")
     c.kind, c.back, c.open, c.word = "level", None, False, ""
 
@@ -1005,7 +1019,7 @@ def _directions(t, c):
             raise NotUnderstood(f"what stayed the same, and since when? Shorten the claim around {flat[0]!r}")
         c.kind, c.direction, c.word = "flat", 0 if flat else 1 if no[1] else -1, (flat or no)[0].strip()
         if c.start is None and c.back is None:
-            if c.end is None or not c.end.month:
+            if c.end is None:
                 raise NotUnderstood("since when? Add a period, such as 'since 2015'")
             c.back, c.open = _before(c.end), True
         return

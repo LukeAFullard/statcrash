@@ -71,6 +71,12 @@ def test_reads_the_values(text, values, start, end):
     "An average house cost two or three times the average income thirty years ago", "It fell from 2015 to 2012 by 5%",
     "Prices could rise 5% if taxes rose 2% since 2015", "Crime fell to a third since 1990", "It fell 19%, from 15 to 10, between 2010 and 2020",
     "Prices have risen since the 1950s", "Violent crime has gone up 50% under Labour", "Prices rose 5% in a year and wages rose 3% in a year",
+    # another place, a plan, a speed, a revised or relative number, a group
+    "London prices are 50% higher than in the north", "The government plans to increase spending from 2.5% to 3.5% in 2035", "Prices are set to rise 5%",
+    "Exports grew twice as fast as imports since 2015", "Deaths were 5% above the five-year average in 2022", "Growth in 2023 was revised down from 0.7% to 0.6%",
+    "The second biggest fall since 2008", "Sales were almost at a record high in 2020", "Net migration has fallen from record levels", "The record is 54.7 billion, set in 2012",
+    "Inflation rises to 3.6% after petrol prices hit record high", "Bitcoin has fallen by 46.5% so far in 2026", "Sales are up two and a half times since 2015",
+    "Sales rose by 3,700% in the first nine months of the year, compared with the same period in 2025", "The 11th consecutive year-on-year decline in sales",
     "The biggest fall was in the north", "Two of the three biggest falls since 2008 were in 2020",
 ])
 def test_stops_when_it_is_not_sure(text):
@@ -104,6 +110,18 @@ def test_stops_when_it_is_not_sure(text):
     ("One in four adults has diabetes", dict(kind="level", level=25, bound="about", percent=True)),
     ("Unemployment is now below 5%", dict(kind="level", level=5, bound="most")),
     ("The proportion of people who fell ill and were tested was 83% in 2025", dict(kind="level", level=83, end=When(2025))),
+    ("1,200 people died on the roads in 2024", dict(kind="level", level=1200, end=When(2024))),
+    ("Applications topped 34,000 in 2024", dict(kind="level", level=34000, bound="least")),
+    # numbers in words, exact days, words that a number belongs to
+    ("Revenue for the three months ended Oct. 31 rose two per cent", dict(kind="change", amount=2, unit="percent", end=When(None, 10, 3))),
+    ("Sales are up two and a half per cent since 2015", dict(kind="change", amount=2.5, unit="percent")),
+    ("Applications dropped below 34,000 in 2024", dict(kind="change", direction=-1, amount=None, values=(None, 34000), end_bound="most")),
+    ("Sales rose by a record 12% in 2021", dict(kind="record", of="change", direction=1, amount=12, start="first", end=When(2021))),
+    ("Rents have not risen this fast since 2008", dict(kind="record", of="change", direction=1, start=When(2008))),
+    ("More people died in 2020 than in any year since 1940", dict(kind="record", of="value", direction=1, start=When(1940), end=When(2020))),
+    ("Debt interest was 8.1bn, a record figure for November", dict(kind="record", level=8.1e9, same_month=True, end=When(None, 11))),
+    ("Auckland's market has recorded an average annual growth of just 0.8 percent over the past decade", dict(kind="change", amount=0.8, every=(1, "year"), back=(10, "year"))),
+    ("Sales volumes rose by a better than expected 0.3% in November from the previous month", dict(kind="change", amount=0.3, end=When(None, 11), back=(1, "month"))),
     # the same words in another order, and parts that are left out
     ("Tax is at its highest level since the 1950s", dict(kind="record", of="value", direction=1)),
     ("Hospital admissions among 25-34 year olds up 10% since 2015", dict(kind="change", amount=10, start=When(2015))),
