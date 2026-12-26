@@ -35,6 +35,7 @@ class Series:
     how: str = "mean"
     many: bool = False  # were several values put together for each year?
     partial: tuple | None = None  # (year, months it has, value so far) of an unfinished last year
+    late: tuple | None = None  # (year, months it has, usual months) of a first year that starts too late
     every: int = 1  # 12 when only one month of each year is kept
     roll: int = 1  # 3 when each value covers the three months up to this one
 
@@ -194,21 +195,33 @@ def _yearly(name, years, months, v, how):
     if not len(v):
         raise ValueError("the table holds no numbers")
     first, y = _grid_of(years, v, how)
-    partial = None
+    partial = late = None
     many = len(v) > len(set(years.tolist()))
     if months.any():
         kinds = {a: set(months[years == a].tolist()) for a in set(years.tolist())}
-        usual = np.median([len(s) for s in kinds.values()])
-        last = first + len(y) - 1
-        if len(kinds[last]) < 0.8 * usual:
+        counts = [len(s) for s in kinds.values()]
+        usual = np.median(counts)
+        start, last = first, first + len(y) - 1
+
+        def cut(year, edge):
+            """Do its months stop earlier, or start later, than those of nearly all other years?"""
+            rest = [edge(s) for a, s in kinds.items() if a != year]
+            return len(kinds[year]) < 0.8 * usual or bool(rest) and np.mean([x <= edge(kinds[year]) for x in rest]) < 0.2
+
+        if how == "sum" and np.mean([n == usual for n in counts]) >= 0.8:  # a total with a month missing is too low
+            for a, s in kinds.items():
+                if len(s) < usual and a not in (start, last):
+                    y[a - start] = np.nan
+        if cut(last, max):
             partial = (last, len(kinds[last]), float(y[-1]), int(round(usual)))
             y = y[:-1]
-        if len(kinds[first]) < 0.8 * usual and len(y) > 2:
+        if len(y) > 2 and cut(start, lambda s: -min(s)):
+            late = (start, len(kinds[start]), int(round(usual)))
             first, y = first + 1, y[1:]
     good = np.flatnonzero(np.isfinite(y))
     if not len(good):
         raise ValueError("the table holds no complete year")
-    return Series(name, "year", first, y[: good[-1] + 1], how, many, partial)
+    return Series(name, "year", first, y[: good[-1] + 1], how, many, partial, late)
 
 
 def _monthly(name, years, months, v, how):
@@ -512,7 +525,7 @@ def check_claim(claim, data, value=None, time=None, *, how="mean", per=None, sai
             raise ValueError(f"the table starts after {said}")
         later = None if keep.all() else _yearly(name, years, months, v, how)
         years, months, v = years[keep], months[keep], v[keep]
-    table, options = (name, years, months, v), _options(c)
+    table, options = (name, years, months, v), _options(c, months[np.isfinite(v)])
     reps = [_check(o, table, how, seed, quick=True) for o, _ in options]
     order = [RIGHT, NEARLY, WRONG, CANNOT]
     best = min(range(len(reps)), key=lambda i: order.index(reps[i].number))
@@ -530,6 +543,10 @@ def check_claim(claim, data, value=None, time=None, *, how="mean", per=None, sai
                  if i != best and r.number != CANNOT and r.start is not None and (c.open or best)]
     if best and not c.open:
         rep.notes.insert(0, f"It fits if {options[best][1]}, so that is how it was read.")
+    elif not c.open and rep.number == WRONG and len(options) > 1 and options[1][0].over in ("month", "quarter") and not c.over:
+        r = reps[1]
+        if r.number != CANNOT:
+            rep.notes.append(f"The same goes for the latest {options[1][0].over}: {_plain_number(r.values[1])} in {r.series.label(r.end)}.")
     c, s = rep.claim, rep.series
     if per is not None and c.kind in ("change", "flat"):
         _adjust(rep, data, per, value, time, how, raw)
@@ -539,7 +556,11 @@ def check_claim(claim, data, value=None, time=None, *, how="mean", per=None, sai
     return rep
 
 
-def _options(c):
+def _plain_number(v):
+    return f"{v:,.4g}" if abs(v) < 1e4 else f"{v:,.0f}"
+
+
+def _options(c, months):
     """The ways in which a claim can be meant when it leaves something open, the first one first: (claim, words)."""
     e, out = c.end, [(c, f"the {c.back[1]} before" if c.back else "")]
     if c.open and c.back and c.back[1] != "year":
@@ -547,6 +568,12 @@ def _options(c):
     if isinstance(e, When) and e.month and e.span == 1 and c.kind == "change" and c.back in ((1, "year"), (12, "month")) and re.search(
             r"\b(?:year|months),? (?:up )?to\b", c.text, re.I):
         out.append((replace(c, end=replace(e, span=12), back=(1, "year")), "the twelve months up to that month are compared with the twelve before them"))
+    kinds = len(set(months.tolist()) - {0})
+    dated = any(isinstance(w, When) and w.month for w in (c.start, c.end))
+    if kinds > 2 and c.kind in ("record", "first", "level") and c.end is None and not c.over and not dated and (not c.back or c.back[1] == "year"):
+        step = "month" if kinds > 4 else "quarter"  # "is at its highest since 2008": the last whole year, or the latest month?
+        words = f"the latest {step} is compared with the {step}s before it" if c.kind != "level" else f"the latest {step} is meant and not the last whole year"
+        out.append((replace(c, over=step), words))
     return out
 
 
@@ -668,6 +695,9 @@ def _places(rep):
             start = replace(start, year=(s.first + e - 1 - k) // per)
         k = _key(start, s.step, c.kind in ("record", "first"))
         b = s.at(k)
+        if b is None and s.late and isinstance(start, When) and start.year == s.late[0]:
+            rep.why = f"{start} is not complete in the table: it has {s.late[1]} of {s.late[2]} months"
+            return False
         if b is None and looks_back and k < s.first:
             rep.why = f"the table starts in {s.label(0)}, after {start}"
             return False
@@ -1083,10 +1113,11 @@ def _first(rep, seed, quick=False):
     c, s, b, e = rep.claim, rep.series, rep.start, rep.end
     y, d = s.y, c.direction
     if c.level is not None:
-        near = 0.5 * c.step * (1 + 1e-9)
-        beyond = d * (y - c.level) >= -near
+        beyond = d * (y - c.level) >= -1e-9 * max(1.0, abs(c.level))
         begin = b + 1 if c.start != "first" else b
         states = [RIGHT if beyond[e] and not beyond[begin:e].any() else WRONG]
+        if not beyond[e] and d * (y[e] - c.level) >= -0.5 * c.step and not (d * (y[begin:e] - y[e]) >= 0).any():
+            states = [NEARLY]  # 5.98 for "hits 6%"
         lag = 0
     else:
         lag = _lag(rep)

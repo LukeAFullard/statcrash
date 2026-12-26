@@ -3,7 +3,7 @@
 Use this when someone quotes a statistic, such as "up 30% since 2012", and you have the public numbers that it comes from.
 
 **On this page:** [the idea](#the-idea) · [step by step](#step-by-step) · [read the report](#read-the-report) ·
-[what you can ask](#what-you-can-ask) · [other things that mislead](#other-things-that-mislead) · [when it will not run](#when-it-will-not-run) ·
+[what you can ask](#what-you-can-ask) · [when something is left open](#when-something-is-left-open) · [other things that mislead](#other-things-that-mislead) · [when it will not run](#when-it-will-not-run) ·
 [good to know](#good-to-know) · [options](#options)
 
 ## The idea
@@ -103,21 +103,54 @@ A FAIR WAY TO SAY IT
 
 | Kind of claim | Examples |
 |---|---|
-| A change | "up 30% since 2015", "fell by a third between 2010 and 2020", "has doubled in the last ten years", "3 percentage points higher than in 2008", "fell from 6.1% to 4.2% between 2013 and 2022", "up 5% in the last year" |
+| A change | "up 30% since 2015", "fell by a third between 2010 and 2020", "has doubled in the last ten years", "3 percentage points higher than in 2008", "fell from 6.1% to 4.2% between 2013 and 2022" |
+| A change per year | "up 2% a year since 2010", "warmed by 0.2 degrees per decade since 1970" |
+| A month or a quarter | "rose 7.1% in the year to June", "fell 3% on the previous month", "grew by 0.5% in the second quarter of 2025", "rose to 4.3% in the three months to May" |
 | No change | "has not risen since 1998", "unchanged since 2015" |
-| A record | "the highest since 2008", "a record low", "a 40-year high" |
-| A run | "the fifth rise in a row", "has fallen every year since 2012" |
-| A level | "it was 12.3 in 2020" |
+| The highest or lowest | "the highest since 2008", "a record low", "a 40-year high", "more than in any year since 1990" |
+| The biggest change | "the biggest fall since 2008", "rose by a record 12% in 2021", "the slowest growth in two years" |
+| The first | "the first rise in three years", "above 6% for the first time since 2008" |
+| A run | "the fifth rise in a row", "has fallen every year since 2012", "fell for the third month in a row" |
+| A level | "it was 12.3 in 2020", "1,200 people died on the roads in 2024", "one in five adults smokes" |
+
+For months and quarters, the table needs months or quarters too. Dates such as `2025-06`, `2025 Q2` and `June 2025` all work.
 
 "Has not risen since 1998" gets a question of its own: if the earlier rise had simply gone on, would you still see such a pause now and then?
 
-It stops when it is not sure what a sentence means. That happens often with long sentences from news articles, so shorten them to the claim itself.
+**It stops when it is not sure** what a sentence means. That happens often with long sentences from news articles, so shorten them to the claim itself. If it can read one part
+of a sentence, the message quotes that part, so that you can paste it back in. If it leaves out words that hold no other claim, the report lists them under "Left out".
+
+## When something is left open
+
+Many claims do not say everything. The report then tells you what it did:
+
+```python
+prices = {"2024-05": 206, "2024-06": 210, "2025-05": 228, "2025-06": 231}
+
+print(sc.check_claim("Prices rose 10% in June", prices))
+```
+
+```text
+1. IS THE NUMBER RIGHT? Yes.
+   The value went from 210 in Jun 2024 to 231 in Jun 2025: up 21, or 10%.
+   The claim does not say what Jun 2025 is compared with. This uses Jun 2024. Compared with May 2025, the
+   value is up 1.3%, which does not fit.
+```
+
+| Left open | What it does |
+|---|---|
+| "Rose 10% in June": since May, or since last June? | Tries both, uses the one that fits, and gives the other as well. |
+| "Is the highest since 2008", with a monthly table: the last whole year, or the latest month? | Tries both, and says which one fits. |
+| "In June", without a year | Takes the last June in the table. |
+| "In the year to June": one June against the other, or twelve months against the twelve before? | Tries both, and says which one fits. |
+| "2% a year": from the first to the last year, or along a line through all years? | Both are in use, so either may fit. The report gives both. |
+| "The biggest fall": in numbers, or in percent? | Either may fit. The report says so if only one does. |
 
 ## Other things that mislead
 
 - **The population or prices grew too.** Name the column to divide by: `per="population"`. The report then says, for example, that crimes rose by 20% but fell by 20% per
   person.
-- **An unfinished year** is left out if your table has months, and the report says so.
+- **An unfinished year** is left out if your table has months, even if only December is missing, and the report says so.
 - **Different months.** "Up 35% from January to July" may happen every year. If your table has months, the report says how much of the change is the season.
 - **An old claim.** Add `said=2013` to judge it by what was known in 2013. The report mentions what happened since.
 
@@ -126,6 +159,9 @@ It stops when it is not sure what a sentence means. That happens often with long
 | Message | Cause and cure |
 |---|---|
 | `I cannot read this claim with certainty` | The message says what is unclear. Write the claim more simply, for example "up 30% since 2015". |
+| `I can read this part on its own: ...` | The sentence holds something else that it cannot read. If that part is the claim you mean, use it alone. |
+| `I see more than one claim` | Give the claims one at a time. |
+| `the claim is about months, and the table has none` | Use a table with months, or a claim about years. |
 | `since when?` | The claim has no period. Add one, but only if the source gives it: a claim without a period cannot be checked. |
 | `which column holds the numbers?` | Name it: `value="deaths"`. |
 | `This claim cannot be checked with this table` | The table does not cover the years, or a percentage would be of a number at or below zero. |

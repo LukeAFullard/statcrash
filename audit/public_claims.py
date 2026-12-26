@@ -42,6 +42,12 @@ CLAIMS = [
     ("Unemployment fell by 0.5 points in 2015", jobs, {}),
     ("Unemployment has fallen by more than 70% since April 2020", jobs, {}),
     ("Unemployment was at its lowest since 1969 in 2023", jobs, {}),
+    ("Arctic sea ice has shrunk by 12% a decade since 1979", ice, {}),
+    ("CO2 has risen by 2.5 a year since 2010", co2, {}),
+    ("The biggest fall in sea ice on record was in 2012", ice, {}),
+    ("Unemployment saw its biggest monthly rise on record in April 2020", jobs, {}),
+    ("Unemployment rose to 14.8% in April 2020", jobs, {}),
+    ("Unemployment was above 10% for the first time since 1983 in October 2009", jobs, {}),
 ]
 
 print("The last year in the tables:", ", ".join(f"{s.name} {s.index[-1] if s is not jobs else s.index[-1].date()}" for s in (ice, heat, co2, jobs)), "\n")

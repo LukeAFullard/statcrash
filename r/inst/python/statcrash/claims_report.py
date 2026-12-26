@@ -6,6 +6,7 @@ import math
 
 import numpy as np
 
+from .reading import MONTHS
 from .report import _grid, _wrapped
 
 
@@ -44,14 +45,16 @@ def _change(v, unit):
     word = "up" if v > 0 else "down" if v < 0 else "no change"
     if v == 0:
         return word
-    return f"{word} {_p(abs(v))}" if unit == "percent" else f"{word} {_n(abs(v), sig=3)}"
+    return f"{word} {_p(abs(v))}" if unit == "percent" else f"{word} {_n(abs(v), sig=3)}" + (" points" if unit == "points" else "")
 
 
 def _unit(rep):
     c = rep.claim
     if c.unit in ("percent", "times"):
         return "percent"
-    if c.unit in ("points", "number"):
+    if c.unit == "points" or c.unit is None and c.percent:
+        return "points"
+    if c.unit == "number":
         return "number"
     return "percent" if np.nanmin(rep.series.y) > 0 else "number"
 
@@ -65,6 +68,21 @@ def _when(rep):
     s = rep.series
     a, b = (s.label(i) if i is not None else None for i in (rep.start, rep.end))
     return a, b
+
+
+def _to(c):
+    """ "more than 12" for the end value of a claim."""
+    return {"least": "more than ", "most": "less than ", "near": "almost ", "about": "about "}.get(c.end_bound, "") + _n(c.values[1])
+
+
+def _named(w):
+    """What to call the last one in the table: "June", "third quarter"."""
+    return MONTHS[w.month - 1].capitalize() if w.span == 1 else str(w)[4:] if str(w).endswith("quarter") else "such period"
+
+
+def _each(c):
+    """ "a year" or "in 10 years" of a claim about a rate."""
+    return "" if not c.every else " a decade" if c.every == (10, "year") else f" a {c.every[1]}" if c.every[0] == 1 else f" in {c.every[0]} {c.every[1]}s"
 
 
 def _said_amount(c):
@@ -85,17 +103,31 @@ def _reading(rep):
     a = a or (str(c.start) if c.start not in (None, "first") else "the start of the table" if c.start == "first" else
               f"{c.back[0]} {c.back[1]}{'s' if c.back[0] != 1 else ''} earlier" if c.back else "?")
     b = b or (str(c.end) if c.end else "the end of the table")
-    newest = f", the last {s.step} in the table" if c.end is None and rep.end is not None else ""
+    newest = f", the last {s.step} in the table" if c.end is None and rep.end is not None else (
+        f", the last {_named(c.end)} in the table" if "last" in rep.record else "")
+    if c.kind == "record" and c.of == "change" or c.kind == "first":
+        way = {1: "rise", -1: "fall", 0: "change"}[c.direction]
+        since = ("of the whole table" if c.start == "first" else f"since {c.start}" if c.start else
+                 f"in {c.back[0]} {c.back[1]}s" if c.back[0] != 1 else f"in the last {c.back[1]}") if c.start or c.back else ""
+        size = f", by {_said_amount(c)}" if c.amount is not None else ""
+        size += f", to {_to(c)}" if c.values and c.values[1] is not None else ""
+        before = r["before"] if "before" in (r := rep.record) else "one step earlier"
+        if c.kind == "first" and c.level is not None:
+            return f"{s.name} is {'at or above' if c.direction > 0 else 'at or below'} {_n(c.level)} in {b}{newest}, for the first time {since}"
+        if c.kind == "first":
+            return f"{s.name} {'rose' if c.direction > 0 else 'fell'} from {before} to {b}{newest}{size}: the first {way} {since}"
+        return f"the change of {s.name} from {before} to {b}{newest}{size}{',' if newest or size else ''} is the {'smallest' if c.gentle else 'biggest'} {way} {since}"
     if c.kind == "level":
         bound = {"least": "at least ", "most": "at most ", "near": "almost ", "about": "about "}.get(c.bound, "")
         return f"{s.name} was {bound}{_n(c.level)} in {b}{newest}"
     if c.kind == "flat":
         what = {1: "has not risen", -1: "has not fallen", 0: "has not changed"}[c.direction]
-        return f"{s.name} {what} from {a} to {b}{newest}"
+        return f"{s.name} {what} from {a} to {b}{newest}" + (f", at {_n(c.level)}" if c.level is not None else "")
     if c.kind == "record":
         what = {1: "the highest", -1: "the lowest", 0: "a record"}[c.direction]
         level = f", at {_n(c.level)}" if c.level is not None else ""
         since = "of the whole table" if c.start == "first" else f"since {c.start}" if c.start else f"in {c.back[0]} {c.back[1]}s"
+        since += f", among the same {s.step}s of every year" if c.same_month else ""
         return f"{s.name} in {b}{newest.replace(', ', ' (') + ')' if newest else ''} is {what} {since}{level}"
     if c.kind == "run":
         return f"{s.name} {'rose' if _way(rep) > 0 else 'fell'} every {s.word} from {a} to {b}{newest}"
@@ -103,9 +135,10 @@ def _reading(rep):
     if c.unit == "times":
         size = f" to {_said_amount(c)} as much" if c.direction > 0 else f" by a factor of {_said_amount(c)}"
     else:
-        size = f" by {_said_amount(c)}" if c.amount is not None else ""
+        size = f" by {_said_amount(c)}{_each(c)}" if c.amount is not None else ""
+        size += f" ({_n(c.also[0])}{'%' if c.also[1] == 'percent' else ''})" if c.also else ""
     if c.values:
-        size += (f" from {_n(c.values[0])}" if c.values[0] is not None else "") + f" to {_n(c.values[1])}"
+        size += (f" from {_n(c.values[0])}" if c.values[0] is not None else "") + (f" to {_to(c)}" if c.values[1] is not None else "")
     return f"{s.name} {way}{size} between {a} and {b}{newest}"
 
 
@@ -119,6 +152,8 @@ def _facts(rep):
     text = f"{_cap(s.name)} went from {_n(x, z)} in {a} to {_n(z, x)} in {b}"
     if diff == 0:
         return text + ": no change."
+    if _unit(rep) == "points":
+        return text + f": {_change(diff, 'points')}."
     text += f": {'up' if diff > 0 else 'down'} {_n(abs(diff), sig=3)}"
     if np.nanmin(s.y) > 0:
         text += f", or {_p(100 * abs(z / x - 1))}"
@@ -135,7 +170,9 @@ def _one(rep):
     c, s, r = rep.claim, rep.series, rep.record
     a, b = _when(rep)
     out = []
-    if c.kind == "record":
+    if c.kind == "first" or c.kind == "record" and c.of == "change":
+        out += _changes(rep)
+    elif c.kind == "record":
         d, (year, best) = r["direction"], r["best"]
         most, more = ("highest", "higher") if d > 0 else ("lowest", "lower")
         z = rep.values[1]
@@ -169,7 +206,14 @@ def _one(rep):
                       f"{moved / r['size']:.1f} ordinary steps."))
     else:
         out.append(_facts(rep))
+        if rep.rate:
+            q, unit = rep.rate, _unit(rep)
+            d = _way(rep)
+            text = f"That is {_change(d * q['ends'], unit)}{_each(c)} from the first to the last value"
+            out.append(text + (f", and {_change(d * q['line'], unit)}{_each(c)} along a straight line through all {s.word}s." if q["line"] is not None else "."))
         out += [x + "." for x in rep.instead]
+    if rep.claim.open and rep.values[0] is not None:
+        out.append(_compared_with(rep))
     if rep.adjusted:
         label, change, other = rep.adjusted
         out.append(f"{label} went {_change(other, 'percent')} in the same time. Divided by {label}, {s.name} went {_change(change, 'percent')}.")
@@ -178,6 +222,64 @@ def _one(rep):
         if abs(share) > 0.25 * abs(rep.values[1] - rep.values[0]) and share * (rep.values[1] - rep.values[0]) > 0:
             out.append(f"These are different months. About {_n(abs(share), sig=2)} of the change is there every year between {a.split()[0]} and {b.split()[0]}, "
                        "so compare the same month of both years.")
+    return out
+
+
+def _compared_with(rep):
+    """The claim does not say what it compares with: name both ways."""
+    s, (a, b) = rep.series, _when(rep)
+    text = f"The claim does not say what {b} is compared with. This uses {a}"
+    for _, state, values, label in rep.other:
+        if label == a or values[0] is None:
+            continue
+        unit = _unit(rep) if values[0] > 0 or _unit(rep) == "points" else "number"
+        change = 100 * (values[1] / values[0] - 1) if unit == "percent" else values[1] - values[0]
+        fits = {"right": "fits too" if rep.number == "right" else "fits better"}.get(state, "does not fit" if rep.number == "right" else "does not fit either" if rep.number == "wrong" else "fits less well")
+        text += f". Compared with {label}, {s.name} is {_change(change, unit).replace('no change', 'the same')}, which {fits}"
+        break
+    return text + "."
+
+
+def _changes(rep):
+    """The last change against the ones before it."""
+    c, s, r = rep.claim, rep.series, rep.record
+    a, b = _when(rep)
+    d = r["direction"]
+    way, ways = ("rise", "rises") if d > 0 else ("fall", "falls")
+    if c.kind == "first" and c.level is not None:
+        side = "at or above" if d > 0 else "at or below"
+        short = "just short of" if rep.number == "nearly right" else f"which is not {side}"
+        out = [f"{_cap(s.name)} was {_n(rep.values[1], c.level)} in {b}, {side if r['now'] else short} {_n(c.level)}."]
+        if r["others"]:
+            out.append(f"It was {side} that level before, last in {r['others'][-1]}.")
+        elif r["now"]:
+            out.append(f"The last time before that was {r['since']}." if r["since"] else "It never was before in this table.")
+        return out
+    x, z = rep.values
+    points = _unit(rep) == "points"
+    text = f"{_cap(s.name)} went from {_n(x, z)} in {r['before']} to {_n(z, x)} in {b}: {_change(z - x, 'points' if points else 'number')}"
+    out = [text + (f", or {_p(100 * abs(z / x - 1))}." if x > 0 and z != x and not points else ".")]
+    if c.kind == "first":
+        if r["others"]:
+            many = len(r["others"])
+            out.append(f"It is not the first {way}: there {'was one' if many == 1 else f'were {many}'} before it in that time, last in {r['others'][-1]}.")
+        elif r["now"]:
+            out.append(f"The last {way} before it was in {r['since']}." if r["since"] else f"The table has no earlier {way}.")
+        return out
+    top = "smallest" if c.gentle else "biggest"
+    for k, f in r["found"].items():
+        words = "In percent, it" if k == "percent" else "In numbers, it" if len(r["found"]) > 1 else "It"
+        unit = k
+        if d * f["now"] <= 0:
+            out.append(f"It is not a {way} at all.")
+            break
+        if r["tops"][k] and d * f["best"][1] <= 0:
+            out.append(f"It is the only {way} in that time.")
+            break
+        if r["tops"][k]:
+            out.append(f"{words} is the {top} {way} in that time. Next comes {_change(f['best'][1], unit)} in {f['best'][0]}.")
+        else:
+            out.append(f"{words} is number {f['rank']} of {f['n'] + 1}. The {top} is {_change(f['best'][1], unit)} in {f['best'][0]}.")
     return out
 
 
@@ -260,7 +362,11 @@ def _three(rep):
     stands = rep.start_year in ("decides", "helps")
     made = "In made-up series that move like this one but have no lasting change, "
     p = rep.chance if rep.line_chance is None else rep.line_chance
-    if c.kind == "record":
+    if c.kind == "record" and c.of == "change":
+        out.append(f"{made}the last change is a record like this, up or down, in {_often(rep.chance)} of cases.")
+    elif c.kind == "first":
+        out.append(f"{made}the last change is the first one of its kind in as long a time, up or down, in {_often(rep.chance)} of cases.")
+    elif c.kind == "record":
         out.append(f"{made}the last {s.word} is a record like this, high or low, in {_often(rep.chance)} of cases.")
     elif c.kind == "run":
         out.append(f"{made}these {s.word}s are a run like this, up or down, in {_often(rep.chance)} of cases.")
@@ -282,7 +388,7 @@ def _result(rep):
     if c.kind == "level":
         return {"right": "The number is right.", "nearly right": "The number is nearly right.", "wrong": "The number is not right."}[rep.number]
     a, b = _when(rep)
-    thing = {"record": "record", "run": "run", "flat": "claim"}.get(c.kind, "number")
+    thing = {"record": "record", "run": "run", "flat": "claim", "first": "claim"}.get(c.kind, "number")
     first = {"right": f"The {thing} is right", "nearly right": f"The {thing} is nearly right", "wrong": f"The {thing} is not right"}[rep.number]
     if rep.number == "wrong":
         if c.kind != "change":
@@ -291,7 +397,12 @@ def _result(rep):
         d = _way(rep)
         if d * (z - x) <= 0:
             return f"{first}: {s.name} {'did not change' if z == x else 'fell' if z < x else 'rose'}."
+        if rep.rate:
+            gives = _change(d * rep.actual, _unit(rep)).replace("up ", "a rise of ").replace("down ", "a fall of ")
+            return f"{first}: the table gives {gives}{_each(c)}."
         gives = _change(100 * (z / x - 1) if _unit(rep) == "percent" else z - x, _unit(rep))
+        if c.values and c.amount is None:
+            return f"{first}: the table goes from {_n(x, z)} to {_n(z, x)}."
         return f"{first}: the table gives {gives.replace('up ', 'a rise of ').replace('down ', 'a fall of ')}."
     more = []
     if rep.start_year == "decides":
@@ -325,6 +436,19 @@ def _fair(rep):
     a, b = _when(rep)
     if c.kind == "level":
         return f"{_cap(s.name)}: {_n(rep.values[1])} in {b}." if rep.number != "right" else None
+    if c.kind == "first" or c.kind == "record" and c.of == "change":
+        r, (x, z) = rep.record, rep.values
+        if x is None or c.level is not None:
+            return f"{_cap(s.name)}: {_n(rep.values[1])} in {b}."
+        text = f"{_cap(s.name)}: {_n(z, x)} in {b}, {_change(100 * (z / x - 1), 'percent') if x > 0 else _change(z - x, 'number')} from {_n(x, z)} in {r['before']}"
+        way = "rise" if r["direction"] > 0 else "fall"
+        if c.kind == "first":
+            return text + (f", the first {way} since {r['since']}." if r["now"] and not r["others"] and r["since"] else ".")
+        f = r["found"][r["unit"]]
+        if len(set(r["tops"].values())) > 1:
+            return text + f", the {'smallest' if c.gentle else 'biggest'} {way} in {'percent' if r['unit'] == 'percent' else 'numbers'}, but not in {'numbers' if r['unit'] == 'percent' else 'percent'}."
+        nth = "" if f["rank"] == 1 else f"number {f['rank']} "
+        return text + (f", {nth or 'the '}{'smallest ' if c.gentle and not nth else 'biggest ' if not nth else ''}{'of the ' + str(f['n'] + 1) + ' last changes' if nth else way + ' of the last ' + str(f['n'] + 1)}." if r["direction"] * (z - x) > 0 else ".")
     if c.kind == "record":
         r = rep.record
         most = "highest" if r["direction"] > 0 else "lowest"
@@ -337,6 +461,8 @@ def _fair(rep):
     plain = _change(100 * (z / x - 1) if unit == "percent" and x > 0 else z - x, unit if x > 0 else "number")
     name = _cap(s.name)
     text = f"{name}: {_n(z, x)} in {b}, {plain} from {_n(x, z)} in {a}" if z != x else f"{name}: {_n(z)} in {b}, the same as in {a}"
+    if rep.rate:
+        text += f", or {_change(_way(rep) * rep.rate['ends'], unit)}{_each(c)}"
     if rep.season is not None and rep.season * (z - x) > 0:
         text += f", of which about {_n(abs(rep.season), sig=2)} comes every year between these months"
     elif rep.start_year in ("decides", "helps", "hurts") and rep.around is not None:
@@ -353,6 +479,8 @@ def claim_text(rep):
     c, s = rep.claim, rep.series
     out = _wrapped("RESULT: " + _result(rep), "", "        ")
     out += ["", *_wrapped(f'The claim:   "{c.text}"', "", "             "), *_wrapped(f"Read as:     {_reading(rep)}", "", "             ")]
+    if c.ignored:
+        out += _wrapped("Left out:    " + "; ".join(f'"{x}"' for x in c.ignored), "", "             ")
     if rep.number == "cannot be checked":
         if rep.values and rep.values[0] is not None and all(map(math.isfinite, rep.values)):
             out += ["", *_wrapped(_facts(rep), "", "")]
@@ -402,8 +530,8 @@ def claim_dict(rep):
     c = rep.claim
     a, b = _when(rep)
     return _clean({
-        "claim": c.text, "read_as": _reading(rep), "result": _result(rep), "ok": bool(rep.ok), "number": rep.number, "why": rep.why,
-        "claimed": c.amount, "unit": c.unit, "actual": rep.actual, "start": a, "end": b, "values": rep.values, "instead": rep.instead,
+        "claim": c.text, "read_as": _reading(rep), "left_out": c.ignored, "result": _result(rep), "ok": bool(rep.ok), "number": rep.number, "why": rep.why,
+        "claimed": c.amount, "unit": c.unit, "every": c.every, "actual": rep.actual, "start": a, "end": b, "values": rep.values, "instead": rep.instead,
         "start_year": rep.start_year, "from_years_around": rep.around, "line": rep.line, "other_starts": rep.others,
         "ups_and_downs": rep.ups_and_downs, "chance": rep.chance, "chance_line": rep.line_chance, "chance_if_picked": rep.picked, "divided": rep.adjusted,
         "later": rep.later, "fair": _fair(rep), "notes": rep.notes})

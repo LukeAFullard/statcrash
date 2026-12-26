@@ -116,7 +116,7 @@ def _reading(rep):
             return f"{s.name} is {'at or above' if c.direction > 0 else 'at or below'} {_n(c.level)} in {b}{newest}, for the first time {since}"
         if c.kind == "first":
             return f"{s.name} {'rose' if c.direction > 0 else 'fell'} from {before} to {b}{newest}{size}: the first {way} {since}"
-        return f"the change of {s.name} from {before} to {b}{newest}{size} is the {'smallest' if c.gentle else 'biggest'} {way} {since}"
+        return f"the change of {s.name} from {before} to {b}{newest}{size}{',' if newest or size else ''} is the {'smallest' if c.gentle else 'biggest'} {way} {since}"
     if c.kind == "level":
         bound = {"least": "at least ", "most": "at most ", "near": "almost ", "about": "about "}.get(c.bound, "")
         return f"{s.name} was {bound}{_n(c.level)} in {b}{newest}"
@@ -248,7 +248,8 @@ def _changes(rep):
     way, ways = ("rise", "rises") if d > 0 else ("fall", "falls")
     if c.kind == "first" and c.level is not None:
         side = "at or above" if d > 0 else "at or below"
-        out = [f"{_cap(s.name)} was {_n(rep.values[1])} in {b}, {'' if r['now'] else 'which is not '}{side} {_n(c.level)}."]
+        short = "just short of" if rep.number == "nearly right" else f"which is not {side}"
+        out = [f"{_cap(s.name)} was {_n(rep.values[1], c.level)} in {b}, {side if r['now'] else short} {_n(c.level)}."]
         if r["others"]:
             out.append(f"It was {side} that level before, last in {r['others'][-1]}.")
         elif r["now"]:
@@ -267,15 +268,18 @@ def _changes(rep):
         return out
     top = "smallest" if c.gentle else "biggest"
     for k, f in r["found"].items():
-        words = "In percent" if k == "percent" else "In numbers" if len(r["found"]) > 1 else "Here"
+        words = "In percent, it" if k == "percent" else "In numbers, it" if len(r["found"]) > 1 else "It"
         unit = k
-        if r["tops"][k]:
-            out.append(f"{words}, it is the {top} {way} of {f['n'] + 1}. Next comes {_change(f['best'][1], unit)} in {f['best'][0]}.")
-        elif d * f["now"] > 0:
-            out.append(f"{words}, it is number {f['rank']} of {f['n'] + 1}. The {top} is {_change(f['best'][1], unit)} in {f['best'][0]}.")
-        else:
-            out.append(f"{words}, it is not a {way} at all.")
+        if d * f["now"] <= 0:
+            out.append(f"It is not a {way} at all.")
             break
+        if r["tops"][k] and d * f["best"][1] <= 0:
+            out.append(f"It is the only {way} in that time.")
+            break
+        if r["tops"][k]:
+            out.append(f"{words} is the {top} {way} in that time. Next comes {_change(f['best'][1], unit)} in {f['best'][0]}.")
+        else:
+            out.append(f"{words} is number {f['rank']} of {f['n'] + 1}. The {top} is {_change(f['best'][1], unit)} in {f['best'][0]}.")
     return out
 
 
@@ -442,7 +446,7 @@ def _fair(rep):
             return text + (f", the first {way} since {r['since']}." if r["now"] and not r["others"] and r["since"] else ".")
         f = r["found"][r["unit"]]
         if len(set(r["tops"].values())) > 1:
-            return text + f", the {'smallest' if c.gentle else 'biggest'} {way} of {f['n'] + 1} in {'percent' if r['unit'] == 'percent' else 'numbers'}, but not in {'numbers' if r['unit'] == 'percent' else 'percent'}."
+            return text + f", the {'smallest' if c.gentle else 'biggest'} {way} in {'percent' if r['unit'] == 'percent' else 'numbers'}, but not in {'numbers' if r['unit'] == 'percent' else 'percent'}."
         nth = "" if f["rank"] == 1 else f"number {f['rank']} "
         return text + (f", {nth or 'the '}{'smallest ' if c.gentle and not nth else 'biggest ' if not nth else ''}{'of the ' + str(f['n'] + 1) + ' last changes' if nth else way + ' of the last ' + str(f['n'] + 1)}." if r["direction"] * (z - x) > 0 else ".")
     if c.kind == "record":

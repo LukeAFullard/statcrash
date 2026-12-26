@@ -1,0 +1,33 @@
+python validation/more_claims.py 55 1
+
+kind of claim   in truth    number               right       nearly right              wrong  cannot be checked           not read
+biggest         right           53                  53                  0                  0                  0                  0
+biggest         wrong          366                   0                  0                366                  0                  0
+first           right            8                   8                  0                  0                  0                  0
+first           wrong          404                   0                  0                404                  0                  0
+from last year  right          228                 228                  0                  0                  0                  0
+from last year  wrong          201                   0                  0                201                  0                  0
+level           right          214                 214                  0                  0                  0                  0
+level           wrong          213                   0                  0                213                  0                  0
+month           right          191                 191                  0                  0                  0                  0
+month           wrong          164                   0                  0                164                  0                  0
+more than       right          225                 225                  0                  0                  0                  0
+more than       wrong          203                   0                  0                203                  0                  0
+quarter         right          188                 188                  0                  0                  0                  0
+quarter         wrong          183                   0                  0                183                  0                  0
+rate            right          168                 168                  0                  0                  0                  0
+rate            wrong          189                   0                  0                189                  0                  0
+record          right           49                  49                  0                  0                  0                  0
+record          wrong           75                   0                  0                 75                  0                  0
+run             right           98                  98                  0                  0                  0                  0
+run             wrong          320                   0                  0                320                  0                  0
+threshold       right           37                  37                  0                  0                  0                  0
+threshold       wrong          115                   0                  2                113                  0                  0
+values          right          118                 118                  0                  0                  0                  0
+values          wrong          126                   0                  0                126                  0                  0
+year ending     right          178                 178                  0                  0                  0                  0
+year ending     wrong          129                   0                  0                129                  0                  0
+year to         right          201                 201                  0                  0                  0                  0
+year to         wrong          180                   0                  0                180                  0                  0
+ALL             right         1956                1956                  0                  0                  0                  0
+ALL             wrong         2868                   0                  2               2866                  0                  0

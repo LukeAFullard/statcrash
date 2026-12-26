@@ -56,7 +56,7 @@ def way(rng, up):
 def claim(t, rng):
     """(kind, sentence, table, is it true?) or None when there is nothing to say about this table."""
     wrong = rng.random() < 0.5
-    kind = str(rng.choice(["rate", "quarter", "month", "year to", "year ending", "biggest", "first", "run", "record", "level", "values", "from last year"]))
+    kind = str(rng.choice(["rate", "quarter", "month", "year to", "year ending", "biggest", "first", "run", "record", "level", "values", "from last year", "threshold", "more than"]))
     off = float(rng.choice([0.4, 1.8])) if wrong else 1.0
     name = str(rng.choice(["Sales", "House prices", "Exports", "Visits"]))
     dates, by_month = t.monthly()
@@ -131,7 +131,7 @@ def claim(t, rng):
     v = t.grouped({"year": 12, "quarter": 3, "month": 1}[grain])
     g = sorted(v)
     per = {"year": 1, "quarter": 4, "month": 12}[grain]
-    if kind in ("biggest", "first", "run", "record"):
+    if kind in ("biggest", "first", "run", "record", "threshold"):
         table = {"year": {str(k): x for k, x in v.items()}, "month": dates, "quarter": {f"{k // 4} Q{k % 4 + 1}": x for k, x in v.items()}}[grain]
         e = g[-1]
         moves = {k: v[k] - v[k - 1] for k in g[1:]}
@@ -154,6 +154,21 @@ def claim(t, rng):
             true = all(s * moves[k] > 0 for k in g[-n:])
             words = {2: "second", 3: "third"}[n]
             return kind, f"{name} {'rose' if up else 'fell'} for the {words} {grain} in a row", table, true
+        if kind == "threshold":  # above 90 for the first time since 2012
+            x = np.array([v[k] for k in g])
+            if s * (v[e] - np.median(x)) <= 0:
+                return None
+            level = float(f"{v[e] - s * rng.choice([0.002, 0.01, 0.03]) * v[e]:.3g}")
+            window = [k for k in g if k // per > since and k < e]
+            if not window or min(abs(x / level - 1)) < 1e-4:
+                return None
+            true = s * v[e] >= s * level and all(s * v[k] < s * level for k in window)
+            if grain != "year" and not true:  # the sentence may also be about whole years: leave it out if it is right for those
+                w = t.grouped(12)
+                h = [k for k in sorted(w) if k > since]
+                if h and s * w[h[-1]] >= s * level and all(s * w[k] < s * level for k in h[:-1]):
+                    return None
+            return kind, f"{name} are {'above' if up else 'below'} {level:,g} for the first time since {since}", table, true
         if grain != "year":
             return None
         years = v
@@ -164,6 +179,11 @@ def claim(t, rng):
     date = {"year": f"{b}", "quarter": f"the {QUARTERS[b % 4]} quarter of {b // 4}", "month": f"{MONTHS[b % 12]} {b // 12}"}[grain]
     if kind == "level":
         return kind, f"{name} {rng.choice(['were', 'reached', 'stood at'])} {v[b] * (off if wrong else 1):,.1f} in {date}", dates if grain != "year" else {str(k): x for k, x in v.items()}, not wrong
+    if kind == "more than":
+        up = bool(rng.random() < 0.5)
+        x = v[b] * (1 - (0.04 if up else -0.04) * (-3 if wrong else 1))
+        words = ["topped", "were more than", "exceeded"] if up else ["were less than", "were below", "were under"]
+        return kind, f"{name} {rng.choice(words)} {x:,.1f} in {date}", dates if grain != "year" else {str(k): q for k, q in v.items()}, not wrong
     a, z = v[b - 1], v[b]
     if abs(z / a - 1) < 0.01:
         return None

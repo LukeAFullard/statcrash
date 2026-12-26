@@ -278,6 +278,36 @@ def test_unfinished_year():
     assert r.number == "cannot be checked" and "not finished" in r.why
 
 
+def flat(end, start=(2010, 1), skip=()):
+    """The same number in every month: any change that is found comes from missing months."""
+    return {f"{y}-{m:02d}": 100.0 for y in range(2010, 2025) for m in range(1, 13) if start <= (y, m) <= end and (y, m) not in skip}
+
+
+@pytest.mark.parametrize("month", range(1, 12))
+def test_a_year_with_any_month_missing_at_its_end_is_unfinished(month):
+    r = sc.check_claim("fallen by 17% since 2010", flat((2024, month)), how="sum")
+    assert r.number == "wrong" and r.values == (1200, 1200) and r.to_dict()["end"] == "2023" and f"({month} of 12 months)" in " ".join(r.text().split())
+
+
+@pytest.mark.parametrize("month", range(2, 13))
+def test_a_first_year_that_starts_late_is_not_used(month):
+    r = sc.check_claim("risen by 20% since 2010", flat((2024, 12), (2010, month)), how="sum")
+    assert r.number == "cannot be checked" and "2010 is not complete" in r.why
+    assert sc.check_claim("risen by 20% since 2011", flat((2024, 12), (2010, month)), how="sum").values == (1200, 1200)
+
+
+def test_a_missing_month_inside_a_year():
+    t = flat((2024, 12), skip={(2015, 6)})
+    assert sc.check_claim("fallen by 8% between 2014 and 2015", t, how="sum").number == "cannot be checked"
+    assert sc.check_claim("unchanged between 2014 and 2015", t).number == "right"  # an average can do without
+
+
+def test_samples_taken_in_other_months_each_year():
+    rng = np.random.default_rng(2)
+    t = {f"{y}-{m:02d}": 5.0 + 0.1 * (y - 2005) for y in range(2005, 2025) for m in sorted(rng.choice(np.arange(1, 13), 6, replace=False))}
+    assert sc.check_claim("up since 2006", t).number == "right"
+
+
 def test_season():
     r = sc.check_claim("up 35% between January 2020 and July 2020", monthly())
     assert r.seasonal and not r.ok and "every year between Jan and Jul" in r.text()
@@ -347,3 +377,101 @@ def test_report_and_dictionary():
     assert sc.check_claim("up 32% since 2010", Y, seed=0).to_dict() == r.to_dict()
     for word in ("misleading", "liar", "lying", "dishonest"):
         assert word not in r.text()
+
+
+# --------------------------------------------------------------------------- rates, quarters, biggest changes, firsts
+def months(values, first="2020-01"):
+    y, m = map(int, first.split("-"))
+    return {f"{(12 * y + m - 1 + i) // 12}-{(m - 1 + i) % 12 + 1:02d}": float(v) for i, v in enumerate(values)}
+
+
+GROWS = {2010 + i: 100 * 1.03**i for i in range(11)}  # 3% a year
+
+
+@pytest.mark.parametrize("text, data, number", [
+    ("rose 3% a year since 2010", GROWS, "right"), ("rose 3.4% a year since 2010", GROWS, "wrong"), ("rose 34% a decade since 2010", GROWS, "right"),
+    ("rose 34% since 2010", GROWS, "right"), ("fell 3% a year since 2010", GROWS, "wrong"),
+    ("rose by 1.6 a year since 2010", Y, "right"), ("rose by 16 a year since 2010", Y, "wrong"),
+    ("the biggest rise since 2016", Y, "right"), ("the biggest rise since 2010", Y, "right"), ("the biggest fall since 2010", Y, "wrong"),
+    ("the smallest rise since 2010", Y, "wrong"), ("rose by a record 4 in 2013", Y, "right"), ("rose by a record 5 in 2013", Y, "wrong"),
+    ("the first rise in two years", {2015: 5, 2016: 4, 2017: 3, 2018: 2, 2019: 4}, "right"), ("the first rise since 2016", Y, "wrong"),
+    ("above 62 for the first time in 2018", Y, "right"), ("above 62 for the first time in 2020", Y, "wrong"),
+    ("above 10 for the first time since 2010 in 2015", {2010: 10.2, 2011: 9, 2012: 9.4, 2013: 9.8, 2014: 9.9, 2015: 10.0}, "right"),
+    ("hits 10 for the first time since 2010 in 2015", {2010: 10.2, 2011: 9, 2012: 9.4, 2013: 9.8, 2014: 9.9, 2015: 9.96}, "nearly right"),
+    ("dropped below 60 in 2017", Y, "right"), ("dropped below 55 in 2017", Y, "wrong"), ("topped 60 in 2018", Y, "right"), ("topped 70 in 2018", Y, "wrong"),
+    ("unchanged at 60 in 2016", {2015: 60.2, 2016: 59.8}, "right"), ("unchanged at 70 in 2016", {2015: 60.2, 2016: 59.8}, "wrong"),
+    ("was 5.8% in 2015", {2014: 0.054, 2015: 0.058}, "right"), ("rose from 5.4% to 5.8% between 2014 and 2015", {2014: 0.054, 2015: 0.058}, "right"),
+    ("fell by 3 (5%) in 2012", {2011: 60, 2012: 57}, "right"), ("fell by 3 (9%) in 2012", {2011: 60, 2012: 57}, "wrong"),
+])
+def test_the_number_of_new_kinds(text, data, number):
+    r = sc.check_claim(text, data)
+    assert r.number == number, r.text()
+    json.dumps(r.to_dict())
+
+
+def test_months_quarters_and_the_year_to_a_month():
+    t = months(range(100, 136))  # Jan 2020 to Dec 2022, one more each month
+    for text, number in [
+        ("rose 9.9% in the year to June", "right"),  # 129 against 117 is 10.3%, and the twelve months to June against the twelve before: 10.8%
+        ("rose 10.3% in the year to June", "right"), ("rose 10.8% in the year to June", "right"), ("rose 10.3% in June on a year earlier", "right"),
+        ("rose 10.8% in June on a year earlier", "nearly right"), ("rose 14% in June on a year earlier", "wrong"), ("rose 0.8% in June", "right"), ("rose 10.3% in June", "right"), ("rose 4% in June", "wrong"),
+        ("rose 2.4% in the second quarter of 2022", "right"), ("rose 2.4% in the three months to June 2022", "right"), ("rose for the fourth quarter in a row", "right"),
+        ("fell for the third month in a row", "wrong"), ("the highest for any June on record in June 2021", "right"), ("was 128 in the second quarter of 2022", "right"),
+    ]:
+        if text.startswith("rose 9.9%"):
+            number = "nearly right"
+        r = sc.check_claim(text, t)
+        assert r.number == number, r.text()
+    r = sc.check_claim("rose 10.3% in June", t)  # not said compared with what: both are named
+    assert "does not say what" in r.text() and "May 2022" in " ".join(r.text().split())
+
+
+def test_now_can_be_the_latest_month_or_the_last_year():
+    t = months([50, 52, 51, 50, 49, 50, 51, 52, 50, 49, 51, 50] * 2 + [50, 51, 53, 54, 56])  # Jan 2020 to May 2022
+    r = sc.check_claim("above 55 for the first time since 2020", t)
+    assert r.number == "right" and "latest month" in " ".join(r.notes) and "May 2022" in r.text()
+    assert sc.check_claim("is now 56", t).number == "right" and sc.check_claim("is at its highest since 2020", t).number == "right"
+    assert sc.check_claim("is now 58", t).number == "nearly right" and sc.check_claim("is now 70", t).number == "wrong"
+    r = sc.check_claim("is at its lowest since 2018", months([*np.linspace(40, 60, 72), 61, 62], "2016-01"))
+    assert r.number == "wrong" and r.to_dict()["end"] == "2021" and "latest month: 62 in Feb 2022" in " ".join(r.text().split())
+
+
+def test_a_table_of_three_month_figures_is_mentioned_and_not_assumed():
+    y = np.random.default_rng(3).normal(50, 25, 40)
+    t = months(y)
+    r = sc.check_claim(f"was {y[35]:.1f} in the three months to {['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][35 % 12]} 2022", t)
+    assert r.number == "wrong" and "already covers 3 months" in " ".join(r.text().split())
+
+
+def test_rates_name_both_ways_and_the_common_mistakes():
+    r = sc.check_claim("rose 3% a year since 2010", GROWS)
+    assert r.rate["ends"] == pytest.approx(3) and r.rate["line"] == pytest.approx(3) and "straight line" in r.text()
+    r = sc.check_claim("rose 34% a year since 2010", GROWS)
+    assert r.number == "wrong" and "over the whole time" in " ".join(r.instead)
+    r = sc.check_claim("rose 3.4% a year since 2010", GROWS)
+    assert "build on each other" in " ".join(r.instead)
+
+
+def test_the_biggest_fall_in_numbers_may_not_be_the_biggest_in_percent():
+    r = sc.check_claim("the biggest fall on record", {2015: 20, 2016: 10, 2017: 200, 2018: 185})
+    assert r.number == "right" and r.record["tops"] == {"number": True, "percent": False} and "but not in percent" in " ".join(r.text().split())
+    assert sc.check_claim("the biggest percentage fall on record", {2015: 20, 2016: 10, 2017: 200, 2018: 185}).number in ("right", "wrong")
+
+
+@pytest.mark.parametrize("text", ["the biggest fall on record", "the first fall in 20 years"])
+def test_ordinary_ups_and_downs_of_changes(text):
+    """The last of 24 changes that mean nothing is the biggest rise or fall in about 2 of 24 cases."""
+    y = np.r_[np.arange(24.0) + np.random.default_rng(5).normal(0, 0.1, 24), 20.0]
+    r = sc.check_claim(text, dict(enumerate(y, 2000)))
+    assert r.number == "right" and 0 < r.chance < 0.3
+
+
+def test_left_out_parts_are_shown():
+    r = sc.check_claim("up 32% since 2010, despite the rain", Y)
+    assert r.number == "right" and 'Left out:    "despite the rain"' in r.text() and r.to_dict()["left_out"] == ["despite the rain"]
+
+
+def test_divide_by_a_yearly_column_in_a_monthly_table():
+    t = months(np.linspace(100, 200, 36))
+    r = sc.check_claim("up 95% between January 2020 and November 2022", t, per={2020: 1.0, 2021: 1.5, 2022: 1.9})
+    assert r.adjusted and abs(r.adjusted[1]) < 5

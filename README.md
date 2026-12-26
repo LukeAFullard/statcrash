@@ -168,7 +168,7 @@ to say it. [The guide](docs/check-a-claim.md) explains every part.
 
 - [How it works](docs/how-it-works.md)
 - [The evidence that it works](docs/evidence.md). For p-values, 1 of 328 sound analyses was accused, and 0 of 113 bad ones were called sound. For intervals, that was 2 of 1,553
-  and 1 of 399. For claims, all 2,140 numbers were judged correctly, and 1% to 3% of chance movements were taken for a real change
+  and 1 of 399. For claims, 6,962 of 6,964 made-up ones were judged correctly, and 1% to 3% of chance movements were taken for a real change
 - Folders: `src` is the Python package, `r` is the R package (after a change in `src`, run `python r/update.py`), `examples` holds the example data, `validation` and `audit` hold the scripts and results behind the evidence,
   `page` is the results page, and `drafts` holds an unposted report for SciPy and ideas for later
 

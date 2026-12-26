@@ -70,15 +70,18 @@ It shuffles in the same way as `check_analysis`, with the same range for few blo
 ## `check_claim`
 
 1. **Read the sentence.** Dates, amounts and words such as "rose" or "highest" are taken out one by one. An amount counts only if it stands next to its word. If a number is
-   left over, or two readings are possible, it stops and says why. No language model is used, so the same sentence always gives the same answer.
+   left over, or two readings are possible, it stops and says why. If only one part of a long sentence can be read, the rest is left out, but only when it holds no number,
+   date, record, condition or forecast. No language model is used, so the same sentence always gives the same answer.
 2. **Check the number**, allowing for rounding. If it is wrong, the usual slips are tried: percentage points for percent, the wrong base, "to 300%" for "by 300%", other start years,
-   and for tables with months also January to December and similar.
+   and for tables with months also January to December and similar. If the sentence leaves something open, such as what June is compared with, the usual readings are tried and the
+   report names them. A second way to read the *table* is only mentioned, and never counts as right.
 3. **Look at the start.** The start year is compared with the two years on each side. If 80% or more of the change disappears when you start from those
    years, the report says that the start decides it. If more than 40% disappears, it says "partly".
 4. **Make up series in which nothing lasting happens.** Public series differ: some return to their usual level, some wander off, and some do a bit of both. So series of 14 kinds
    are made, with the same surprises as in your table. Those that resemble your table count most: in how much one step looks like the step before, and in how far the values stray
    from a straight line. A steady rise changes neither, so a real rise does not hide itself. Then it counts how often the made-up series show such a change between two years,
-   such a steep line through all years, and such a line when the start is picked to suit the claim.
+   such a steep line through all years, and such a line when the start is picked to suit the claim. For records, first rises and runs, it counts how often the last year of a
+   made-up series is one.
 5. **For "has not risen since"**, the earlier rise is added to the made-up series. If they show such a pause often, the pause is no sign that the rise stopped.
 
 The idea of trying other start and end years to find picked ones is not new. Asudeh and others described it in

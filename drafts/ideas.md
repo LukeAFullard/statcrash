@@ -24,7 +24,7 @@ change is unusual for that series, and how much the answer depends on the start 
 Possible next steps:
 
 - **Other groups.** "Up 30% in this region": what would the same claim say about the other 49?
-- **Records for changes**, such as "the biggest fall since 2008", and rates, such as "0.2 degrees per decade".
+- **Two claims in one sentence**: split them, and check both. This is why most news sentences are refused now.
 - **The arithmetic**, without any table: poll leads inside the margin of error, "doubled" from 1 to 2 cases.
 - **Fetching the series** from public sources, and a web page where anyone can paste a claim.
 

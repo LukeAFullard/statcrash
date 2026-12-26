@@ -148,7 +148,9 @@ limit, about two thirds of a trend is left. In the ten records with that many or
 
 `validation/claims.py` makes up series for which the truth is known, writes a claim about each in words, and checks it.
 
-- **The number.** All 1,568 right numbers were called right, and all 572 wrong ones were called wrong.
+- **The number.** All 1,568 right numbers were called right, and all 572 wrong ones were called wrong. `validation/more_claims.py` does the same for rates per year, months,
+  quarters, the year to a month, the biggest and the first change, runs and levels, in many wordings. All 1,956 right claims were called right. Of 2,868 wrong ones, 2,866 were called
+  wrong, and two that missed by less than rounding were called nearly right.
 - **Chance movements.** In 2,258 series nothing lasting happens. "It is more than ordinary ups and downs" was said about 1% of them, or 3% when the start was the one that
   gives the largest change. The worst kind of series, one that wanders freely, gave 5% and 8%.
 - **Real rises.** A rise of six times the error of a single year was recognised in 99% of series of 60 years or more. With 15 to 30 years that was 64%, and most of the others
@@ -158,7 +160,7 @@ limit, about two thirds of a trend is left. In the ten records with that many or
 
 ### It gives sensible answers about real series
 
-`audit/public_claims.py` checks 14 claims of a well-known kind about sea ice, temperature, carbon dioxide and unemployment. We wrote them ourselves; they are not quotes.
+`audit/public_claims.py` checks 20 claims of a well-known kind about sea ice, temperature, carbon dioxide and unemployment. We wrote them ourselves; they are not quotes.
 [All answers](../audit/public_claims.txt)
 
 | Claim | What it found |
@@ -168,10 +170,21 @@ limit, about two thirds of a trend is left. In the ten records with that many or
 | There has been no warming since 1998 (said in 2012) | Nearly right, but the years next to 1998 give a different answer |
 | Arctic sea ice has halved since 1980 | Not right: down 37% |
 
-### It refuses more sentences than it misreads
+### It refuses many long sentences, and misreads few
 
-We tried it on 126 sentences about statistics from official websites. It had not seen them before. Most hold several numbers, or are no claim about one series. It refused 96 and read 30.
-Five of those 30 were misread. They have been corrected since, but others will turn up, so look at the line "Read as" in every report. This trial is not in the repository.
+We took 551 sentences with statistics from news sites in Britain, Ireland, Australia, New Zealand, Canada, the United States, Germany and Qatar. We first marked by hand which of them hold one claim that a table
+could settle, and only then ran the reader, which had not seen them. The sentences came in two sets, and the reader was improved between the two.
+
+| Sentences with one claim | First version | Now |
+|---|---|---|
+| Read correctly | 20 of 120 | 41 of 120 |
+| Misread | 16 | 7 |
+| Refused | 84 | 72 |
+
+The other 431 sentences hold several claims, a forecast, a comparison between places, or no claim. The first version read 42 of them as if they were a claim, and the new one 22.
+
+The causes of these misreadings have been corrected since, but others will turn up, so look at the line "Read as" in every report. News sentences are long. A claim that you shorten yourself is
+read far more often. This trial is not in the repository, because the sentences belong to the news sites.
 
 ## `crash_test`
 
