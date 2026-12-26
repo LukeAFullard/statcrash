@@ -24,11 +24,14 @@ stands out among all of them. \code{"columns"} when every region has a column of
 \item{seed}{For the made-up series that show what ordinary ups and downs can do.}
 }
 \value{A report. Print it to read it. \code{report$ok}, \code{report$number}, \code{report$start_year}, \code{report$ups_and_downs}
-and \code{report$to_dict()} give its parts.}
+and \code{report$to_dict()} give its parts. \code{report$save("claim.html")} writes a page with a chart and the whole report, and
+\code{report$save("claim.svg")} writes only the chart.}
 \examples{
 \dontrun{
 ice <- read.csv(system.file("extdata", "sea_ice.csv", package = "statcrash"))
-check_claim("Arctic sea ice is up more than 30\% since 2012", ice, "extent")
+report <- check_claim("Arctic sea ice is up more than 30\% since 2012", ice, "extent")
+report
+report$save("sea-ice.html")
 
 states <- read.csv(system.file("extdata", "state_income.csv", package = "statcrash"))
 check_claim("Household income in Maine is up 42\% since 2015", states, by = "state")

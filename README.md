@@ -146,13 +146,18 @@ import statcrash as sc
 
 ice = pd.read_csv("examples/sea_ice.csv")        # columns: year, extent
 
-print(sc.check_claim("Arctic sea ice is up more than 30% since 2012", ice))
+report = sc.check_claim("Arctic sea ice is up more than 30% since 2012", ice)
+print(report)
 ```
 
 ```text
 RESULT: The number is right, but it depends on the start: counted from the average of 2010 to 2014, it is up
         2.6%, and ordinary ups and downs give this easily.
 ```
+
+`report.save("claim.html")` puts the result in a page with a chart that you can send to someone:
+
+![The chart of this claim. The ice shrank from 7 to below 5 since 1979. 2012 is the lowest year of all, and the claim starts there.](docs/images/sea-ice.svg)
 
 If the claim is about one region, school or product of many, add `by="region"`. The report then says whether that one stands out, or whether you would find one like it anyway among so many.
 
@@ -170,7 +175,7 @@ to say it. [The guide](docs/check-a-claim.md) explains every part.
 
 - [How it works](docs/how-it-works.md)
 - [The evidence that it works](docs/evidence.md). For p-values, 1 of 328 sound analyses was accused, and 0 of 113 bad ones were called sound. For intervals, that was 2 of 1,553
-  and 1 of 399. For claims, 6,962 of 6,964 made-up ones were judged correctly, and 1% to 3% of chance movements were taken for a real change. A region that was only picked was said to stand out in 11 of 729 cases
+  and 1 of 399. For claims, 8,356 of 8,361 made-up ones were judged correctly, and 1% to 3% of chance movements were taken for a real change. A region that was only picked was said to stand out in 11 of 729 cases
 - Folders: `src` is the Python package, `r` is the R package (after a change in `src`, run `python r/update.py`), `examples` holds the example data, `validation` and `audit` hold the scripts and results behind the evidence,
   `page` is the results page, and `drafts` holds an unposted report for SciPy and ideas for later
 

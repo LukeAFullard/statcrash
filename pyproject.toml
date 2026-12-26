@@ -23,7 +23,8 @@ dependencies = ["numpy>=1.24"]
 
 [project.optional-dependencies]
 examples = ["pandas>=1.5", "scipy>=1.11"]
-dev = ["pytest", "pytest-xdist", "scipy>=1.11", "pandas>=1.5", "ruff"]
+pictures = ["matplotlib>=3.7"]
+dev = ["pytest", "pytest-xdist", "scipy>=1.11", "pandas>=1.5", "matplotlib>=3.7", "ruff"]
 
 [project.urls]
 Repository = "https://github.com/LukeAFullard/statcrash"

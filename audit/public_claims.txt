@@ -25,7 +25,7 @@ The last year in the tables: September sea ice 2026, temperature 2025, CO2 2025,
    Temperature: 0.648 in 2012, up 0.04 from 0.608 in 1998, and up 0.211 from the average of 1996 to 2000.
 
 "There has been no warming since 1998"
-   RESULT: The claim is not right.
+   RESULT: The claim is not right: temperature went up 0.578.
    Temperature: 1.19 in 2025, up 0.578 from 0.608 in 1998, and up 0.748 from the average of 1996 to 2000.
 
 "The world has warmed by 0.8 degrees since 1970"
@@ -65,7 +65,7 @@ The last year in the tables: September sea ice 2026, temperature 2025, CO2 2025,
    CO2: 427 in 2025, up 37.2 from 390 in 2010, or up 2.48 a year.
 
 "The biggest fall in sea ice on record was in 2012"
-   RESULT: The record is not right.
+   RESULT: The record is not right: the fall in 2007 was bigger.
    September sea ice: 3.57 in 2012, down 22% from 4.56 in 2011, number 2 of the 33 last changes.
 
 "Unemployment saw its biggest monthly rise on record in April 2020"

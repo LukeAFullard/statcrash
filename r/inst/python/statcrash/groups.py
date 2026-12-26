@@ -36,6 +36,7 @@ class Group:
     chance: float | None = None  # how often the group that stands out most strays this far when none differs for good
     answer: str | None = None  # "yes", "perhaps", "no", "shared", "too few" or None when there is only a comparison
     left_out: list = field(default_factory=list)  # (names, why)
+    lines: dict = field(default_factory=dict, repr=False)  # the numbers of every group, for the chart
 
 
 # --------------------------------------------------------------------------- the groups in a table
@@ -228,6 +229,7 @@ def compare(rep, raw, name, totals, how, seed, word, words):
         g.rows = sorted(((k, None, float(v), float(v)) for k, v in ok.items()), key=lambda r: -r[3])
         g.rank = 1 + sum(v > ok[name] for v in ok.values())
         g.average = float(np.mean(list(ok.values())))
+        g.lines = {k: grid[k] for k in ok}
         return g
     if c.kind != "change":
         return _the_same(g, rep, raw, grid, how, seed)
@@ -237,6 +239,7 @@ def compare(rep, raw, name, totals, how, seed, word, words):
     g.n = len(ok)
     if g.n < 2:
         return None
+    g.lines = ok
     d = c.direction or (1 if rep.values[1] >= rep.values[0] else -1)
     percent = _in_percent(rep)
 

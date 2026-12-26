@@ -56,7 +56,7 @@ def way(rng, up):
 def claim(t, rng):
     """(kind, sentence, table, is it true?) or None when there is nothing to say about this table."""
     wrong = rng.random() < 0.5
-    kind = str(rng.choice(["rate", "quarter", "month", "year to", "year ending", "biggest", "first", "run", "record", "level", "values", "from last year", "threshold", "more than"]))
+    kind = str(rng.choice(["rate", "quarter", "month", "year to", "year ending", "biggest", "first", "run", "run of years", "record", "level", "values", "from last year", "threshold", "more than"]))
     off = float(rng.choice([0.4, 1.8])) if wrong else 1.0
     name = str(rng.choice(["Sales", "House prices", "Exports", "Visits"]))
     dates, by_month = t.monthly()
@@ -116,6 +116,15 @@ def claim(t, rng):
             return kind, f"{name} {way(rng, r > 0)} {said}% in the {rng.choice(['year', '12 months'])} to {date}", dates, not wrong
         v, w = by_month[b], by_month[b - 12]
         return kind, f"{name} were {v * (off if wrong else 1):,.0f} in {date}, {'up' if v > w else 'down'} {size(r)}% from a year earlier", dates, not wrong
+    if kind == "run of years":  # June against June in a table with months
+        n = int(rng.integers(2, 5))
+        b = int(rng.choice(ks[12 * n:]))
+        up = bool(by_month[b] > by_month[b - 12]) != (rng.random() < 0.15)
+        true = all((by_month[b - 12 * i] - by_month[b - 12 * i - 12]) * (1 if up else -1) > 0 for i in range(n))
+        month, year = MONTHS[b % 12], b // 12
+        if rng.random() < 0.5:
+            return kind, f"{name} have {'risen' if up else 'fallen'} every year between {month} {year - n} and {month} {year}", dates, true
+        return kind, f"{name} {'rose' if up else 'fell'} for the {['second', 'third', 'fourth'][n - 2]} year in a row in {month} {year}", dates, true
     if kind == "year ending":
         i = int(rng.integers(23, len(ks)))
         now, then = t.y[i - 11: i + 1].mean(), t.y[i - 23: i - 11].mean()

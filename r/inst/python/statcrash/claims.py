@@ -476,6 +476,23 @@ class ClaimReport:
     def __repr__(self):
         return self.text()
 
+    def chart(self):
+        """The claim in a picture. A notebook shows it; ``.save("claim.svg")`` writes it to a file."""
+        from .chart import claim_chart
+
+        return claim_chart(self)
+
+    def save(self, path):
+        """Write the whole report as a page ("claim.html"), or only its chart ("claim.svg", or "claim.png" and "claim.pdf" with matplotlib)."""
+        from .chart import save_claim
+
+        return save_claim(self, path)
+
+    def _repr_html_(self):  # what a notebook shows
+        from html import escape
+
+        return f"<pre>{escape(self.text())}</pre>\n{self.chart().svg()}"
+
     def to_dict(self):
         from .claims_report import claim_dict
 
@@ -724,6 +741,7 @@ def _places(rep):
     if b is None or b < 0 or (not looks_back and not np.isfinite(s.y[b])):
         first = start if c.start not in (None, "first") else None
         rep.why = (f"the table has no number for {first}" if first and s.first <= _key(first, s.step) <= s.last else
+                   f"the table ends in {s.label(e)}, before {first}" if first and _key(first, s.step) > s.last else
                    f"the table starts in {s.label(0)}" + (f", after {first}" if first else f", and {c.back[0]} {c.back[1]}s before {s.label(e)} is earlier"))
         return False
     if b >= e:
@@ -731,6 +749,8 @@ def _places(rep):
         return False
     if per > 1 and ((e - b) % per == 0 and c.kind in ("change", "flat") or c.same_month):  # the same month every year: no season to worry about
         _thin(rep, per, b, e)
+    elif c.kind == "run" and c.over and per > PER[c.over]:  # "for the third year in a row in June": June against June
+        _thin(rep, per // PER[c.over], b, e)
     elif s.roll > 1 and (e - b) % s.roll == 0 and c.kind in ("change", "flat"):  # periods that do not overlap
         _thin(rep, s.roll, b, e)
     else:
@@ -801,10 +821,10 @@ def _rate(rep, d, unit):
     if unit == "percent":
         ends = d * 100 * ((last / first) ** (1 / times) - 1) if last > 0 else math.nan
         level = np.log(s.y[x][good]) if np.nanmin(s.y[x]) > 0 else None
-        line = d * 100 * (math.exp(np.polyfit(x[good], level, 1)[0] * steps) - 1) if level is not None and good.sum() >= 5 else None
+        line = d * 100 * (math.exp(np.polyfit(x[good], level, 1)[0] * steps) - 1) if level is not None and good.sum() >= 4 else None  # with three, it is the same as from end to end
     else:
         ends = d * (last - first) / times
-        line = d * float(np.polyfit(x[good], s.y[x][good], 1)[0]) * steps if good.sum() >= 5 else None
+        line = d * float(np.polyfit(x[good], s.y[x][good], 1)[0]) * steps if good.sum() >= 4 else None
     simple = d * _amount(first, last, unit, 1) / times
     rep.rate = {"ends": ends, "line": line, "simple": simple, "times": times}
     rep.actual = ends

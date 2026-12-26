@@ -1,6 +1,7 @@
 """Every example in the documentation runs, gives the verdict printed below it, and every link leads somewhere."""
 import functools
 import re
+import shutil
 from pathlib import Path
 
 import pytest
@@ -30,8 +31,9 @@ def test_links_lead_somewhere(page):
 
 
 @pytest.mark.parametrize("page", [p for p in PAGES if "```python" in p.read_text(encoding="utf-8")], ids=lambda p: p.name)
-def test_examples_run_and_say_what_is_printed(page, monkeypatch, capsys):
-    monkeypatch.chdir(ROOT)
+def test_examples_run_and_say_what_is_printed(page, monkeypatch, capsys, tmp_path):
+    shutil.copytree(ROOT / "examples", tmp_path / "examples")  # some examples write a file
+    monkeypatch.chdir(tmp_path)
     check = sc.check_analysis
     monkeypatch.setattr(sc, "check_analysis", lambda *a, **k: check(*a, runs=60 if "by" in k else 300, **k))  # quicker than by default
     monkeypatch.setattr(sc, "check_interval", functools.partial(sc.check_interval, runs=400))

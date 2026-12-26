@@ -475,3 +475,56 @@ def test_divide_by_a_yearly_column_in_a_monthly_table():
     t = months(np.linspace(100, 200, 36))
     r = sc.check_claim("up 95% between January 2020 and November 2022", t, per={2020: 1.0, 2021: 1.5, 2022: 1.9})
     assert r.adjusted and abs(r.adjusted[1]) < 5
+
+
+SEEN = {2000: 5.0, 2001: 7.0, 2002: 6.0, 2003: 6.5, 2004: 6.4, 2005: 6.6}
+
+
+@pytest.mark.parametrize("claim, data, because", [
+    ("it is the highest since 2000", SEEN, "The record is not right: the value was higher in 2001, at 7."),
+    ("a record low", SEEN, "The record is not right: the value was lower in 2000, at 5."),
+    ("a record high of 9", {2000: 5, 2001: 7, 2002: 8}, "The record is not right: it is the highest, but at 8."),
+    ("rose for the third year in a row", SEEN, "The run is not right: the value did not rise in 2004."),
+    ("has not risen since 2000", SEEN, "The claim is not right: the value went up 32%."),
+    ("above 6 for the first time since 2000", SEEN, "The claim is not right: the value was at or above 6 before, last in 2004."),
+    ("above 9 for the first time", SEEN, "The claim is not right: the value was 6.6 in 2005."),
+    ("the first rise since 2000", SEEN, "The claim is not right: there was a rise before, in 2003."),
+    ("the first fall since 2000", SEEN, "The claim is not right: there was a fall before, in 2004."),
+    ("the first fall since 2002", {2000: 5, 2001: 4, 2002: 5, 2003: 6, 2004: 7}, "The claim is not right: the value did not fall in 2004."),
+    ("the biggest rise on record", SEEN, "The record is not right: the rise in 2001 was bigger."),
+    ("the biggest fall on record", SEEN, "The record is not right: the value did not fall in 2005."),
+    ("rose by a record 50%", {2000: 5, 2001: 6, 2002: 5, 2003: 8}, "The record is not right: the table gives a rise of 60%."),
+    ("it was 8 in 2003", SEEN, "The number is not right: the table has 6.5 in 2003."),
+])
+def test_a_wrong_claim_comes_with_the_reason(claim, data, because):
+    report = sc.check_claim(claim, data)
+    assert report.number == "wrong"
+    assert " ".join(report.text().split("RESULT: ")[1].split("\n\n")[0].split()) == because
+
+
+def test_runs_of_years_in_a_table_with_months():
+    """"The third year in a row in June" compares June with June, and not every month with the one before."""
+    pd = pytest.importorskip("pandas")
+    t = pd.period_range("2015-01", "2024-06", freq="M")
+    s = pd.Series(100 + 2 * (t.year - 2015) + np.where(t.month % 2 == 0, 0.8, 0) + 5 * np.sin(t.month), index=t.to_timestamp())
+    for claim in ("rose for the third year in a row in June", "rose for the third year in a row in June 2023", "has risen every year since June 2018",
+                  "has risen every year between June 2018 and June 2022"):
+        report = sc.check_claim(claim, s)
+        assert report.number == "right" and report.series.word == "year", claim
+    assert sc.check_claim("fell for the third year in a row in June", s).number == "wrong"
+    assert sc.check_claim("rose for the third month in a row in June 2024", s).number == ("right" if (np.diff(s.to_numpy()[-4:]) > 0).all() else "wrong")
+    s["2023-06-01"] = 1.0
+    report = sc.check_claim("rose for the third year in a row in June", s)
+    assert report.number == "wrong" and report.record["breaks"] == ["Jun 2023"]
+
+
+def test_a_claim_that_starts_after_the_table_ends():
+    assert "the table ends in 2005, before 2013" in sc.check_claim("up 5% since 2013", SEEN).text()
+
+
+def test_a_rate_over_four_years_may_be_that_of_the_line():
+    prices = {1999: 76.3, 2000: 76.0, 2001: 78.4, 2002: 77.4}  # 0.48% a year from end to end, 0.73% along the line
+    line = 100 * (np.exp(np.polyfit(range(4), np.log(list(prices.values())), 1)[0]) - 1)
+    assert sc.check_claim(f"up {line:.1f}% a year between 1999 and 2002", prices).number == "right"
+    assert sc.check_claim("up 0.5% a year between 1999 and 2002", prices).number == "right"
+    assert sc.check_claim("up 1.4% a year between 1999 and 2002", prices).number == "wrong"

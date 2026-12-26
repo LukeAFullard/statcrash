@@ -99,6 +99,14 @@ states <- read.csv(system.file("extdata", "state_income.csv", package = "statcra
 check_claim("Household income in Maine is up 42% since 2015", states, by = "state")
 ```
 
+To see it in a chart, write the report to a file and open it in a browser:
+
+```r
+report <- check_claim("Arctic sea ice is up more than 30% since 2012", ice)
+report$save("sea-ice.html")   # the chart and the whole report
+report$save("sea-ice.svg")    # only the chart
+```
+
 [Check a claim](check-a-claim.md) explains the report. The series can be a data frame, a yearly, quarterly or monthly `ts` such as `AirPassengers`, or a vector with years as names.
 
 ## Check a test

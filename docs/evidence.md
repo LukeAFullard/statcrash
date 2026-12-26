@@ -149,8 +149,8 @@ limit, about two thirds of a trend is left. In the ten records with that many or
 `validation/claims.py` makes up series for which the truth is known, writes a claim about each in words, and checks it.
 
 - **The number.** All 1,568 right numbers were called right, and all 572 wrong ones were called wrong. `validation/more_claims.py` does the same for rates per year, months,
-  quarters, the year to a month, the biggest and the first change, runs and levels, in many wordings. All 1,956 right claims were called right. Of 2,868 wrong ones, 2,866 were called
-  wrong, and two that missed by less than rounding were called nearly right.
+  quarters, the year to a month, the biggest and the first change, runs and levels, in many wordings. All 2,501 right claims were called right. Of 3,720 wrong ones, 3,715 were called
+  wrong, and five that missed by less than rounding were called nearly right.
 - **Chance movements.** In 2,258 series nothing lasting happens. "It is more than ordinary ups and downs" was said about 1% of them, or 3% when the start was the one that
   gives the largest change. The worst kind of series, one that wanders freely, gave 5% and 8%.
 - **Real rises.** A rise of six times the error of a single year was recognised in 99% of series of 60 years or more. With 15 to 30 years that was 64%, and most of the others

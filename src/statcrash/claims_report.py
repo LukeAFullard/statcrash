@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import math
-from dataclasses import asdict
 
 import numpy as np
 
@@ -469,18 +468,56 @@ def _choose(rows, name, most=9):
     return [(f"{i + 1}. {r[0]}" + (" <- the claim" if i == here else ""), *r[1:]) for i, r in enumerate(rows) if i in keep]
 
 
+def _because(rep):
+    """Why a claim about a record, a run, a first time or no change is wrong, in a few words."""
+    c, s, r = rep.claim, rep.series, rep.record
+    a, b = _when(rep)
+    d = r.get("direction") or 1
+    way = "rise" if d > 0 else "fall"
+    z = rep.values[1]
+    if c.kind == "record" and c.of == "value":
+        most, more = ("highest", "higher") if d > 0 else ("lowest", "lower")
+        year, best = r["best"]
+        return f"{s.name} was {more} in {year}, at {_n(best, z)}" if r["rank"] > 1 else f"it is the {most}, but at {_n(z)}"
+    if c.kind == "run":
+        return f"{s.name} did not {way} in {r['breaks'][-1]}" if r["breaks"] else None
+    if c.kind == "flat":
+        moved = _change(rep.actual * d if c.unit != "times" else z - rep.values[0], _unit(rep) if c.unit != "times" else "number")
+        return f"{s.name} went {moved}" if rep.values[0] != z else f"{s.name} was {_n(z)} in {b}"
+    if c.kind == "first" and c.level is not None:
+        side = "at or above" if d > 0 else "at or below"
+        if not r["now"]:
+            return f"{s.name} was {_n(z, c.level)} in {b}"
+        return f"{s.name} was {side} {_n(c.level)} before, last in {r['others'][-1]}" if r["others"] else f"{s.name} was {_n(z)} in {b}"
+    if c.kind == "first" and r["others"]:
+        return f"there was a {way} before, in {r['others'][-1]}"
+    if d * (z - rep.values[0]) <= 0:
+        return f"{s.name} did not {way} in {b}"
+    if c.kind == "record" and not any(r["tops"].values()):
+        year, best = r["found"][r["unit"]]["best"]
+        return f"the {way} in {year} was {'smaller' if c.gentle else 'bigger'}"
+    x = rep.values[0]
+    if c.amount is None:
+        return f"{s.name} went from {_n(x, z)} to {_n(z, x)}"
+    unit = _unit(rep) if x > 0 else "number"
+    gives = _change(100 * (z / x - 1) if unit == "percent" else z - x, unit)
+    return f"the table gives {gives.replace('up ', 'a rise of ').replace('down ', 'a fall of ')}"
+
+
 def _result(rep):
     c, s = rep.claim, rep.series
     if rep.number == "cannot be checked":
         return f"This claim cannot be checked with this table: {rep.why or 'the numbers do not allow it'}."
     if c.kind == "level":
-        return {"right": "The number is right.", "nearly right": "The number is nearly right.", "wrong": "The number is not right."}[rep.number]
+        return {"right": "The number is right.", "nearly right": "The number is nearly right.",
+                "wrong": f"The number is not right: the table has {_n(rep.values[1], c.level)} in {_when(rep)[1]}."}[rep.number]
     a, b = _when(rep)
     thing = {"record": "record", "run": "run", "flat": "claim", "first": "claim"}.get(c.kind, "number")
     first = {"right": f"The {thing} is right", "nearly right": f"The {thing} is nearly right", "wrong": f"The {thing} is not right"}[rep.number]
     if rep.number == "wrong":
         if c.kind != "change":
-            return first + "."
+            because = _because(rep)
+            return f"{first}: {because}." if because else first + "."
         x, z = rep.values
         d = _way(rep)
         if d * (z - x) <= 0:
@@ -644,4 +681,4 @@ def claim_dict(rep):
         "claimed": c.amount, "unit": c.unit, "every": c.every, "actual": rep.actual, "start": a, "end": b, "values": rep.values, "instead": rep.instead,
         "start_year": rep.start_year, "from_years_around": rep.around, "line": rep.line, "other_starts": rep.others,
         "ups_and_downs": rep.ups_and_downs, "chance": rep.chance, "chance_line": rep.line_chance, "chance_if_picked": rep.picked, "divided": rep.adjusted,
-        "later": rep.later, "fair": _fair(rep), "notes": rep.notes, "group": None if rep.group is None else asdict(rep.group)})
+        "later": rep.later, "fair": _fair(rep), "notes": rep.notes, "group": None if rep.group is None else {k: v for k, v in vars(rep.group).items() if k != "lines"}})

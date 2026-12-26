@@ -2,7 +2,7 @@
 
 Use this when someone quotes a statistic, such as "up 30% since 2012", and you have the public numbers that it comes from.
 
-**On this page:** [the idea](#the-idea) · [step by step](#step-by-step) · [read the report](#read-the-report) ·
+**On this page:** [the idea](#the-idea) · [step by step](#step-by-step) · [read the report](#read-the-report) · [see it in a chart](#see-it-in-a-chart) ·
 [what you can ask](#what-you-can-ask) · [when something is left open](#when-something-is-left-open) · [one region out of many](#one-region-out-of-many) · [other things that mislead](#other-things-that-mislead) · [when it will not run](#when-it-will-not-run) ·
 [good to know](#good-to-know) · [options](#options)
 
@@ -99,6 +99,28 @@ A FAIR WAY TO SAY IT
    this are common in this series.
 ```
 
+## See it in a chart
+
+```python
+report = sc.check_claim("Arctic sea ice is up more than 30% since 2012", table)
+
+report.save("sea-ice.html")      # a page with the chart and the whole report: open it in a browser, or send it to someone
+report.save("sea-ice.svg")       # only the chart, for a document or a slide
+```
+
+![The chart of this claim. The ice shrank from 7 to below 5 since 1979. 2012 is the lowest year of all, and the claim starts there.](images/sea-ice.svg)
+
+- **The headline is the result**, not the claim. People remember what is largest, so a wrong claim is never the headline.
+- **Blue** is the stretch that the claim is about. **Grey** is what the claim leaves out.
+- **The dashed line** is the average of the years around the start. Here, 2012 lies far below it.
+
+The chart depends on the claim. A claim about the biggest rise or fall gets bars, one for each change. If the claim is wrong because of one year, that year is marked. If the scale does not start at
+zero, the chart says so.
+
+In a notebook such as Jupyter, write `report` as the last line of a cell to see the text and the chart together, or `report.chart()` for the chart alone.
+
+SVG pictures stay sharp at any size, and Word, PowerPoint and browsers show them. For `.png` or `.pdf`, first install matplotlib: `pip install matplotlib`.
+
 ## What you can ask
 
 | Kind of claim | Examples |
@@ -113,7 +135,8 @@ A FAIR WAY TO SAY IT
 | A run | "the fifth rise in a row", "has fallen every year since 2012", "fell for the third month in a row" |
 | A level | "it was 12.3 in 2020", "1,200 people died on the roads in 2024", "one in five adults smokes" |
 
-For months and quarters, the table needs months or quarters too. Dates such as `2025-06`, `2025 Q2` and `June 2025` all work.
+For months and quarters, the table needs months or quarters too. Dates such as `2025-06`, `2025 Q2` and `June 2025` all work. "Rose for the third year in a row in June" compares
+each June with the June before.
 
 "Has not risen since 1998" gets a question of its own: if the earlier rise had simply gone on, would you still see such a pause now and then?
 
@@ -176,6 +199,10 @@ The report gets a part of its own about this:
 
 These incomes come from a survey, so the numbers of single states jump about. That is why even the largest rise of all does not show that something special happened in Maine.
 
+The chart then has a second part with all of them:
+
+![The chart of the claim about Maine. The upper part shows the income in Maine since 1984. The lower part shows the change since 2015 in all 51 states: Maine ends highest, above a wide band of other states.](images/maine.svg)
+
 | Answer | Meaning |
 |---|---|
 | **Yes** | Ordinary ups and downs give a table with one like this in at most 5% of cases, however the region was chosen. |
@@ -219,7 +246,6 @@ add `group="Otago Region"`.
 | `since when?` | The claim has no period. Add one, but only if the source gives it: a claim without a period cannot be checked. |
 | `which column holds the numbers?` | Name it: `value="deaths"`. |
 | `This claim cannot be checked with this table` | The table does not cover the years, or a percentage would be of a number at or below zero. |
-
 | `the claim names none of the 51 states` | Name the state as the table does, or add `group=`. |
 
 If each year has several rows, such as one per country, their average is used and the report says so. If the claim is about one of them, add `by="country"`.
@@ -246,3 +272,4 @@ If each year has several rows, such as one per country, their average is used an
 | `seed=1` | Uses other made-up series. The answer should hardly change. |
 
 The report is also an object: `report.ok`, `report.number`, `report.start_year`, `report.ups_and_downs`, `report.chance`, `report.group.answer`, `report.group.chance`, and `report.to_dict()` for saving as JSON.
+`report.save("claim.html")` writes it to a file, and `report.chart()` gives [the chart](#see-it-in-a-chart).
