@@ -210,7 +210,7 @@ def test_record_and_run():
 def monthly(end="2024-09"):
     pd = pytest.importorskip("pandas")
     d = pd.date_range("2010-01-01", end + "-01", freq="MS")
-    y = 100 + 15 * np.cos((d.month - 7) / 12 * 2 * np.pi) + np.random.default_rng(3).normal(0, 1, len(d))
+    y = 100 + 15 * np.cos((d.month.to_numpy() - 7) / 12 * 2 * np.pi) + np.random.default_rng(3).normal(0, 1, len(d))
     return pd.DataFrame({"date": d, "visits": y.round(1)})
 
 

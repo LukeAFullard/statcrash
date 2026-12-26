@@ -561,8 +561,9 @@ def _changed(rep, seed, raw):
         _flat(rep, d, unit, seed)
         return
     rep.actual = _amount(first, last, unit, d)
-    if unit == "percent" and first <= 0:
-        rep.why = f"{s.name} was {first:g} in {s.label(b)}, and a percentage of a number that is not above zero means nothing"
+    if unit in ("percent", "times") and first <= 0 or not math.isfinite(rep.actual):
+        low = (first, s.label(b)) if first <= 0 else (last, s.label(rep.end))
+        rep.why = f"{s.name} was {low[0]:g} in {low[1]}, and a percentage or a multiple of a number that is not above zero means nothing"
         return
     states = []
     if c.amount is not None:
@@ -757,7 +758,7 @@ def _flat(rep, d, unit, seed):
     """No rise since 1998: does the series really stand still, and would it if an earlier rise went on?"""
     c, s, b, e = rep.claim, rep.series, rep.start, rep.end
     first, last = rep.values
-    size = _steps(s.y[: e + 1])[0]
+    size = np.nan_to_num(_steps(s.y[: e + 1])[0])
     before = s.y[: b + 1]
     good = np.isfinite(before)
     slope = float(np.polyfit(np.flatnonzero(good), before[good], 1)[0]) if good.sum() >= 8 else None
@@ -776,7 +777,7 @@ def _flat(rep, d, unit, seed):
         still_near = np.mean([x <= size for x in near])
         rep.start_year = "fits" if still_near >= 0.6 else "decides" if still_near <= 0.34 else "helps"
         rep.record["moved"] = (sum(ups), len(ups))
-    if slope is not None and slope * d > 0 and rep.number != WRONG:
+    if slope is not None and slope * d > 0 and rep.number != WRONG and size > 0:
         want = moved / size
         tests = {"two": lambda x: d * (x[:, e] - x[:, b]) <= want,
                  "picked": lambda x: (d * (x[:, [e]] - x[:, : max(1, b + 1)]) <= want).any(axis=1)}

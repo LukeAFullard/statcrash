@@ -163,7 +163,8 @@ def _one(rep):
     elif c.kind == "flat":
         out.append(_facts(rep))
         moved = abs(rep.values[1] - rep.values[0])
-        out.append(f"{_cap(s.name)} usually moves by {_n(r['size'], sig=2)} from one {s.word} to the next, so this is "
+        if r["size"] > 0:
+            out.append(f"{_cap(s.name)} usually moves by {_n(r['size'], sig=2)} from one {s.word} to the next, so this is "
                    + ("about nothing." if moved <= 0.25 * r["size"] else "less than one ordinary step." if moved <= r["size"] else
                       f"{moved / r['size']:.1f} ordinary steps."))
     else:
@@ -353,7 +354,7 @@ def claim_text(rep):
     out = _wrapped("RESULT: " + _result(rep), "", "        ")
     out += ["", *_wrapped(f'The claim:   "{c.text}"', "", "             "), *_wrapped(f"Read as:     {_reading(rep)}", "", "             ")]
     if rep.number == "cannot be checked":
-        if rep.values and rep.values[0] is not None:
+        if rep.values and rep.values[0] is not None and all(map(math.isfinite, rep.values)):
             out += ["", *_wrapped(_facts(rep), "", "")]
         out += [line for x in rep.notes for line in ["", *_wrapped(x, "", "")]]
         return "\n".join(out)

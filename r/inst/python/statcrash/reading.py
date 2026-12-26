@@ -170,7 +170,10 @@ def read_claim(text):
     if m:
         raise NotUnderstood(f"{m[0]!r} says something about all the changes before it, which I cannot check yet")
     _runs(t, c)
+    run = c.back
     _dates(t, c)
+    if run and (c.back != run or c.start is not None):
+        raise NotUnderstood(f"I see two periods, a run of {c.run} and {c.start or f'the last {c.back[0]} {c.back[1]}s'}. Give one of them")
     _records(t, c)
     if re.search(rf"{_N}%?\s?(?:-|to|or)\s?{_N}%", t.s) and not re.search(r"\bfrom\b", t.s):
         raise NotUnderstood("this gives a range of numbers. Test one of them at a time, or write 'at least' or 'up to'")
