@@ -166,6 +166,25 @@ check_interval <- function(analysis, data, no_effect, keep_together = NULL, ...,
   .keep_random(do.call(sc$check_interval, c(list(calls, .send(data), no_effect, keep_together, level = level), .options(...))))
 }
 
+# A public series: a data frame, a yearly, quarterly or monthly ts, or a vector with years as names.
+.series <- function(x) {
+  if (is.null(x) || is.character(x)) return(x)
+  if (stats::is.ts(x)) {
+    every <- stats::frequency(x)
+    if (!is.null(dim(x)) || !every %in% c(1, 4, 12)) stop("give one yearly, quarterly or monthly series")
+    at <- as.numeric(stats::time(x))
+    x <- data.frame(year = floor(at + 1e-6), month = if (every == 1) 1 else (stats::cycle(x) - 1) * 12 / every + 1, value = as.numeric(x))
+    if (every == 1) x$month <- NULL
+  } else if (is.atomic(x) && !is.null(names(x))) {
+    x <- data.frame(year = as.numeric(names(x)), value = as.numeric(x))
+  }
+  .send(as.data.frame(x))
+}
+
+check_claim <- function(claim, data, value = NULL, time = NULL, how = "mean", per = NULL, said = NULL, seed = 0) {
+  .statcrash()$check_claim(claim, .series(data), value, time, how = how, per = .series(per), said = said, seed = as.integer(seed))
+}
+
 crash_test <- function(test, design = NULL, ..., name = deparse(substitute(test))[1]) {
   sc <- .statcrash()
   call <- function(...) .seeded(p_value(do.call(test, lapply(list(...), function(x) as.vector(if (is.atomic(x)) x else reticulate::py_to_r(x))))))

@@ -142,6 +142,37 @@ A check with nothing to find would have passed the Sen slope. Only a planted tre
 records with few results below a limit, it shows planted trends in full. For logarithms the size of the effect can be worked out: with 60% of results below the
 limit, about two thirds of a trend is left. In the ten records with that many or more, the check found 63% for all samples.
 
+## `check_claim`
+
+### It judges made-up claims correctly
+
+`validation/claims.py` makes up series for which the truth is known, writes a claim about each in words, and checks it.
+
+- **The number.** All 1,568 right numbers were called right, and all 572 wrong ones were called wrong.
+- **Chance movements.** In 2,258 series nothing lasting happens. "It is more than ordinary ups and downs" was said about 1% of them, or 3% when the start was the one that
+  gives the largest change. The worst kind of series, one that wanders freely, gave 5% and 8%.
+- **Real rises.** A rise of six times the error of a single year was recognised in 99% of series of 60 years or more. With 15 to 30 years that was 64%, and most of the others
+  were called "perhaps". A rise of three times the error is seldom recognised.
+- **Pauses.** When a rise only seemed to stop, it was called a real stop in 5 of 89 cases. When it had really stopped, that was recognised in about 7 of 10 cases after 20 years, and in
+  fewer than half after 10 years.
+
+### It gives sensible answers about real series
+
+`audit/public_claims.py` checks 14 claims of a well-known kind about sea ice, temperature, carbon dioxide and unemployment. We wrote them ourselves; they are not quotes.
+[All answers](../audit/public_claims.txt)
+
+| Claim | What it found |
+|---|---|
+| Arctic sea ice is up more than 30% since 2012 | Right, but from the average of 2010 to 2014 it is up 2.6% |
+| Arctic sea ice has fallen by a third since 1979 | Right, and more than ordinary ups and downs |
+| There has been no warming since 1998 (said in 2012) | Nearly right, but the years next to 1998 give a different answer |
+| Arctic sea ice has halved since 1980 | Not right: down 37% |
+
+### It refuses more sentences than it misreads
+
+We tried it on 126 sentences about statistics from official websites. It had not seen them before. Most hold several numbers, or are no claim about one series. It refused 96 and read 30.
+Five of those 30 were misread. They have been corrected since, but others will turn up, so look at the line "Read as" in every report. This trial is not in the repository.
+
 ## `crash_test`
 
 Every number here is reproduced by a script in `validation/` or `audit/`.

@@ -145,7 +145,17 @@ def test_a_start_that_was_picked():
     t[2010] = 40.0
     r = sc.check_claim("up more than 20% since 2010", t)
     assert r.number == "right" and r.start_year == "decides" and not r.ok
-    assert "hangs on the start" in r.text() and "2010 was low for its time" in r.text() and "<- the claim" in r.text()
+    assert "it depends on the start" in r.text() and "2010 was low for its time" in r.text() and "<- the claim" in r.text()
+
+
+def test_a_start_next_to_the_end():
+    t = noisy(n=30)
+    t.update({2012: 40.0, 2014: 51.0})
+    r = sc.check_claim("up more than 20% since 2012", {y: v for y, v in t.items() if y != 2013 and y <= 2014})
+    assert r.start_year is None or r.start_year == "decides"
+    t[2013] = 50.0
+    r = sc.check_claim("up more than 20% since 2012", t, said=2013)
+    assert r.start_year == "decides" and "average of 2009 to 2011" in " ".join(r.text().split())
 
 
 def test_a_steady_rise_does_not_depend_on_the_start():

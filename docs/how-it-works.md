@@ -67,6 +67,29 @@ It shuffles in the same way as `check_analysis`, with the same range for few blo
 - **Yes/no results are harder.** A change can only be planted by switching some answers by chance, so the fair interval is not exact.
 - **It is not the only interval that could be right.** A sound analysis that uses the data well can give a narrower one.
 
+## `check_claim`
+
+1. **Read the sentence.** Dates, amounts and words such as "rose" or "highest" are taken out one by one. An amount counts only if it stands next to its word. If a number is
+   left over, or two readings are possible, it stops and says why. No language model is used, so the same sentence always gives the same answer.
+2. **Check the number**, allowing for rounding. If it is wrong, the usual slips are tried: percentage points for percent, the wrong base, "to 300%" for "by 300%", other start years,
+   and for tables with months also January to December and similar.
+3. **Look at the start.** The start year is compared with the two years on each side. If 80% or more of the change disappears when you start from those
+   years, the report says that the start decides it. If more than 40% disappears, it says "partly".
+4. **Make up series in which nothing lasting happens.** Public series differ: some return to their usual level, some wander off, and some do a bit of both. So series of 14 kinds
+   are made, with the same surprises as in your table. Those that resemble your table count most: in how much one step looks like the step before, and in how far the values stray
+   from a straight line. A steady rise changes neither, so a real rise does not hide itself. Then it counts how often the made-up series show such a change between two years,
+   such a steep line through all years, and such a line when the start is picked to suit the claim.
+5. **For "has not risen since"**, the earlier rise is added to the made-up series. If they show such a pause often, the pause is no sign that the rise stopped.
+
+The idea of trying other start and end years to find picked ones is not new. Asudeh and others described it in
+[On Detecting Cherry-picked Trendlines](https://doi.org/10.14778/3380750.3380762) (2020).
+
+### Its limits
+
+- **The chance is an average over kinds of series.** If yours truly wanders, false alarms are more common than on average: 5% to 8% in our tests.
+- **It sees one series.** It cannot tell that one region out of 50, or one crime out of 20, was picked.
+- **The surprises are taken to be alike in all years.** A change in how things are counted is not noticed.
+
 ## `crash_test`
 
 1. **Hunt.** A search that learns as it goes over sample sizes, shapes, rounding, nondetects and so on spends its simulations

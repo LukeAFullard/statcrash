@@ -1,0 +1,42 @@
+python validation/claims.py 105 1
+
+THE NUMBER
+  claims with a right number: 1568, called right 1568
+  claims with a wrong number: 572, called wrong 572
+
+NOTHING LASTING HAPPENS ('more' is a false alarm)
+                                      number             more    unless picked          unclear         ordinary start stands out
+  jumps about, any start                 276               0%               1%               2%              97%              51%
+  returns slowly, any start              256               0%               2%               6%              93%              38%
+  wanders, any start                     274               5%               4%              22%              69%              17%
+  keeps going, any start                 263               2%               1%              18%              80%               8%
+  wanders + error, any start             277               0%               4%              12%              84%              35%
+  ALL, any start                        1346               1%               2%              12%              84%              30%
+  jumps about, picked start              193               0%               1%               3%              96%              91%
+  returns slowly, picked start           177               1%               1%              13%              85%              62%
+  wanders, picked start                  178               8%               5%              31%              55%              12%
+  keeps going, picked start              171               1%               1%              27%              71%               6%
+  wanders + error, picked start          193               4%               4%              24%              68%              59%
+  ALL, picked start                      912               3%               3%              19%              75%              47%
+
+A REAL RISE, in errors of a single year ('ordinary' is a miss)
+                                      number             more    unless picked          unclear         ordinary start stands out
+  3, 15-30 years, any start               82               2%               4%              73%              21%               6%
+  3, 60-120 years, any start              66               0%              12%              79%               9%              11%
+  6, 15-30 years, any start               78              64%              14%              21%               1%               1%
+  6, 60-120 years, any start              78              99%               1%               0%               0%               0%
+  12, 15-30 years, any start              78              99%               0%               1%               0%               0%
+  12, 60-120 years, any start             74             100%               0%               0%               0%               0%
+  3, 15-30 years, picked start            55               7%               2%              58%              33%              35%
+  3, 60-120 years, picked start           36               3%               3%              81%              14%              67%
+  6, 15-30 years, picked start            51              78%               4%              18%               0%               4%
+  6, 60-120 years, picked start           47             100%               0%               0%               0%              19%
+  12, 15-30 years, picked start           43             100%               0%               0%               0%               0%
+  12, 60-120 years, picked start          54             100%               0%               0%               0%               0%
+
+'IT HAS NOT RISEN SINCE' ('ordinary': does not show that the rise stopped)
+                                      number             more    unless picked          unclear         ordinary start stands out
+  the rise goes on, 10 years              71               3%               0%              18%              79%              41%
+  the rise goes on, 20 years              18              17%               6%              17%              61%              67%
+  the rise stopped, 10 years             140              34%              10%              31%              25%              13%
+  the rise stopped, 20 years             137              56%              15%              20%               9%              12%

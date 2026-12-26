@@ -1,0 +1,58 @@
+The last year in the tables: September sea ice 2026, temperature 2025, CO2 2025, unemployment 2026-11-01 
+
+"Arctic sea ice is up more than 30% since 2012"
+   RESULT: The number is right, but it depends on the start: counted from the average of 2010 to 2014, it is up 2.6%, and ordinary ups and downs give this easily.
+   September sea ice: 4.81 in 2026, up 35% from 3.57 in 2012, and up 2.6% from the average of 2010 to 2014. Changes like this are common in this series.
+
+"Arctic sea ice is up more than 30% since 2012" (said in 2013)
+   RESULT: The number is right, but it depends on the start: counted from the average of 2009 to 2011, it is up 6.4%, and ordinary ups and downs give this easily.
+   September sea ice: 5.21 in 2013, up 46% from 3.57 in 2012, and up 6.4% from the average of 2009 to 2011. Changes like this are common in this series.
+
+"Arctic sea ice has fallen by a third since 1979"
+   RESULT: The number is right, and it is more than ordinary ups and downs.
+   September sea ice: 4.81 in 2026, down 32% from 7.05 in 1979.
+
+"Arctic sea ice has halved since 1980"
+   RESULT: The number is not right: the table gives a fall of 37%.
+   September sea ice: 4.81 in 2026, down 37% from 7.67 in 1980.
+
+"2012 was the lowest since 1979"
+   RESULT: The record is right. Ordinary ups and downs could explain it, but would not do so often.
+   September sea ice: 3.57 in 2012, the lowest since the table starts in 1979.
+
+"There has been no warming since 1998" (said in 2012)
+   RESULT: The claim is nearly right, but it depends on the start: the years next to 1998 give a different answer, and it does not show that an earlier change stopped.
+   Temperature: 0.648 in 2012, up 0.04 from 0.608 in 1998, and up 0.211 from the average of 1996 to 2000.
+
+"There has been no warming since 1998"
+   RESULT: The claim is not right.
+   Temperature: 1.19 in 2025, up 0.578 from 0.608 in 1998, and up 0.748 from the average of 1996 to 2000.
+
+"The world has warmed by 0.8 degrees since 1970"
+   RESULT: The number is not right: the table gives a rise of 1.16.
+   Temperature: 1.19 in 2025, up 1.16 from 0.0283 in 1970.
+
+"2016 was the warmest year on record" (said in 2016)
+   RESULT: The record is right, and it is more than ordinary ups and downs.
+   Temperature: 1.013 in 2016, the highest since the table starts in 1880.
+
+"CO2 is up 35% since 1960"
+   RESULT: The number is right, and it is more than ordinary ups and downs.
+   CO2: 427 in 2025, up 35% from 317 in 1960.
+
+"CO2 has risen every year since 1960"
+   RESULT: The run is right, and it is more than ordinary ups and downs.
+   CO2: 427 in 2025, up 35% from 317 in 1960.
+
+"Unemployment fell by 0.5 points in 2015"
+   RESULT: The number is not right: the table gives a fall of 0.883.
+   Unemployment: 5.28 in 2015, down 0.883 from 6.16 in 2014. Changes like this are common in this series.
+
+"Unemployment has fallen by more than 70% since April 2020"
+   RESULT: The number is right, but starting in Apr 2020 makes it look larger, and ordinary ups and downs give this easily.
+   Unemployment: 4 in Nov 2026, down 73% from 14.8 in Apr 2020, and down 35% from the average of Apr 2019 to Apr 2021. Changes like this are common in this series.
+
+"Unemployment was at its lowest since 1969 in 2023"
+   RESULT: The record is right. Ordinary ups and downs could explain it, but would not do so often.
+   Unemployment: 3.625 in 2023, the lowest since 1969.
+

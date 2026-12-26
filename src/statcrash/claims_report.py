@@ -207,6 +207,8 @@ def _two(rep):
             same = False
             now = None
         out.append(f"{side}Counted from the average of {lo} to {hi}, the change is {_change(d * rep.around, unit)}{', the same' if same else f' instead of {_change(now, unit)}' if now is not None else ''}.")
+    elif rep.others:
+        out.append(f"{a} has too few {s.word}s around it in the table to tell whether it was unusual.")
     if rep.line is not None:
         out.append(f"A straight line through all {s.word}s from {a} to {b} goes {_change(d * rep.line, unit)}.")
     if "earlier" in rep.record:
@@ -292,8 +294,8 @@ def _result(rep):
         return f"{first}: the table gives {gives.replace('up ', 'a rise of ').replace('down ', 'a fall of ')}."
     more = []
     if rep.start_year == "decides":
-        more.append(f"it hangs on the start: the {s.word}s next to {a} give a different answer" if c.kind == "flat" else
-                    f"it hangs on the start: counted from the average of {rep.record['around'][0]} to {rep.record['around'][1]}, it is {_change(_way(rep) * rep.around, _unit(rep))}")
+        more.append(f"it depends on the start: the {s.word}s next to {a} give a different answer" if c.kind == "flat" else
+                    f"it depends on the start: counted from the average of {rep.record['around'][0]} to {rep.record['around'][1]}, it is {_change(_way(rep) * rep.around, _unit(rep))}")
     elif rep.start_year == "helps":
         more.append(f"starting in {a} makes it look {'flatter' if c.kind == 'flat' else 'larger'}")
     if rep.seasonal:

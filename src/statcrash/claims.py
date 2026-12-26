@@ -675,10 +675,16 @@ def _other_starts(rep, d, unit, plain=None):
         steps = steps[:-1][np.isfinite(steps[:-1])]
         rep.others, rep.record["usual"] = [], (int(np.sum(steps >= seen * (1 - 1e-9))), len(steps))
         return
-    wide = next((h for h in ((12, 6, 3) if s.word == "month" else (2, 1)) if b - h >= 0 and b + h < e and np.isfinite(y[b - h: b + h + 1]).all()), 0)
-    if wide:
-        rep.around = float(_amount(y[b - wide: b + wide + 1].mean(), last, unit, d))
-        rep.record["around"] = (s.label(b - wide), s.label(b + wide))
+    month = s.word == "month"
+    wide = next((h for h in ((12, 6, 3) if month else (2, 1)) if b - h >= 0 and b + h < e and np.isfinite(y[b - h: b + h + 1]).all()), 0)
+    near = np.arange(b - wide, b + wide + 1)
+    if not wide:  # nothing in between yet: only the years before the start are left to compare with
+        near = np.arange(b - (12 if month else 3), b)
+    if near[0] >= 0 and np.isfinite(y[near]).all():
+        rep.around = float(_amount(y[near].mean(), last, unit, d))
+        rep.record["around"] = (s.label(near[0]), s.label(near[-1]))
+        ratio = _amount(y[near[near != b]].mean(), last, unit, d) / claimed if claimed > 0 else 1.0  # is it out of line with its neighbours?
+        rep.start_year = "decides" if ratio <= 0.2 else "helps" if ratio < 0.6 else "hurts" if ratio > 1.6 else "fits"
     x = np.arange(b, e + 1)
     good = np.isfinite(y[x])
     if good.sum() >= 5:
@@ -686,10 +692,6 @@ def _other_starts(rep, d, unit, plain=None):
         rep.line = float(_amount(level, level + slope * (e - b), unit, d)) if unit != "percent" or level > 0 else None
     if e - 1 > b + 1 and np.isfinite(y[e - 1]):
         rep.record["earlier"] = (s.label(e - 1), float(_amount(y[b], y[e - 1], unit, 1)))
-    if rep.around is not None:  # is the start out of line with its neighbours alone, without itself?
-        beside = np.r_[y[b - wide: b], y[b + 1: b + wide + 1]].mean()
-        ratio = _amount(beside, last, unit, d) / claimed if claimed > 0 else 1.0
-        rep.start_year = "decides" if ratio <= 0.2 else "helps" if ratio < 0.6 else "hurts" if ratio > 1.6 else "fits"
 
 
 def _logs(y):

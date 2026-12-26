@@ -92,6 +92,19 @@ print(ends)
 stopifnot(ends$results[[1]]$status == "misses", identical(unlist(ends$sound), "means"), ends$results[[1]]$meaning$measure == "difference")
 near(unlist(ends$results[[2]]$reported)[2:3], t.test(y ~ arm, aggregate(y ~ ward + arm, wards, mean))$conf.int)
 
+# A quoted statistic.
+ice <- read.csv(system.file("extdata", "sea_ice.csv", package = "statcrash"))
+picked <- check_claim("Arctic sea ice is up more than 30% since 2012", ice, "extent")
+print(picked)
+stopifnot(picked$number == "right", picked$start_year == "decides", !picked$ok)
+same <- check_claim("up more than 30% since 2012", setNames(ice$extent, ice$year))
+stopifnot(identical(same$to_dict()$chance, picked$to_dict()$chance))
+yearly <- check_claim("fell between 1880 and 1900", Nile)
+near(unlist(yearly$values), c(window(Nile, 1880, 1880), window(Nile, 1900, 1900)))
+air <- check_claim("up between July 1950 and July 1960", AirPassengers)
+near(unlist(air$values), c(170, 622))
+stopifnot(air$number == "right", inherits(try(check_claim("it is up", ice), silent = TRUE), "try-error"))
+
 # A single test.
 good <- crash_test(function(x, y) wilcox.test(x, y, exact = FALSE), "two-sample", sims = 3000, witness = FALSE, name = "wilcox.test")
 print(good)

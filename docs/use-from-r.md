@@ -85,6 +85,15 @@ check_interval(
 
 `interval(result, "method", pupils)` shows which interval is picked out.
 
+## Check a claim
+
+```r
+ice <- read.csv(system.file("extdata", "sea_ice.csv", package = "statcrash"))
+check_claim("Arctic sea ice is up more than 30% since 2012", ice)
+```
+
+[Check a claim](check-a-claim.md) explains the report. The series can be a data frame, a yearly, quarterly or monthly `ts` such as `AirPassengers`, or a vector with years as names.
+
 ## Check a test
 
 ```r

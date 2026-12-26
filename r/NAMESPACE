@@ -1,4 +1,5 @@
 export(check_analysis)
+export(check_claim)
 export(check_interval)
 export(crash_test)
 export(interval)

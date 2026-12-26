@@ -12,6 +12,7 @@ is 20% or 40%, and nothing in the output tells you. statcrash measures it.
 | "I analysed my data. Can I trust the result?" | `check_analysis` | [Check your analysis](docs/check-your-analysis.md) |
 | "I report an interval, such as *a rise of 3, 95% interval 1 to 5*. Is it wide enough?" | `check_interval` | [Check an interval](docs/check-an-interval.md) |
 | "I wrote, or want to use, a statistical test. Is it reliable?" | `crash_test` | [Check a test](docs/check-a-test.md) |
+| "Somebody says *up 30% since 2012*. Is that right, and is it fair?" | `check_claim` | [Check a claim](docs/check-a-claim.md) |
 
 Do you work in R? [It checks R functions and models too](docs/use-from-r.md).
 
@@ -135,17 +136,39 @@ statcrash makes up thousands of realistic data sets with nothing to find, and lo
 minute. Here it finds a real fault in SciPy: false alarms when many values are tied. [The guide](docs/check-a-test.md) has the
 full report.
 
+## Check a claim
+
+Statistics are quoted in the news, on TV and in politics to support a point. Give statcrash the claim, in plain English, and the public numbers that it comes from:
+
+```python
+import pandas as pd
+import statcrash as sc
+
+ice = pd.read_csv("examples/sea_ice.csv")        # columns: year, extent
+
+print(sc.check_claim("Arctic sea ice is up more than 30% since 2012", ice))
+```
+
+```text
+RESULT: The number is right, but it depends on the start: counted from the average of 2010 to 2014, it is up
+        2.6%, and ordinary ups and downs give this easily.
+```
+
+The full report shows the working: the numbers behind the claim, the same change from other start years, how often ordinary ups and downs give such a change, and a fair way
+to say it. [The guide](docs/check-a-claim.md) explains every part.
+
 ## What it cannot do
 
 - "No problem found" is not proof. It covers your table, or the kinds of data it tried.
 - It cannot know which of your rows are separate evidence. It warns you, but you decide.
-- It checks p-values and intervals. It does not check labels such as "likely decreasing", or predictions.
+- It checks p-values, intervals and claims about one series over time. It does not check labels such as "likely decreasing", or predictions.
+- It checks a claim against the table you give it. It cannot tell whether that is the right table.
 
 ## More
 
 - [How it works](docs/how-it-works.md)
 - [The evidence that it works](docs/evidence.md). For p-values, 1 of 328 sound analyses was accused, and 0 of 113 bad ones were called sound. For intervals, that was 2 of 1,553
-  and 1 of 399
+  and 1 of 399. For claims, all 2,140 numbers were judged correctly, and 1% to 3% of chance movements were taken for a real change
 - Folders: `src` is the Python package, `r` is the R package (after a change in `src`, run `python r/update.py`), `examples` holds the example data, `validation` and `audit` hold the scripts and results behind the evidence,
   `page` is the results page, and `drafts` holds an unposted report for SciPy and ideas for later
 

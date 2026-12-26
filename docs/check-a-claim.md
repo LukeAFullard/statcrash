@@ -1,0 +1,153 @@
+# Check a claim
+
+Use this when someone quotes a statistic, such as "up 30% since 2012", and you have the public numbers that it comes from.
+
+**On this page:** [the idea](#the-idea) · [step by step](#step-by-step) · [read the report](#read-the-report) ·
+[what you can ask](#what-you-can-ask) · [other things that mislead](#other-things-that-mislead) · [when it will not run](#when-it-will-not-run) ·
+[good to know](#good-to-know) · [options](#options)
+
+## The idea
+
+A quoted number can be right and still give the wrong picture. Three things can go wrong, and statcrash checks each of them:
+
+1. **The number.** Does the table give it?
+2. **The start.** Was 2012 an unusual year? Then "since 2012" says more about 2012 than about now.
+3. **Ordinary ups and downs.** Would a series in which nothing lasting happens show such a change now and then?
+
+It judges the claim, never the person. A number can be picked by accident.
+
+## Step by step
+
+The table holds the area of Arctic sea ice each September, in millions of square kilometres.
+
+```python
+import pandas as pd
+import statcrash as sc
+
+table = pd.read_csv("examples/sea_ice.csv")      # columns: year, extent
+
+print(sc.check_claim("Arctic sea ice is up more than 30% since 2012", table))
+```
+
+Write the claim in plain English, with one claim at a time. The table needs a column with years or dates and a column with numbers. If it has more than one column of
+numbers, name the right one: `sc.check_claim(claim, table, "extent")`.
+
+A dictionary works too, which is handy for a few numbers from a website: `sc.check_claim("up 32% since 2010", {2010: 50, 2015: 58, 2020: 66})`.
+
+## Read the report
+
+```text
+RESULT: The number is right, but it depends on the start: counted from the average of 2010 to 2014, it is up
+        2.6%, and ordinary ups and downs give this easily.
+
+The claim:   "Arctic sea ice is up more than 30% since 2012"
+Read as:     extent rose by more than 30% between 2012 and 2026, the last year in the table
+```
+
+**Always look at "Read as".** It shows how your sentence was understood. If that is not what was meant, write the claim more simply.
+
+```text
+1. IS THE NUMBER RIGHT? Yes.
+   Extent went from 3.57 in 2012 to 4.81 in 2026: up 1.24, or 35%.
+```
+
+Rounding is allowed for: 35.4% may be quoted as 35%, and words such as "about" and "more than" count. If the number is wrong, the report says what would make it right,
+for example another start year, or percentage points instead of percent.
+
+```text
+2. DOES IT DEPEND ON THE START? Yes, the start decides it.
+   2012 was low for its time. Counted from the average of 2010 to 2014, the change is up 2.6% instead of up
+   35%.
+   A straight line through all years from 2012 to 2026 goes up 1.3%.
+   35 of the 46 other start years give no rise at all.
+
+   start               extent   change to 2026
+   1979                7.05     down 32%
+   1994                7.14     down 33%
+   2010                4.87     down 1.2%
+   2011                4.56     up 5.5%
+   2012 <- the claim   3.57     up 35%
+   2013                5.21     down 7.7%
+   2014                5.22     down 7.9%
+   2025                4.75     up 1.3%
+```
+
+2012 had the least ice of all years in the table. Any year looks good next to it.
+
+```text
+3. COULD IT BE ORDINARY UPS AND DOWNS? Yes, easily.
+   In made-up series that move like this one but have no lasting change, two years this far apart differ this
+   much, up or down, in 6% of cases.
+   All years from 2012 to 2026 together tell more than two of them: a line as steep as theirs appears in 83%
+   of cases.
+   With a start picked to suit the claim, that is more than 99%. 2012 stands out from the years around it, so
+   this is the number to look at.
+```
+
+| Answer | Meaning |
+|---|---|
+| **Not likely** | Series without a lasting change do this in at most 5% of cases, even when the start is picked to suit the claim. |
+| **Not likely, unless the start was picked** | At most 5% for this start, but more if someone chose the best one. |
+| **Perhaps** | 5% to 20%. |
+| **Yes, easily** | More than 20%. |
+
+The report ends with a sentence that the table does support:
+
+```text
+A FAIR WAY TO SAY IT
+   Extent: 4.81 in 2026, up 35% from 3.57 in 2012, and up 2.6% from the average of 2010 to 2014. Changes like
+   this are common in this series.
+```
+
+## What you can ask
+
+| Kind of claim | Examples |
+|---|---|
+| A change | "up 30% since 2015", "fell by a third between 2010 and 2020", "has doubled in the last ten years", "3 percentage points higher than in 2008", "fell from 6.1% to 4.2% between 2013 and 2022", "up 5% in the last year" |
+| No change | "has not risen since 1998", "unchanged since 2015" |
+| A record | "the highest since 2008", "a record low", "a 40-year high" |
+| A run | "the fifth rise in a row", "has fallen every year since 2012" |
+| A level | "it was 12.3 in 2020" |
+
+"Has not risen since 1998" gets a question of its own: if the earlier rise had simply gone on, would you still see such a pause now and then?
+
+It stops when it is not sure what a sentence means. That happens often with long sentences from news articles, so shorten them to the claim itself.
+
+## Other things that mislead
+
+- **The population or prices grew too.** Name the column to divide by: `per="population"`. The report then says, for example, that crimes rose by 20% but fell by 20% per
+  person.
+- **An unfinished year** is left out if your table has months, and the report says so.
+- **Different months.** "Up 35% from January to July" may happen every year. If your table has months, the report says how much of the change is the season.
+- **An old claim.** Add `said=2013` to judge it by what was known in 2013. The report mentions what happened since.
+
+## When it will not run
+
+| Message | Cause and cure |
+|---|---|
+| `I cannot read this claim with certainty` | The message says what is unclear. Write the claim more simply, for example "up 30% since 2015". |
+| `since when?` | The claim has no period. Add one, but only if the source gives it: a claim without a period cannot be checked. |
+| `which column holds the numbers?` | Name it: `value="deaths"`. |
+| `This claim cannot be checked with this table` | The table does not cover the years, or a percentage would be of a number at or below zero. |
+
+If each year has several rows, such as one per country, their average is used and the report says so. Keep only the rows that the claim is about.
+
+## Good to know
+
+- **It checks the claim against your table.** It cannot tell whether the table is the right one, or whether the way of counting changed. That is often where the real dispute is.
+- **It does not know why something changed.** It looks at the numbers alone. What is known about the causes can settle a question that the numbers leave open.
+- **"Yes, easily" does not mean that nothing changed.** It means that this table does not show it.
+- **Short series say little.** With 15 years, only large changes stand out from ordinary ups and downs.
+- **English only**, so far.
+
+## Options
+
+| Option | What it does |
+|---|---|
+| `value="extent"`, `time="year"` | Name the columns. Worked out for you when there is only one candidate. |
+| `per="population"` | Divides by another column, or by a series of its own. |
+| `said=2013` | The year in which the claim was made. |
+| `how="sum"` | Adds up the numbers of each year. The default is their average (`"mean"`), and `"median"` works too. |
+| `seed=1` | Uses other made-up series. The answer should hardly change. |
+
+The report is also an object: `report.ok`, `report.number`, `report.start_year`, `report.ups_and_downs`, `report.chance`, and `report.to_dict()` for saving as JSON.

@@ -1,0 +1,30 @@
+\name{check_claim}
+\alias{check_claim}
+\title{Is a quoted statistic right, and is it fair?}
+\description{
+Tests a claim such as "up 30\% since 2015" against the public series that it comes from. The report says whether the number is right,
+how much it depends on the year it starts from, and whether ordinary ups and downs could give it.
+}
+\usage{
+check_claim(claim, data, value = NULL, time = NULL, how = "mean", per = NULL,
+            said = NULL, seed = 0)
+}
+\arguments{
+\item{claim}{One claim in plain English, such as \code{"up 30\% since 2015"}, \code{"has halved between 2000 and 2020"},
+\code{"the highest since 2008"}, \code{"has not risen since 1998"} or \code{"the fifth rise in a row"}. The report shows how it was read.}
+\item{data}{The series: a data frame with a column for the time and one for the numbers, a yearly, quarterly or monthly \code{ts}, or
+a vector with years as names.}
+\item{value, time}{Names of the two columns. Worked out when there is only one candidate.}
+\item{how}{\code{"mean"}, \code{"median"} or \code{"sum"}: how several numbers from one year are put together.}
+\item{per}{A column to divide by, such as the population or a price index, or a series of its own.}
+\item{said}{The year in which the claim was made. Later numbers are not held against it.}
+\item{seed}{For the made-up series that show what ordinary ups and downs can do.}
+}
+\value{A report. Print it to read it. \code{report$ok}, \code{report$number}, \code{report$start_year}, \code{report$ups_and_downs}
+and \code{report$to_dict()} give its parts.}
+\examples{
+\dontrun{
+ice <- read.csv(system.file("extdata", "sea_ice.csv", package = "statcrash"))
+check_claim("Arctic sea ice is up more than 30\% since 2012", ice, "extent")
+}
+}
