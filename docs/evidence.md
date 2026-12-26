@@ -170,6 +170,26 @@ limit, about two thirds of a trend is left. In the ten records with that many or
 | There has been no warming since 1998 (said in 2012) | Nearly right, but the years next to 1998 give a different answer |
 | Arctic sea ice has halved since 1980 | Not right: down 37% |
 
+### It can tell a picked region from one that changed
+
+`validation/picked_groups.py` makes up tables with 5 to 50 regions of very different size, and claims about one of them.
+
+- **Nothing special happened.** The claim is about the region with the largest rise, or about the region and the start year with the largest change of all. It was wrongly said to stand out in 11 of 729 cases (1.5%).
+- **One region really changed.** With a change of 8 times the error, it was said to stand out in 62% of cases, and "perhaps" in 19%. With 4 times the error, that was 28% and 16%. The error here is the usual difference between
+  two years without any change.
+- **It depends on the kind of ups and downs.** Where regions jump about from year to year, 93% of the large changes were found. Where they wander freely, it was 13%, because regions
+  then drift far apart without any cause.
+
+`audit/public_groups.py` uses the household income and the unemployment of all US states. [All answers](../audit/public_groups.txt)
+
+| Claim | What it found |
+|---|---|
+| Income in Maine is up 42% since 2015 | Right, and the largest rise of all. But one of 51 states strays this far in 41% of made-up tables |
+| Income in Ohio is up 21% since 2015 | Right, but the average of all states went up 18% |
+| Unemployment in Nevada more than tripled between 2019 and 2020 | Right, and Nevada stands out |
+
+It also took the states with the largest rise and the largest fall for every start year from 1990 to 2020. None of these 124 was said to stand out.
+
 ### It refuses many long sentences, and misreads few
 
 We took 551 sentences with statistics from news sites in Britain, Ireland, Australia, New Zealand, Canada, the United States, Germany and Qatar. We first marked by hand which of them hold one claim that a table

@@ -361,12 +361,12 @@ def test_clear_errors():
         sc.check_claim("up since 2010", t, "c")
     with pytest.raises(ValueError, match="which column holds the time"):
         sc.check_claim("up since 2010", t[["a"]], "a")
-    with pytest.raises(ValueError, match="Keep the one row"):
+    with pytest.raises(ValueError, match="what each row is with by="):
         sc.check_claim("up since 2010", pd.DataFrame([[1, 2, 3, 4]] * 2, columns=["2010", "2011", "2012", "2013"]))
     with pytest.raises(ValueError, match="below a limit"):
         sc.check_claim("up since 2010", {"year": [2010, 2011], "x": ["<5", "7"]}, "x")
     r = sc.check_claim("up since 2010", pd.concat([t, t]), "a")
-    assert "keep only those that the claim is about" in " ".join(r.text().split())
+    assert "name their column with by=" in " ".join(r.text().split())
 
 
 def test_report_and_dictionary():

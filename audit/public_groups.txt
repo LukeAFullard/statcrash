@@ -1,0 +1,46 @@
+"Household income in ME is up 42% since 2015"
+   RESULT: The number is right, but with 51 states to choose from, ordinary ups and downs easily give one like this.
+   Number 1 of 51. The average of all 51 states went up 18%. The one that stands out most strays this far in 41% of made-up tables. Answer: no
+
+"Household income in ND rose 27% between 2000 and 2014"
+   RESULT: The number is right, and it is more than ordinary ups and downs, unless the start was picked to suit it.
+   Number 1 of 51. The average of all 51 states went down 0.46%. The one that stands out most strays this far in 5% of made-up tables. Answer: perhaps
+
+"Household income in DC has risen by 75% since 1990"
+   RESULT: The number is right, but with 51 states to choose from, ordinary ups and downs easily give one like this.
+   Number 1 of 51. The average of all 51 states went up 35%. The one that stands out most strays this far in 42% of made-up tables. Answer: no
+
+"Household income in OH is up 21% since 2015"
+   RESULT: The number is right, but ordinary ups and downs give this easily, and much of it is not special to OH: the average of all 51 states went up 18%.
+   Number 19 of 51. The average of all 51 states went up 18%. The one that stands out most strays this far in 100% of made-up tables. Answer: shared
+
+"Household income in NV fell 9% between 2005 and 2015"
+   RESULT: The number is right, but with 51 states to choose from, ordinary ups and downs easily give one like this.
+   Number 1 of 51. The average of all 51 states went up 3.6%. The one that stands out most strays this far in 37% of made-up tables. Answer: no
+
+"Household income in ME is at a record high"
+   RESULT: The record is right, but the same is true of 20 of the 50 other states.
+   The same is true of 20 others. Answer: shared
+
+"Unemployment in HI rose from 2.5% to 11.7% between 2019 and 2020"
+   RESULT: The number is right, and it is more than ordinary ups and downs, unless the start was picked to suit it. It stands out among the 51 states.
+   Number 2 of 51. The average of all 51 states went up 3.83 points. The one that stands out most strays this far in 0% of made-up tables. Answer: yes
+
+"Unemployment in NV more than tripled between 2019 and 2020"
+   RESULT: The number is right, and it is more than ordinary ups and downs, unless the start was picked to suit it. It stands out among the 51 states.
+   Number 2 of 51. The average of all 51 states went up 107%. The one that stands out most strays this far in 0% of made-up tables. Answer: yes
+
+"Unemployment in OH rose by 3.7 points between 2019 and 2020"
+   RESULT: The number is not right: the table gives a rise of 4.13 points.
+   Number 17 of 51. The average of all 51 states went up 3.83 points. The one that stands out most strays this far in 100% of made-up tables. Answer: shared
+
+"Unemployment in NV has tripled between 2006 and 2010"
+   RESULT: The number is right, but with 51 states to choose from, ordinary ups and downs easily give one like this.
+   Number 2 of 51. The average of all 51 states went up 96%. The one that stands out most strays this far in 95% of made-up tables. Answer: no
+
+"Unemployment in WV has halved since 1990"
+   RESULT: The number is right, but ordinary ups and downs give this easily, and much of it is not special to WV: the average of all 51 states went down 27%.
+   Number 2 of 51. The average of all 51 states went down 27%. The one that stands out most strays this far in 100% of made-up tables. Answer: shared
+
+The states with the largest rise and the largest fall of income up to 2025, for every start from 1990 to 2020: {'no': 37, 'shared': 25}
+The states with the largest rise and the largest fall of unemployment up to 2025, for every start from 1990 to 2020: {'no': 43, 'shared': 19}

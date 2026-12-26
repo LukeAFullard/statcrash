@@ -146,7 +146,7 @@ def _columns(data, value, time):
     if len(wide) >= 4 and value is None and time is None:  # one column per year
         n = T.n_rows(data)
         if n != 1:
-            raise ValueError(f"this table has a column for every year and {n} rows. Keep the one row that the claim is about")
+            raise ValueError(f"this table has a column for every year and {n} rows. Name the column that says what each row is with by=")
         got = _numbers([T.column(data, k)[0] for k in wide], "value")
         return "the value", np.array(list(wide.values())), np.zeros(len(wide), int), got
     for k in (value, time):
@@ -441,12 +441,14 @@ class ClaimReport:
     other: list = field(default_factory=list)  # (words, state, change) when the claim does not say what it compares with
     later: list = field(default_factory=list)  # what the table shows after the claim was made
     notes: list = field(default_factory=list)
+    group: object | None = None  # how it compares with the other regions or groups in the table: see groups.Group
 
     @property
     def ok(self):
-        """Nothing speaks against the claim: right, not made by its start, its season or growth elsewhere, and not common in such a series."""
+        """Nothing speaks against the claim: right, not made by its start, its season or growth elsewhere, and not common in such a series.
+        For one group of many: it is not to be expected among so many either, and the others do not show the same."""
         return (self.number in (RIGHT, NEARLY) and self.start_year not in ("decides", "helps") and self.ups_and_downs != "ordinary"
-                and not self.seasonal and not self.turned)
+                and not self.seasonal and not self.turned and (self.group is None or self.group.answer not in ("no", "shared")))
 
     @property
     def seasonal(self):
@@ -487,7 +489,15 @@ def _key(w, step, last=False):
     return w.year if step == "year" else 4 * w.year + (month - 1) // 3 if step == "quarter" else 12 * w.year + month - 1
 
 
-def check_claim(claim, data, value=None, time=None, *, how="mean", per=None, said=None, seed=0):
+def _known(said, years, months):
+    """Which rows were there when the claim was made?"""
+    if said is None:
+        return np.ones(len(years), bool)
+    limit = _moment(said) if not isinstance(said, When) else (said.year, said.month)
+    return (years < limit[0]) | (years == limit[0]) & ((months <= (limit[1] or 12)) | (months == 0))
+
+
+def check_claim(claim, data, value=None, time=None, *, by=None, group=None, how="mean", per=None, said=None, seed=0):
     """Test a quoted statistic against the series that it comes from.
 
     >>> import statcrash as sc
@@ -500,6 +510,10 @@ def check_claim(claim, data, value=None, time=None, *, how="mean", per=None, sai
         it was read.
     data : the public series: a table with a column for the time and one for the numbers, a pandas Series, or ``{year: number}``.
     value, time : names of the two columns. Worked out when there is only one candidate.
+    by : for a table with many regions, schools, products and so on: the column that says which. The claim is checked for the one that it
+        names, and the report says whether that one stands out among all of them, or may have been picked. Use ``by="columns"`` when every
+        region has a column of its own.
+    group : the one that the claim is about, if the sentence does not name it as the table does.
     how : "mean", "median" or "sum": how several numbers from one year are put together.
     per : a column to divide by, such as the population or a price index, or a series of its own.
     said : the year in which the claim was made. Later numbers are not held against it, but the report mentions them.
@@ -509,18 +523,21 @@ def check_claim(claim, data, value=None, time=None, *, how="mean", per=None, sai
     -------
     ClaimReport
     """
+    from . import groups
+
+    if how not in ("mean", "median", "sum"):
+        raise ValueError("how must be 'mean', 'median' or 'sum'")
+    if by is not None or group is not None or groups._several(data):
+        return groups.check_group(claim, data, value, time, by, group, how, per, said, seed)
     try:
         c = claim if isinstance(claim, Claim) else read_claim(claim)
     except NotUnderstood as e:
         raise NotUnderstood(f"I cannot read this claim with certainty: {e}.\n{EXAMPLES}") from None
-    if how not in ("mean", "median", "sum"):
-        raise ValueError("how must be 'mean', 'median' or 'sum'")
     name, years, months, v = _columns(data, value, time)
     raw = (years, months, v)
     later = None
     if said is not None:
-        limit = _moment(said) if not isinstance(said, When) else (said.year, said.month)
-        keep = (years < limit[0]) | (years == limit[0]) & ((months <= (limit[1] or 12)) | (months == 0))
+        keep = _known(said, years, months)
         if not keep.any():
             raise ValueError(f"the table starts after {said}")
         later = None if keep.all() else _yearly(name, years, months, v, how)
@@ -634,7 +651,7 @@ def _check(c, table, how, seed, quick=False):
     word = {"mean": "average", "median": "median", "sum": "total"}[how]
     if s.many and grain == "year":
         rep.notes.append(f"Each year is the {word} of its {'months or days' if months.any() else 'rows'} in the table." + (
-            "" if months.any() else " If the rows are different places or groups, keep only those that the claim is about."))
+            "" if months.any() else " If the rows are different places or groups, name their column with by=."))
     elif s.many and grain == "quarter":
         rep.notes.append(f"Each quarter is the {word} of its three months.")
     elif roll > 1:

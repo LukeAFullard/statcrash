@@ -154,6 +154,8 @@ RESULT: The number is right, but it depends on the start: counted from the avera
         2.6%, and ordinary ups and downs give this easily.
 ```
 
+If the claim is about one region, school or product of many, add `by="region"`. The report then says whether that one stands out, or whether you would find one like it anyway among so many.
+
 The full report shows the working: the numbers behind the claim, the same change from other start years, how often ordinary ups and downs give such a change, and a fair way
 to say it. [The guide](docs/check-a-claim.md) explains every part.
 
@@ -161,14 +163,14 @@ to say it. [The guide](docs/check-a-claim.md) explains every part.
 
 - "No problem found" is not proof. It covers your table, or the kinds of data it tried.
 - It cannot know which of your rows are separate evidence. It warns you, but you decide.
-- It checks p-values, intervals and claims about one series over time. It does not check labels such as "likely decreasing", or predictions.
+- It checks p-values, intervals and claims about numbers over time. It does not check labels such as "likely decreasing", or predictions.
 - It checks a claim against the table you give it. It cannot tell whether that is the right table.
 
 ## More
 
 - [How it works](docs/how-it-works.md)
 - [The evidence that it works](docs/evidence.md). For p-values, 1 of 328 sound analyses was accused, and 0 of 113 bad ones were called sound. For intervals, that was 2 of 1,553
-  and 1 of 399. For claims, 6,962 of 6,964 made-up ones were judged correctly, and 1% to 3% of chance movements were taken for a real change
+  and 1 of 399. For claims, 6,962 of 6,964 made-up ones were judged correctly, and 1% to 3% of chance movements were taken for a real change. A region that was only picked was said to stand out in 11 of 729 cases
 - Folders: `src` is the Python package, `r` is the R package (after a change in `src`, run `python r/update.py`), `examples` holds the example data, `validation` and `audit` hold the scripts and results behind the evidence,
   `page` is the results page, and `drafts` holds an unposted report for SciPy and ideas for later
 

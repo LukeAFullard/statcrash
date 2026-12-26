@@ -92,6 +92,13 @@ ice <- read.csv(system.file("extdata", "sea_ice.csv", package = "statcrash"))
 check_claim("Arctic sea ice is up more than 30% since 2012", ice)
 ```
 
+If the claim is about one region of many, name the column with the regions:
+
+```r
+states <- read.csv(system.file("extdata", "state_income.csv", package = "statcrash"))
+check_claim("Household income in Maine is up 42% since 2015", states, by = "state")
+```
+
 [Check a claim](check-a-claim.md) explains the report. The series can be a data frame, a yearly, quarterly or monthly `ts` such as `AirPassengers`, or a vector with years as names.
 
 ## Check a test

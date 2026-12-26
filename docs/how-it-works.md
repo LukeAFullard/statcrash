@@ -83,6 +83,10 @@ It shuffles in the same way as `check_analysis`, with the same range for few blo
    such a steep line through all years, and such a line when the start is picked to suit the claim. For records, first rises and runs, it counts how often the last year of a
    made-up series is one.
 5. **For "has not risen since"**, the earlier rise is added to the made-up series. If they show such a pause often, the pause is no sign that the rise stopped.
+6. **For one region out of many** (`by=`), whole tables are made up. First every region is compared with the average of the others, so what happens everywhere drops out. Then tables are made in which
+   each region has ups and downs like its own, but none moves away from the others for good. In every table, the region that strays furthest for its own ups and downs is noted. The answer is how often that
+   one strays as far as the region in the claim. What kind of ups and downs a region has is learned from the region itself and from all the others, because the regions of one table are often alike.
+   For records, first rises and runs it is simpler: the chance for one region, times the number of regions.
 
 The idea of trying other start and end years to find picked ones is not new. Asudeh and others described it in
 [On Detecting Cherry-picked Trendlines](https://doi.org/10.14778/3380750.3380762) (2020).
@@ -90,7 +94,8 @@ The idea of trying other start and end years to find picked ones is not new. Asu
 ### Its limits
 
 - **The chance is an average over kinds of series.** If yours truly wanders, false alarms are more common than on average: 5% to 8% in our tests.
-- **It sees one series.** It cannot tell that one region out of 50, or one crime out of 20, was picked.
+- **It sees only what is in your table.** With `by=` it can tell that one region out of 50 may have been picked. It cannot know that somebody also chose between 20 kinds of crime.
+- **One wild year** in a region, such as 2020 for unemployment, makes that region look restless. Then a real change is less likely to stand out.
 - **The surprises are taken to be alike in all years.** A change in how things are counted is not noticed.
 
 ## `crash_test`

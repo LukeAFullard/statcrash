@@ -3,7 +3,7 @@
 Use this when someone quotes a statistic, such as "up 30% since 2012", and you have the public numbers that it comes from.
 
 **On this page:** [the idea](#the-idea) · [step by step](#step-by-step) · [read the report](#read-the-report) ·
-[what you can ask](#what-you-can-ask) · [when something is left open](#when-something-is-left-open) · [other things that mislead](#other-things-that-mislead) · [when it will not run](#when-it-will-not-run) ·
+[what you can ask](#what-you-can-ask) · [when something is left open](#when-something-is-left-open) · [one region out of many](#one-region-out-of-many) · [other things that mislead](#other-things-that-mislead) · [when it will not run](#when-it-will-not-run) ·
 [good to know](#good-to-know) · [options](#options)
 
 ## The idea
@@ -146,6 +146,60 @@ print(sc.check_claim("Prices rose 10% in June", prices))
 | "2% a year": from the first to the last year, or along a line through all years? | Both are in use, so either may fit. The report gives both. |
 | "The biggest fall": in numbers, or in percent? | Either may fit. The report says so if only one does. |
 
+## One region out of many
+
+"Income in Maine is up 42%" can be right and still say little about Maine. With so many states, one of them always has the largest rise. If you have the table with all of them, add `by=`.
+This one holds the middle household income of each state, without the effect of inflation, from the US Census Bureau. It counts the District of Columbia as a state, which makes 51:
+
+```python
+states = pd.read_csv("examples/state_income.csv")      # columns: state, year, income
+
+print(sc.check_claim("Household income in Maine is up 42% since 2015", states, by="state"))
+```
+
+```text
+RESULT: The number is right, but with 51 states to choose from, ordinary ups and downs easily give one like
+        this.
+```
+
+The report gets a part of its own about this:
+
+```text
+4. DOES IT STAND OUT AMONG THE 51 STATES? Not clearly.
+   This is the largest rise of all 51 states.
+   The average of all 51 states went up 18%. The middle half of them went from up 12% to up 23%.
+   Compared with the average of the others, Maine went up 21%.
+   In made-up tables in which no state moves away from the others for good, the one that stands out most
+   strays this far in 41% of cases. Each state is measured by its own ups and downs, because some jump about
+   more than others.
+```
+
+These incomes come from a survey, so the numbers of single states jump about. That is why even the largest rise of all does not show that something special happened in Maine.
+
+| Answer | Meaning |
+|---|---|
+| **Yes** | Ordinary ups and downs give a table with one like this in at most 5% of cases, however the region was chosen. |
+| **Perhaps** | 5% to 20%. |
+| **Not clearly** | More than 20%. With so many to choose from, one like this is easy to find. |
+| **No, others show much the same** | At least half of the change is there in the average of the others too. For a record or a run: the same is true of at least a quarter of the others. |
+
+It works for regions, schools, products, age groups and anything else that a table has many of. For records and runs, the report names the others of which the same is true, and says how many you
+would expect from ordinary ups and downs alone.
+
+**Tables of any shape will do:**
+
+| Your table | What to write |
+|---|---|
+| One row for each region and year | `by="region"` |
+| One row for each region, one column for each year | `by="region"` |
+| One row for each year, one column for each region | `by="columns"`, or a list of the columns |
+| `{"Maine": {2015: 66990, ...}, "Ohio": {...}}` | Nothing: it is clear already |
+
+**The name.** The region is found in your sentence. Small differences do not matter: "Hawkes Bay" finds "Hawke's Bay", and "Otago" finds "Otago Region". If your sentence uses another name, or none,
+add `group="Otago Region"`.
+
+**Keep all regions in the table**, also the ones that nobody talks about. The answer depends on how many there were to choose from. A row such as "Total" is left out, and the report says so.
+
 ## Other things that mislead
 
 - **The population or prices grew too.** Name the column to divide by: `per="population"`. The report then says, for example, that crimes rose by 20% but fell by 20% per
@@ -166,7 +220,9 @@ print(sc.check_claim("Prices rose 10% in June", prices))
 | `which column holds the numbers?` | Name it: `value="deaths"`. |
 | `This claim cannot be checked with this table` | The table does not cover the years, or a percentage would be of a number at or below zero. |
 
-If each year has several rows, such as one per country, their average is used and the report says so. Keep only the rows that the claim is about.
+| `the claim names none of the 51 states` | Name the state as the table does, or add `group=`. |
+
+If each year has several rows, such as one per country, their average is used and the report says so. If the claim is about one of them, add `by="country"`.
 
 ## Good to know
 
@@ -174,6 +230,7 @@ If each year has several rows, such as one per country, their average is used an
 - **It does not know why something changed.** It looks at the numbers alone. What is known about the causes can settle a question that the numbers leave open.
 - **"Yes, easily" does not mean that nothing changed.** It means that this table does not show it.
 - **Short series say little.** With 15 years, only large changes stand out from ordinary ups and downs.
+- **All regions count the same** in the average of all regions, whether they are large or small.
 - **English only**, so far.
 
 ## Options
@@ -181,9 +238,11 @@ If each year has several rows, such as one per country, their average is used an
 | Option | What it does |
 |---|---|
 | `value="extent"`, `time="year"` | Name the columns. Worked out for you when there is only one candidate. |
+| `by="state"` | The column that says which region, school or product a row belongs to. See [one region out of many](#one-region-out-of-many). |
+| `group="Maine"` | The one that the claim is about, if the sentence does not name it. |
 | `per="population"` | Divides by another column, or by a series of its own. |
 | `said=2013` | The year in which the claim was made. |
 | `how="sum"` | Adds up the numbers of each year. The default is their average (`"mean"`), and `"median"` works too. |
 | `seed=1` | Uses other made-up series. The answer should hardly change. |
 
-The report is also an object: `report.ok`, `report.number`, `report.start_year`, `report.ups_and_downs`, `report.chance`, and `report.to_dict()` for saving as JSON.
+The report is also an object: `report.ok`, `report.number`, `report.start_year`, `report.ups_and_downs`, `report.chance`, `report.group.answer`, `report.group.chance`, and `report.to_dict()` for saving as JSON.

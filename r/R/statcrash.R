@@ -181,8 +181,9 @@ check_interval <- function(analysis, data, no_effect, keep_together = NULL, ...,
   .send(as.data.frame(x))
 }
 
-check_claim <- function(claim, data, value = NULL, time = NULL, how = "mean", per = NULL, said = NULL, seed = 0) {
-  .statcrash()$check_claim(claim, .series(data), value, time, how = how, per = .series(per), said = said, seed = as.integer(seed))
+check_claim <- function(claim, data, value = NULL, time = NULL, by = NULL, group = NULL, how = "mean", per = NULL, said = NULL, seed = 0) {
+  .statcrash()$check_claim(claim, .series(data), value, time, by = if (length(by) > 1) as.list(by) else by, group = group, how = how, per = .series(per),
+                           said = said, seed = as.integer(seed))
 }
 
 crash_test <- function(test, design = NULL, ..., name = deparse(substitute(test))[1]) {

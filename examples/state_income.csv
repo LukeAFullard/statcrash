@@ -1,0 +1,2143 @@
+state,year,income
+Alabama,1984,47810
+Alabama,1985,48970
+Alabama,1986,50280
+Alabama,1987,50160
+Alabama,1988,48900
+Alabama,1989,49980
+Alabama,1990,52300
+Alabama,1991,52610
+Alabama,1992,54390
+Alabama,1993,51580
+Alabama,1994,54730
+Alabama,1995,51100
+Alabama,1996,58040
+Alabama,1997,59890
+Alabama,1998,67090
+Alabama,1999,65700
+Alabama,2000,62060
+Alabama,2001,60240
+Alabama,2002,63630
+Alabama,2003,61760
+Alabama,2004,59240
+Alabama,2005,58390
+Alabama,2006,57970
+Alabama,2007,62860
+Alabama,2008,63890
+Alabama,2009,57660
+Alabama,2010,58240
+Alabama,2011,58770
+Alabama,2012,58840
+Alabama,2013,63290
+Alabama,2014,55760
+Alabama,2015,58740
+Alabama,2016,61770
+Alabama,2017,65390
+Alabama,2018,62930
+Alabama,2019,69790
+Alabama,2020,67210
+Alabama,2021,66970
+Alabama,2022,65440
+Alabama,2023,63760
+Alabama,2024,66440
+Alabama,2025,68410
+Alaska,1984,89370
+Alaska,1985,92910
+Alaska,1986,82400
+Alaska,1987,84480
+Alaska,1988,81150
+Alaska,1989,84550
+Alaska,1990,88000
+Alaska,1991,87760
+Alaska,1992,88090
+Alaska,1993,88280
+Alaska,1994,91300
+Alaska,1995,94270
+Alaska,1996,101100
+Alaska,1997,90000
+Alaska,1998,93770
+Alaska,1999,93150
+Alaska,2000,92590
+Alaska,2001,98280
+Alaska,2002,89310
+Alaska,2003,85930
+Alaska,2004,89050
+Alaska,2005,87840
+Alaska,2006,86170
+Alaska,2007,93810
+Alaska,2008,91920
+Alaska,2009,88850
+Alaska,2010,82300
+Alaska,2011,79250
+Alaska,2012,86170
+Alaska,2013,96940
+Alaska,2014,89190
+Alaska,2015,99130
+Alaska,2016,99060
+Alaska,2017,100300
+Alaska,2018,86620
+Alaska,2019,97350
+Alaska,2020,91860
+Alaska,2021,95450
+Alaska,2022,98030
+Alaska,2023,103200
+Alaska,2024,92020
+Alaska,2025,102500
+Arizona,1984,59180
+Arizona,1985,63780
+Arizona,1986,67010
+Arizona,1987,67990
+Arizona,1988,64800
+Arizona,1989,67050
+Arizona,1990,65440
+Arizona,1991,66420
+Arizona,1992,61870
+Arizona,1993,62740
+Arizona,1994,62970
+Arizona,1995,60670
+Arizona,1996,60600
+Arizona,1997,61390
+Arizona,1998,68610
+Arizona,1999,67050
+Arizona,2000,69700
+Arizona,2001,73170
+Arizona,2002,67240
+Arizona,2003,68240
+Arizona,2004,70910
+Arizona,2005,71110
+Arizona,2006,71260
+Arizona,2007,70310
+Arizona,2008,67390
+Arizona,2009,65970
+Arizona,2010,66720
+Arizona,2011,67090
+Arizona,2012,63690
+Arizona,2013,70370
+Arizona,2014,64960
+Arizona,2015,68960
+Arizona,2016,74700
+Arizona,2017,76750
+Arizona,2018,78490
+Arizona,2019,87770
+Arizona,2020,82450
+Arizona,2021,83320
+Arizona,2022,80230
+Arizona,2023,86890
+Arizona,2024,86430
+Arizona,2025,86570
+Arkansas,1984,43290
+Arkansas,1985,46610
+Arkansas,1986,49220
+Arkansas,1987,47860
+Arkansas,1988,49450
+Arkansas,1989,50330
+Arkansas,1990,51030
+Arkansas,1991,50640
+Arkansas,1992,50330
+Arkansas,1993,47380
+Arkansas,1994,51450
+Arkansas,1995,50750
+Arkansas,1996,51950
+Arkansas,1997,49060
+Arkansas,1998,51180
+Arkansas,1999,53790
+Arkansas,2000,52030
+Arkansas,2001,57120
+Arkansas,2002,54810
+Arkansas,2003,53050
+Arkansas,2004,56580
+Arkansas,2005,57610
+Arkansas,2006,56600
+Arkansas,2007,60750
+Arkansas,2008,56870
+Arkansas,2009,52700
+Arkansas,2010,54900
+Arkansas,2011,56990
+Arkansas,2012,52820
+Arkansas,2013,52670
+Arkansas,2014,59240
+Arkansas,2015,56480
+Arkansas,2016,60060
+Arkansas,2017,63960
+Arkansas,2018,62740
+Arkansas,2019,67730
+Arkansas,2020,62410
+Arkansas,2021,59740
+Arkansas,2022,58960
+Arkansas,2023,66480
+Arkansas,2024,66130
+Arkansas,2025,68060
+California,1984,69840
+California,1985,72070
+California,1986,76240
+California,1987,76630
+California,1988,74240
+California,1989,77510
+California,1990,74550
+California,1991,72740
+California,1992,73550
+California,1993,70070
+California,1994,71100
+California,1995,72760
+California,1996,74340
+California,1997,74430
+California,1998,75720
+California,1999,79070
+California,2000,82020
+California,2001,80980
+California,2002,80270
+California,2003,81720
+California,2004,79600
+California,2005,81340
+California,2006,84490
+California,2007,83000
+California,2008,81900
+California,2009,80960
+California,2010,77230
+California,2011,73640
+California,2012,77190
+California,2013,81320
+California,2014,79770
+California,2015,83990
+California,2016,87170
+California,2017,90040
+California,2018,88830
+California,2019,96990
+California,2020,95440
+California,2021,95970
+California,2022,93170
+California,2023,94470
+California,2024,103200
+California,2025,100800
+Colorado,1984,71260
+Colorado,1985,75280
+Colorado,1986,71460
+Colorado,1987,67300
+Colorado,1988,64260
+Colorado,1989,62950
+Colorado,1990,68820
+Colorado,1991,68060
+Colorado,1992,68450
+Colorado,1993,70920
+Colorado,1994,76130
+Colorado,1995,80020
+Colorado,1996,78430
+Colorado,1997,81070
+Colorado,1998,86200
+Colorado,1999,87310
+Colorado,2000,84510
+Colorado,2001,84630
+Colorado,2002,81720
+Colorado,2003,82790
+Colorado,2004,82290
+Colorado,2005,79290
+Colorado,2006,85070
+Colorado,2007,91050
+Colorado,2008,87540
+Colorado,2009,80670
+Colorado,2010,85700
+Colorado,2011,80900
+Colorado,2012,77510
+Colorado,2013,90840
+Colorado,2014,80370
+Colorado,2015,87890
+Colorado,2016,92310
+Colorado,2017,96400
+Colorado,2018,92040
+Colorado,2019,90030
+Colorado,2020,103000
+Colorado,2021,99940
+Colorado,2022,98240
+Colorado,2023,101600
+Colorado,2024,108100
+Colorado,2025,102500
+Connecticut,1984,82720
+Connecticut,1985,83050
+Connecticut,1986,85990
+Connecticut,1987,83530
+Connecticut,1988,88770
+Connecticut,1989,99380
+Connecticut,1990,87040
+Connecticut,1991,91090
+Connecticut,1992,86060
+Connecticut,1993,81260
+Connecticut,1994,82700
+Connecticut,1995,79110
+Connecticut,1996,80670
+Connecticut,1997,82480
+Connecticut,1998,86030
+Connecticut,1999,91690
+Connecticut,2000,87900
+Connecticut,2001,91400
+Connecticut,2002,90340
+Connecticut,2003,91120
+Connecticut,2004,89110
+Connecticut,2005,89330
+Connecticut,2006,95310
+Connecticut,2007,95520
+Connecticut,2008,92920
+Connecticut,2009,93530
+Connecticut,2010,93900
+Connecticut,2011,90270
+Connecticut,2012,86980
+Connecticut,2013,92680
+Connecticut,2014,92530
+Connecticut,2015,96200
+Connecticut,2016,99320
+Connecticut,2017,95530
+Connecticut,2018,91760
+Connecticut,2019,108400
+Connecticut,2020,97620
+Connecticut,2021,95240
+Connecticut,2022,99100
+Connecticut,2023,96960
+Connecticut,2024,100200
+Connecticut,2025,101400
+Delaware,1984,71310
+Delaware,1985,61380
+Delaware,1986,67340
+Delaware,1987,74340
+Delaware,1988,74780
+Delaware,1989,75300
+Delaware,1990,68980
+Delaware,1991,70410
+Delaware,1992,75180
+Delaware,1993,74160
+Delaware,1994,72190
+Delaware,1995,68660
+Delaware,1996,75290
+Delaware,1997,80690
+Delaware,1998,76690
+Delaware,1999,84510
+Delaware,2000,88240
+Delaware,2001,84980
+Delaware,2002,84020
+Delaware,2003,81260
+Delaware,2004,77700
+Delaware,2005,80530
+Delaware,2006,80090
+Delaware,2007,81290
+Delaware,2008,72830
+Delaware,2009,75160
+Delaware,2010,78560
+Delaware,2011,75430
+Delaware,2012,66300
+Delaware,2013,72350
+Delaware,2014,75860
+Delaware,2015,76230
+Delaware,2016,75940
+Delaware,2017,83510
+Delaware,2018,81930
+Delaware,2019,92140
+Delaware,2020,86060
+Delaware,2021,80810
+Delaware,2022,88210
+Delaware,2023,90760
+Delaware,2024,87690
+Delaware,2025,99800
+District of Columbia,1984,56370
+District of Columbia,1985,56300
+District of Columbia,1986,63920
+District of Columbia,1987,69790
+District of Columbia,1988,65550
+District of Columbia,1989,62820
+District of Columbia,1990,61340
+District of Columbia,1991,64580
+District of Columbia,1992,63740
+District of Columbia,1993,56150
+District of Columbia,1994,60610
+District of Columbia,1995,60450
+District of Columbia,1996,61230
+District of Columbia,1997,59740
+District of Columbia,1998,61850
+District of Columbia,1999,70080
+District of Columbia,2000,72220
+District of Columbia,2001,70540
+District of Columbia,2002,66120
+District of Columbia,2003,74670
+District of Columbia,2004,70270
+District of Columbia,2005,70710
+District of Columbia,2006,74040
+District of Columbia,2007,75620
+District of Columbia,2008,79850
+District of Columbia,2009,76640
+District of Columbia,2010,81000
+District of Columbia,2011,76240
+District of Columbia,2012,88330
+District of Columbia,2013,80330
+District of Columbia,2014,90050
+District of Columbia,2015,92480
+District of Columbia,2016,92860
+District of Columbia,2017,104500
+District of Columbia,2018,108100
+District of Columbia,2019,115600
+District of Columbia,2020,108400
+District of Columbia,2021,106600
+District of Columbia,2022,111000
+District of Columbia,2023,116700
+District of Columbia,2024,106600
+District of Columbia,2025,107600
+Florida,1984,54650
+Florida,1985,57010
+Florida,1986,60050
+Florida,1987,62250
+Florida,1988,62280
+Florida,1989,61250
+Florida,1990,59760
+Florida,1991,58890
+Florida,1992,57630
+Florida,1993,58710
+Florida,1994,58950
+Florida,1995,58480
+Florida,1996,58690
+Florida,1997,60860
+Florida,1998,64580
+Florida,1999,64940
+Florida,2000,68070
+Florida,2001,62400
+Florida,2002,64350
+Florida,2003,64600
+Florida,2004,65550
+Florida,2005,67570
+Florida,2006,69760
+Florida,2007,68190
+Florida,2008,64440
+Florida,2009,65810
+Florida,2010,62700
+Florida,2011,62240
+Florida,2012,62370
+Florida,2013,64920
+Florida,2014,60850
+Florida,2015,64440
+Florida,2016,66950
+Florida,2017,68250
+Florida,2018,68860
+Florida,2019,72480
+Florida,2020,70990
+Florida,2021,70270
+Florida,2022,71400
+Florida,2023,75900
+Florida,2024,77110
+Florida,2025,77920
+Georgia,1984,55200
+Georgia,1985,56230
+Georgia,1986,64040
+Georgia,1987,67910
+Georgia,1988,65120
+Georgia,1989,64670
+Georgia,1990,61720
+Georgia,1991,58800
+Georgia,1992,60680
+Georgia,1993,65110
+Georgia,1994,63320
+Georgia,1995,67040
+Georgia,1996,62240
+Georgia,1997,68750
+Georgia,1998,71530
+Georgia,1999,71450
+Georgia,2000,73410
+Georgia,2001,72950
+Georgia,2002,72660
+Georgia,2003,70350
+Georgia,2004,66280
+Georgia,2005,72180
+Georgia,2006,75370
+Georgia,2007,72430
+Georgia,2008,66400
+Georgia,2009,62510
+Georgia,2010,62770
+Georgia,2011,63440
+Georgia,2012,65150
+Georgia,2013,62860
+Georgia,2014,65350
+Georgia,2015,67000
+Georgia,2016,70020
+Georgia,2017,74550
+Georgia,2018,70350
+Georgia,2019,70320
+Georgia,2020,72840
+Georgia,2021,72350
+Georgia,2022,73980
+Georgia,2023,76120
+Georgia,2024,83180
+Georgia,2025,82100
+Hawaii,1984,79760
+Hawaii,1985,77360
+Hawaii,1986,76220
+Hawaii,1987,89020
+Hawaii,1988,80950
+Hawaii,1989,82270
+Hawaii,1990,87160
+Hawaii,1991,80480
+Hawaii,1992,88750
+Hawaii,1993,87730
+Hawaii,1994,85030
+Hawaii,1995,84240
+Hawaii,1996,80010
+Hawaii,1997,76760
+Hawaii,1998,75530
+Hawaii,1999,80660
+Hawaii,2000,90310
+Hawaii,2001,81280
+Hawaii,2002,80050
+Hawaii,2003,85930
+Hawaii,2004,90950
+Hawaii,2005,93650
+Hawaii,2006,92360
+Hawaii,2007,95340
+Hawaii,2008,88370
+Hawaii,2009,80260
+Hawaii,2010,84710
+Hawaii,2011,81480
+Hawaii,2012,76170
+Hawaii,2013,85920
+Hawaii,2014,93930
+Hawaii,2015,85150
+Hawaii,2016,94360
+Hawaii,2017,94620
+Hawaii,2018,101000
+Hawaii,2019,109300
+Hawaii,2020,99340
+Hawaii,2021,96700
+Hawaii,2022,99410
+Hawaii,2023,102300
+Hawaii,2024,100700
+Hawaii,2025,105100
+Idaho,1984,58260
+Idaho,1985,55460
+Idaho,1986,54530
+Idaho,1987,52760
+Idaho,1988,57480
+Idaho,1989,57890
+Idaho,1990,56670
+Idaho,1991,56430
+Idaho,1992,58380
+Idaho,1993,63770
+Idaho,1994,63460
+Idaho,1995,64240
+Idaho,1996,66480
+Idaho,1997,62640
+Idaho,1998,67850
+Idaho,1999,64880
+Idaho,2000,65890
+Idaho,2001,65520
+Idaho,2002,63820
+Idaho,2003,70240
+Idaho,2004,71740
+Idaho,2005,69430
+Idaho,2006,70580
+Idaho,2007,73240
+Idaho,2008,68120
+Idaho,2009,67470
+Idaho,2010,66940
+Idaho,2011,65490
+Idaho,2012,64880
+Idaho,2013,64830
+Idaho,2014,70480
+Idaho,2015,68130
+Idaho,2016,74000
+Idaho,2017,76490
+Idaho,2018,74010
+Idaho,2019,81950
+Idaho,2020,82010
+Idaho,2021,90490
+Idaho,2022,79270
+Idaho,2023,77690
+Idaho,2024,83250
+Idaho,2025,87840
+Illinois,1984,65600
+Illinois,1985,66430
+Illinois,1986,69670
+Illinois,1987,68850
+Illinois,1988,72370
+Illinois,1989,73500
+Illinois,1990,72870
+Illinois,1991,68900
+Illinois,1992,66490
+Illinois,1993,67570
+Illinois,1994,70600
+Illinois,1995,74840
+Illinois,1996,75760
+Illinois,1997,77410
+Illinois,1998,79870
+Illinois,1999,83970
+Illinois,2000,80700
+Illinois,2001,79110
+Illinois,2002,72280
+Illinois,2003,74850
+Illinois,2004,74520
+Illinois,2005,76070
+Illinois,2006,74340
+Illinois,2007,78190
+Illinois,2008,76500
+Illinois,2009,76250
+Illinois,2010,72170
+Illinois,2011,69880
+Illinois,2012,70040
+Illinois,2013,72140
+Illinois,2014,72420
+Illinois,2015,79730
+Illinois,2016,80310
+Illinois,2017,84810
+Illinois,2018,88400
+Illinois,2019,92390
+Illinois,2020,91360
+Illinois,2021,93240
+Illinois,2022,85220
+Illinois,2023,92310
+Illinois,2024,85140
+Illinois,2025,93270
+Indiana,1984,62890
+Indiana,1985,60570
+Indiana,1986,59730
+Indiana,1987,57240
+Indiana,1988,64450
+Indiana,1989,60810
+Indiana,1990,60300
+Indiana,1991,58530
+Indiana,1992,60120
+Indiana,1993,60610
+Indiana,1994,56060
+Indiana,1995,65630
+Indiana,1996,67320
+Indiana,1997,72920
+Indiana,1998,73500
+Indiana,1999,74010
+Indiana,2000,71590
+Indiana,2001,69180
+Indiana,2002,69460
+Indiana,2003,70330
+Indiana,2004,68450
+Indiana,2005,66700
+Indiana,2006,69350
+Indiana,2007,70670
+Indiana,2008,66830
+Indiana,2009,63900
+Indiana,2010,65650
+Indiana,2011,61330
+Indiana,2012,62490
+Indiana,2013,66150
+Indiana,2014,63380
+Indiana,2015,68610
+Indiana,2016,73380
+Indiana,2017,75550
+Indiana,2018,75480
+Indiana,2019,82820
+Indiana,2020,82110
+Indiana,2021,82570
+Indiana,2022,76490
+Indiana,2023,80850
+Indiana,2024,78100
+Indiana,2025,76180
+Iowa,1984,54860
+Iowa,1985,55900
+Iowa,1986,59020
+Iowa,1987,56410
+Iowa,1988,59580
+Iowa,1989,61680
+Iowa,1990,61110
+Iowa,1991,61700
+Iowa,1992,60570
+Iowa,1993,58940
+Iowa,1994,66570
+Iowa,1995,69830
+Iowa,1996,63610
+Iowa,1997,63350
+Iowa,1998,68480
+Iowa,1999,74480
+Iowa,2000,71810
+Iowa,2001,70210
+Iowa,2002,69460
+Iowa,2003,68600
+Iowa,2004,70170
+Iowa,2005,73080
+Iowa,2006,73510
+Iowa,2007,72830
+Iowa,2008,72030
+Iowa,2009,73150
+Iowa,2010,69740
+Iowa,2011,69300
+Iowa,2012,72350
+Iowa,2013,80460
+Iowa,2014,76240
+Iowa,2015,80320
+Iowa,2016,77310
+Iowa,2017,81590
+Iowa,2018,86600
+Iowa,2019,82030
+Iowa,2020,84580
+Iowa,2021,85210
+Iowa,2022,83360
+Iowa,2023,85000
+Iowa,2024,86450
+Iowa,2025,81890
+Kansas,1984,68020
+Kansas,1985,60870
+Kansas,1986,62880
+Kansas,1987,65030
+Kansas,1988,62670
+Kansas,1989,63080
+Kansas,1990,66990
+Kansas,1991,63300
+Kansas,1992,63950
+Kansas,1993,61220
+Kansas,1994,56990
+Kansas,1995,59650
+Kansas,1996,62410
+Kansas,1997,68390
+Kansas,1998,67910
+Kansas,1999,67690
+Kansas,2000,71930
+Kansas,2001,70960
+Kansas,2002,72120
+Kansas,2003,73320
+Kansas,2004,66410
+Kansas,2005,66050
+Kansas,2006,69570
+Kansas,2007,72220
+Kansas,2008,68780
+Kansas,2009,64490
+Kansas,2010,65520
+Kansas,2011,63680
+Kansas,2012,67690
+Kansas,2013,63960
+Kansas,2014,70480
+Kansas,2015,72410
+Kansas,2016,74320
+Kansas,2017,73150
+Kansas,2018,80580
+Kansas,2019,90840
+Kansas,2020,89820
+Kansas,2021,89380
+Kansas,2022,79780
+Kansas,2023,89180
+Kansas,2024,88580
+Kansas,2025,85540
+Kentucky,1984,48830
+Kentucky,1985,46370
+Kentucky,1986,52230
+Kentucky,1987,52550
+Kentucky,1988,48800
+Kentucky,1989,54670
+Kentucky,1990,55490
+Kentucky,1991,51350
+Kentucky,1992,49490
+Kentucky,1993,50130
+Kentucky,1994,53520
+Kentucky,1995,58600
+Kentucky,1996,62080
+Kentucky,1997,62730
+Kentucky,1998,67060
+Kentucky,1999,61150
+Kentucky,2000,63530
+Kentucky,2001,65860
+Kentucky,2002,62210
+Kentucky,2003,61230
+Kentucky,2004,57590
+Kentucky,2005,57680
+Kentucky,2006,60310
+Kentucky,2007,58750
+Kentucky,2008,59110
+Kentucky,2009,61530
+Kentucky,2010,58480
+Kentucky,2011,55000
+Kentucky,2012,55620
+Kentucky,2013,60030
+Kentucky,2014,56430
+Kentucky,2015,55940
+Kentucky,2016,59350
+Kentucky,2017,63860
+Kentucky,2018,68750
+Kentucky,2019,69120
+Kentucky,2020,69750
+Kentucky,2021,65440
+Kentucky,2022,61030
+Kentucky,2023,65150
+Kentucky,2024,65970
+Kentucky,2025,73750
+Louisiana,1984,52340
+Louisiana,1985,56570
+Louisiana,1986,54900
+Louisiana,1987,54270
+Louisiana,1988,50240
+Louisiana,1989,53680
+Louisiana,1990,50170
+Louisiana,1991,54670
+Louisiana,1992,53610
+Louisiana,1993,54110
+Louisiana,1994,51670
+Louisiana,1995,54940
+Louisiana,1996,57960
+Louisiana,1997,62370
+Louisiana,1998,58710
+Louisiana,1999,59180
+Louisiana,2000,53820
+Louisiana,2001,57090
+Louisiana,2002,57550
+Louisiana,2003,55540
+Louisiana,2004,58910
+Louisiana,2005,58520
+Louisiana,2006,55730
+Louisiana,2007,61520
+Louisiana,2008,56830
+Louisiana,2009,65530
+Louisiana,2010,55910
+Louisiana,2011,56100
+Louisiana,2012,52910
+Louisiana,2013,62100
+Louisiana,2014,55930
+Louisiana,2015,60610
+Louisiana,2016,55200
+Louisiana,2017,56010
+Louisiana,2018,62980
+Louisiana,2019,64210
+Louisiana,2020,62910
+Louisiana,2021,67300
+Louisiana,2022,63710
+Louisiana,2023,60600
+Louisiana,2024,61800
+Louisiana,2025,60670
+Maine,1984,57030
+Maine,1985,54810
+Maine,1986,61560
+Maine,1987,59990
+Maine,1988,64720
+Maine,1989,66270
+Maine,1990,61500
+Maine,1991,60220
+Maine,1992,62410
+Maine,1993,56420
+Maine,1994,61010
+Maine,1995,66560
+Maine,1996,66450
+Maine,1997,61450
+Maine,1998,65930
+Maine,1999,70430
+Maine,2000,65290
+Maine,2001,62730
+Maine,2002,62360
+Maine,2003,61520
+Maine,2004,66840
+Maine,2005,69030
+Maine,2006,69710
+Maine,2007,71320
+Maine,2008,67840
+Maine,2009,68510
+Maine,2010,68190
+Maine,2011,68570
+Maine,2012,66550
+Maine,2013,73510
+Maine,2014,68200
+Maine,2015,66990
+Maine,2016,66530
+Maine,2017,68540
+Maine,2018,73930
+Maine,2019,82640
+Maine,2020,78280
+Maine,2021,83690
+Maine,2022,82100
+Maine,2023,79620
+Maine,2024,92670
+Maine,2025,95150
+Maryland,1984,82050
+Maryland,1985,80500
+Maryland,1986,80430
+Maryland,1987,88890
+Maryland,1988,89600
+Maryland,1989,84570
+Maryland,1990,87010
+Maryland,1991,79850
+Maryland,1992,78400
+Maryland,1993,82130
+Maryland,1994,78880
+Maryland,1995,80680
+Maryland,1996,84260
+Maryland,1997,87540
+Maryland,1998,92520
+Maryland,1999,94610
+Maryland,2000,95540
+Maryland,2001,91710
+Maryland,2002,95450
+Maryland,2003,86720
+Maryland,2004,92350
+Maryland,2005,95110
+Maryland,2006,97240
+Maryland,2007,97730
+Maryland,2008,91520
+Maryland,2009,92570
+Maryland,2010,91340
+Maryland,2011,95040
+Maryland,2012,97250
+Maryland,2013,92760
+Maryland,2014,100400
+Maryland,2015,97130
+Maryland,2016,96490
+Maryland,2017,105500
+Maryland,2018,108700
+Maryland,2019,118700
+Maryland,2020,116500
+Maryland,2021,114500
+Maryland,2022,118200
+Maryland,2023,107200
+Maryland,2024,112000
+Maryland,2025,116300
+Massachusetts,1984,74460
+Massachusetts,1985,75350
+Massachusetts,1986,79730
+Massachusetts,1987,81960
+Massachusetts,1988,81420
+Massachusetts,1989,84740
+Massachusetts,1990,81170
+Massachusetts,1991,77170
+Massachusetts,1992,76620
+Massachusetts,1993,76220
+Massachusetts,1994,81500
+Massachusetts,1995,75830
+Massachusetts,1996,75640
+Massachusetts,1997,78800
+Massachusetts,1998,78330
+Massachusetts,1999,79750
+Massachusetts,2000,81910
+Massachusetts,2001,89530
+Massachusetts,2002,84370
+Massachusetts,2003,84470
+Massachusetts,2004,84120
+Massachusetts,2005,88040
+Massachusetts,2006,84510
+Massachusetts,2007,87060
+Massachusetts,2008,86650
+Massachusetts,2009,85630
+Massachusetts,2010,86700
+Massachusetts,2011,87370
+Massachusetts,2012,86180
+Massachusetts,2013,83640
+Massachusetts,2014,83280
+Massachusetts,2015,89560
+Massachusetts,2016,94540
+Massachusetts,2017,98020
+Massachusetts,2018,108800
+Massachusetts,2019,108900
+Massachusetts,2020,107900
+Massachusetts,2021,101800
+Massachusetts,2022,102200
+Massachusetts,2023,111900
+Massachusetts,2024,115000
+Massachusetts,2025,118500
+Michigan,1984,63430
+Michigan,1985,64750
+Michigan,1986,69920
+Michigan,1987,70420
+Michigan,1988,72240
+Michigan,1989,72270
+Michigan,1990,67040
+Michigan,1991,69400
+Michigan,1992,68000
+Michigan,1993,67170
+Michigan,1994,71010
+Michigan,1995,71610
+Michigan,1996,75130
+Michigan,1997,72650
+Michigan,1998,77360
+Michigan,1999,83530
+Michigan,2000,79740
+Michigan,2001,77180
+Michigan,2002,72280
+Michigan,2003,74630
+Michigan,2004,68340
+Michigan,2005,72190
+Michigan,2006,74300
+Michigan,2007,73520
+Michigan,2008,71520
+Michigan,2009,66340
+Michigan,2010,65840
+Michigan,2011,67450
+Michigan,2012,67710
+Michigan,2013,75660
+Michigan,2014,68590
+Michigan,2015,71540
+Michigan,2016,74690
+Michigan,2017,72510
+Michigan,2018,76180
+Michigan,2019,79630
+Michigan,2020,79140
+Michigan,2021,75870
+Michigan,2022,75360
+Michigan,2023,80890
+Michigan,2024,80810
+Michigan,2025,76800
+Minnesota,1984,67490
+Minnesota,1985,63720
+Minnesota,1986,69490
+Minnesota,1987,71380
+Minnesota,1988,71300
+Minnesota,1989,70880
+Minnesota,1990,70460
+Minnesota,1991,63700
+Minnesota,1992,65290
+Minnesota,1993,69260
+Minnesota,1994,67700
+Minnesota,1995,74570
+Minnesota,1996,78510
+Minnesota,1997,79810
+Minnesota,1998,88660
+Minnesota,1999,85250
+Minnesota,2000,95050
+Minnesota,2001,90260
+Minnesota,2002,92430
+Minnesota,2003,87560
+Minnesota,2004,90730
+Minnesota,2005,85210
+Minnesota,2006,85850
+Minnesota,2007,86460
+Minnesota,2008,78900
+Minnesota,2009,80900
+Minnesota,2010,74440
+Minnesota,2011,79790
+Minnesota,2012,83660
+Minnesota,2013,86040
+Minnesota,2014,88680
+Minnesota,2015,90710
+Minnesota,2016,91860
+Minnesota,2017,89960
+Minnesota,2018,90510
+Minnesota,2019,101100
+Minnesota,2020,96790
+Minnesota,2021,94630
+Minnesota,2022,98730
+Minnesota,2023,94960
+Minnesota,2024,94160
+Minnesota,2025,95160
+Mississippi,1984,42620
+Mississippi,1985,43840
+Mississippi,1986,43400
+Mississippi,1987,47060
+Mississippi,1988,44530
+Mississippi,1989,46770
+Mississippi,1990,45190
+Mississippi,1991,42080
+Mississippi,1992,43350
+Mississippi,1993,45630
+Mississippi,1994,51110
+Mississippi,1995,52170
+Mississippi,1996,51100
+Mississippi,1997,53440
+Mississippi,1998,53870
+Mississippi,1999,58860
+Mississippi,2000,60090
+Mississippi,2001,51680
+Mississippi,2002,52260
+Mississippi,2003,54250
+Mississippi,2004,56210
+Mississippi,2005,51670
+Mississippi,2006,53050
+Mississippi,2007,55510
+Mississippi,2008,52350
+Mississippi,2009,50590
+Mississippi,2010,54290
+Mississippi,2011,56700
+Mississippi,2012,49600
+Mississippi,2013,43250
+Mississippi,2014,46850
+Mississippi,2015,52840
+Mississippi,2016,53770
+Mississippi,2017,55640
+Mississippi,2018,53910
+Mississippi,2019,55620
+Mississippi,2020,55470
+Mississippi,2021,54870
+Mississippi,2022,53100
+Mississippi,2023,57880
+Mississippi,2024,56990
+Mississippi,2025,57840
+Missouri,1984,57380
+Missouri,1985,58600
+Missouri,1986,57620
+Missouri,1987,60300
+Missouri,1988,57470
+Missouri,1989,62220
+Missouri,1990,61210
+Missouri,1991,60340
+Missouri,1992,57660
+Missouri,1993,58980
+Missouri,1994,60750
+Missouri,1995,68460
+Missouri,1996,65630
+Missouri,1997,68540
+Missouri,1998,74370
+Missouri,1999,75000
+Missouri,2000,79010
+Missouri,2001,70830
+Missouri,2002,72390
+Missouri,2003,72540
+Missouri,2004,68140
+Missouri,2005,67560
+Missouri,2006,68090
+Missouri,2007,68510
+Missouri,2008,66130
+Missouri,2009,70340
+Missouri,2010,65190
+Missouri,2011,63160
+Missouri,2012,67370
+Missouri,2013,61930
+Missouri,2014,74680
+Missouri,2015,78130
+Missouri,2016,71970
+Missouri,2017,72680
+Missouri,2018,77790
+Missouri,2019,75250
+Missouri,2020,76420
+Missouri,2021,74810
+Missouri,2022,78120
+Missouri,2023,82290
+Missouri,2024,79470
+Missouri,2025,84700
+Montana,1984,53960
+Montana,1985,54050
+Montana,1986,53420
+Montana,1987,52040
+Montana,1988,54490
+Montana,1989,55630
+Montana,1990,52340
+Montana,1991,53650
+Montana,1992,55900
+Montana,1993,54430
+Montana,1994,55600
+Montana,1995,54570
+Montana,1996,54940
+Montana,1997,54780
+Montana,1998,58410
+Montana,1999,56250
+Montana,2000,57420
+Montana,2001,55040
+Montana,2002,58950
+Montana,2003,56540
+Montana,2004,54910
+Montana,2005,58640
+Montana,2006,62780
+Montana,2007,65010
+Montana,2008,61630
+Montana,2009,58320
+Montana,2010,58730
+Montana,2011,55580
+Montana,2012,61040
+Montana,2013,57780
+Montana,2014,67390
+Montana,2015,67830
+Montana,2016,74670
+Montana,2017,73800
+Montana,2018,72690
+Montana,2019,74750
+Montana,2020,69740
+Montana,2021,76470
+Montana,2022,79710
+Montana,2023,83270
+Montana,2024,83620
+Montana,2025,86770
+Nebraska,1984,59100
+Nebraska,1985,58230
+Nebraska,1986,57220
+Nebraska,1987,59150
+Nebraska,1988,61670
+Nebraska,1989,61800
+Nebraska,1990,61540
+Nebraska,1991,63850
+Nebraska,1992,63320
+Nebraska,1993,63760
+Nebraska,1994,63980
+Nebraska,1995,64740
+Nebraska,1996,65150
+Nebraska,1997,65050
+Nebraska,1998,67360
+Nebraska,1999,70000
+Nebraska,2000,73140
+Nebraska,2001,74720
+Nebraska,2002,72420
+Nebraska,2003,72900
+Nebraska,2004,70810
+Nebraska,2005,75320
+Nebraska,2006,73530
+Nebraska,2007,73230
+Nebraska,2008,72870
+Nebraska,2009,71530
+Nebraska,2010,74700
+Nebraska,2011,76750
+Nebraska,2012,70660
+Nebraska,2013,77080
+Nebraska,2014,75000
+Nebraska,2015,79810
+Nebraska,2016,77670
+Nebraska,2017,76600
+Nebraska,2018,85160
+Nebraska,2019,90740
+Nebraska,2020,88790
+Nebraska,2021,91890
+Nebraska,2022,85600
+Nebraska,2023,93750
+Nebraska,2024,87870
+Nebraska,2025,100600
+Nevada,1984,71190
+Nevada,1985,62170
+Nevada,1986,68900
+Nevada,1987,68320
+Nevada,1988,68590
+Nevada,1989,68900
+Nevada,1990,71710
+Nevada,1991,71170
+Nevada,1992,67240
+Nevada,1993,73650
+Nevada,1994,72190
+Nevada,1995,70940
+Nevada,1996,73820
+Nevada,1997,72860
+Nevada,1998,73540
+Nevada,1999,75140
+Nevada,2000,80170
+Nevada,2001,77790
+Nevada,2002,76080
+Nevada,2003,74900
+Nevada,2004,76340
+Nevada,2005,75770
+Nevada,2006,79850
+Nevada,2007,80500
+Nevada,2008,78640
+Nevada,2009,74180
+Nevada,2010,72850
+Nevada,2011,64920
+Nevada,2012,64080
+Nevada,2013,69350
+Nevada,2014,65780
+Nevada,2015,68640
+Nevada,2016,72510
+Nevada,2017,74620
+Nevada,2018,77960
+Nevada,2019,88050
+Nevada,2020,75170
+Nevada,2021,75690
+Nevada,2022,79000
+Nevada,2023,85470
+Nevada,2024,81990
+Nevada,2025,88880
+New Hampshire,1984,71570
+New Hampshire,1985,70530
+New Hampshire,1986,80280
+New Hampshire,1987,82200
+New Hampshire,1988,84880
+New Hampshire,1989,88130
+New Hampshire,1990,91380
+New Hampshire,1991,77860
+New Hampshire,1992,83100
+New Hampshire,1993,78070
+New Hampshire,1994,70930
+New Hampshire,1995,77010
+New Hampshire,1996,75480
+New Hampshire,1997,76880
+New Hampshire,1998,83170
+New Hampshire,1999,83470
+New Hampshire,2000,89220
+New Hampshire,2001,87950
+New Hampshire,2002,93620
+New Hampshire,2003,92110
+New Hampshire,2004,91880
+New Hampshire,2005,89560
+New Hampshire,2006,94650
+New Hampshire,2007,100600
+New Hampshire,2008,95060
+New Hampshire,2009,92500
+New Hampshire,2010,94800
+New Hampshire,2011,90910
+New Hampshire,2012,91810
+New Hampshire,2013,92430
+New Hampshire,2014,96800
+New Hampshire,2015,99880
+New Hampshire,2016,99760
+New Hampshire,2017,97230
+New Hampshire,2018,102500
+New Hampshire,2019,107900
+New Hampshire,2020,109300
+New Hampshire,2021,104500
+New Hampshire,2022,92820
+New Hampshire,2023,103800
+New Hampshire,2024,113300
+New Hampshire,2025,112100
+New Jersey,1984,76720
+New Jersey,1985,82750
+New Jersey,1986,83350
+New Jersey,1987,87040
+New Jersey,1988,88950
+New Jersey,1989,91860
+New Jersey,1990,86740
+New Jersey,1991,86540
+New Jersey,1992,82190
+New Jersey,1993,83280
+New Jersey,1994,85080
+New Jersey,1995,86350
+New Jersey,1996,90920
+New Jersey,1997,90050
+New Jersey,1998,92170
+New Jersey,1999,90140
+New Jersey,2000,88310
+New Jersey,2001,88700
+New Jersey,2002,92340
+New Jersey,2003,92910
+New Jersey,2004,89390
+New Jersey,2005,99590
+New Jersey,2006,103900
+New Jersey,2007,90110
+New Jersey,2008,93810
+New Jersey,2009,93430
+New Jersey,2010,89590
+New Jersey,2011,86020
+New Jersey,2012,90290
+New Jersey,2013,85280
+New Jersey,2014,86040
+New Jersey,2015,90220
+New Jersey,2016,89570
+New Jersey,2017,91590
+New Jersey,2018,93480
+New Jersey,2019,108900
+New Jersey,2020,105100
+New Jersey,2021,104200
+New Jersey,2022,100900
+New Jersey,2023,96270
+New Jersey,2024,106200
+New Jersey,2025,111400
+New Mexico,1984,56980
+New Mexico,1985,54550
+New Mexico,1986,52150
+New Mexico,1987,52770
+New Mexico,1988,47300
+New Mexico,1989,53070
+New Mexico,1990,56070
+New Mexico,1991,57350
+New Mexico,1992,54500
+New Mexico,1993,55020
+New Mexico,1994,54140
+New Mexico,1995,51100
+New Mexico,1996,48050
+New Mexico,1997,56420
+New Mexico,1998,58350
+New Mexico,1999,59040
+New Mexico,2000,61480
+New Mexico,2001,56750
+New Mexico,2002,60000
+New Mexico,2003,58190
+New Mexico,2004,63980
+New Mexico,2005,61210
+New Mexico,2006,61140
+New Mexico,2007,66050
+New Mexico,2008,60480
+New Mexico,2009,62800
+New Mexico,2010,64220
+New Mexico,2011,57930
+New Mexico,2012,58790
+New Mexico,2013,53730
+New Mexico,2014,61570
+New Mexico,2015,59550
+New Mexico,2016,63380
+New Mexico,2017,58630
+New Mexico,2018,60850
+New Mexico,2019,65960
+New Mexico,2020,62560
+New Mexico,2021,62900
+New Mexico,2022,61630
+New Mexico,2023,64100
+New Mexico,2024,64200
+New Mexico,2025,67620
+New York,1984,60840
+New York,1985,63140
+New York,1986,65760
+New York,1987,67070
+New York,1988,70880
+New York,1989,73960
+New York,1990,70740
+New York,1991,68700
+New York,1992,65430
+New York,1993,65180
+New York,1994,64190
+New York,1995,64930
+New York,1996,67820
+New York,1997,67130
+New York,1998,69180
+New York,1999,72470
+New York,2000,71380
+New York,2001,72160
+New York,2002,71020
+New York,2003,70930
+New York,2004,72210
+New York,2005,74150
+New York,2006,73650
+New York,2007,72890
+New York,2008,72490
+New York,2009,72430
+New York,2010,70830
+New York,2011,69870
+New York,2012,64550
+New York,2013,66830
+New York,2014,71630
+New York,2015,76550
+New York,2016,80370
+New York,2017,79120
+New York,2018,84780
+New York,2019,89230
+New York,2020,84380
+New York,2021,85780
+New York,2022,82910
+New York,2023,85780
+New York,2024,88610
+New York,2025,86900
+North Carolina,1984,56810
+North Carolina,1985,57300
+North Carolina,1986,57450
+North Carolina,1987,57860
+North Carolina,1988,59850
+North Carolina,1989,62010
+North Carolina,1990,58960
+North Carolina,1991,58020
+North Carolina,1992,58520
+North Carolina,1993,59270
+North Carolina,1994,60600
+North Carolina,1995,62870
+North Carolina,1996,68190
+North Carolina,1997,67200
+North Carolina,1998,66300
+North Carolina,1999,67520
+North Carolina,2000,67130
+North Carolina,2001,65380
+North Carolina,2002,61790
+North Carolina,2003,61800
+North Carolina,2004,65070
+North Carolina,2005,66100
+North Carolina,2006,60780
+North Carolina,2007,64800
+North Carolina,2008,61670
+North Carolina,2009,60440
+North Carolina,2010,62360
+North Carolina,2011,62380
+North Carolina,2012,56250
+North Carolina,2013,61980
+North Carolina,2014,61700
+North Carolina,2015,67040
+North Carolina,2016,70330
+North Carolina,2017,63700
+North Carolina,2018,67260
+North Carolina,2019,75950
+North Carolina,2020,74270
+North Carolina,2021,73990
+North Carolina,2022,71080
+North Carolina,2023,72120
+North Carolina,2024,68490
+North Carolina,2025,80250
+North Dakota,1984,57370
+North Dakota,1985,56640
+North Dakota,1986,56520
+North Dakota,1987,57390
+North Dakota,1988,59060
+North Dakota,1989,59240
+North Dakota,1990,56570
+North Dakota,1991,55950
+North Dakota,1992,56810
+North Dakota,1993,57820
+North Dakota,1994,56910
+North Dakota,1995,57190
+North Dakota,1996,60280
+North Dakota,1997,59370
+North Dakota,1998,56060
+North Dakota,1999,59200
+North Dakota,2000,63060
+North Dakota,2001,61330
+North Dakota,2002,61260
+North Dakota,2003,66990
+North Dakota,2004,63430
+North Dakota,2005,66310
+North Dakota,2006,62690
+North Dakota,2007,70300
+North Dakota,2008,71290
+North Dakota,2009,72220
+North Dakota,2010,72570
+North Dakota,2011,77770
+North Dakota,2012,75500
+North Dakota,2013,79120
+North Dakota,2014,80090
+North Dakota,2015,75780
+North Dakota,2016,78730
+North Dakota,2017,77350
+North Dakota,2018,83810
+North Dakota,2019,86970
+North Dakota,2020,78800
+North Dakota,2021,81040
+North Dakota,2022,85980
+North Dakota,2023,80900
+North Dakota,2024,88980
+North Dakota,2025,85060
+Ohio,1984,63870
+Ohio,1985,67240
+Ohio,1986,66000
+Ohio,1987,65510
+Ohio,1988,68000
+Ohio,1989,68150
+Ohio,1990,67210
+Ohio,1991,64370
+Ohio,1992,66180
+Ohio,1993,64330
+Ohio,1994,64100
+Ohio,1995,68690
+Ohio,1996,65260
+Ohio,1997,67760
+Ohio,1998,72010
+Ohio,1999,71570
+Ohio,2000,75270
+Ohio,2001,71590
+Ohio,2002,72230
+Ohio,2003,72140
+Ohio,2004,69630
+Ohio,2005,69470
+Ohio,2006,70110
+Ohio,2007,73120
+Ohio,2008,67420
+Ohio,2009,66170
+Ohio,2010,65290
+Ohio,2011,61610
+Ohio,2012,60070
+Ohio,2013,67880
+Ohio,2014,65470
+Ohio,2015,70350
+Ohio,2016,70620
+Ohio,2017,78020
+Ohio,2018,77670
+Ohio,2019,80300
+Ohio,2020,74210
+Ohio,2021,73750
+Ohio,2022,73750
+Ohio,2023,77540
+Ohio,2024,81210
+Ohio,2025,85150
+Oklahoma,1984,58410
+Oklahoma,1985,56640
+Oklahoma,1986,55050
+Oklahoma,1987,55140
+Oklahoma,1988,58010
+Oklahoma,1989,55580
+Oklahoma,1990,54600
+Oklahoma,1991,55020
+Oklahoma,1992,53280
+Oklahoma,1993,54000
+Oklahoma,1994,54320
+Oklahoma,1995,51720
+Oklahoma,1996,52550
+Oklahoma,1997,58790
+Oklahoma,1998,62390
+Oklahoma,1999,59230
+Oklahoma,2000,56820
+Oklahoma,2001,61010
+Oklahoma,2002,61700
+Oklahoma,2003,59510
+Oklahoma,2004,64060
+Oklahoma,2005,59170
+Oklahoma,2006,59320
+Oklahoma,2007,64360
+Oklahoma,2008,66240
+Oklahoma,2009,66170
+Oklahoma,2010,61330
+Oklahoma,2011,66860
+Oklahoma,2012,65530
+Oklahoma,2013,61750
+Oklahoma,2014,62250
+Oklahoma,2015,62130
+Oklahoma,2016,66640
+Oklahoma,2017,66700
+Oklahoma,2018,68600
+Oklahoma,2019,73760
+Oklahoma,2020,64490
+Oklahoma,2021,70700
+Oklahoma,2022,69300
+Oklahoma,2023,70770
+Oklahoma,2024,66470
+Oklahoma,2025,75390
+Oregon,1984,59100
+Oregon,1985,58480
+Oregon,1986,65100
+Oregon,1987,63650
+Oregon,1988,68020
+Oregon,1989,66990
+Oregon,1990,65570
+Oregon,1991,65240
+Oregon,1992,67280
+Oregon,1993,68140
+Oregon,1994,63300
+Oregon,1995,71510
+Oregon,1996,67980
+Oregon,1997,69840
+Oregon,1998,72270
+Oregon,1999,73620
+Oregon,2000,74460
+Oregon,2001,70710
+Oregon,2002,70740
+Oregon,2003,69020
+Oregon,2004,66300
+Oregon,2005,69400
+Oregon,2006,71920
+Oregon,2007,74810
+Oregon,2008,74310
+Oregon,2009,70810
+Oregon,2010,72000
+Oregon,2011,71100
+Oregon,2012,70090
+Oregon,2013,65540
+Oregon,2014,77650
+Oregon,2015,80290
+Oregon,2016,77360
+Oregon,2017,80350
+Oregon,2018,87160
+Oregon,2019,92410
+Oregon,2020,94460
+Oregon,2021,96300
+Oregon,2022,94790
+Oregon,2023,93280
+Oregon,2024,91720
+Oregon,2025,92740
+Pennsylvania,1984,56200
+Pennsylvania,1985,61110
+Pennsylvania,1986,62560
+Pennsylvania,1987,64630
+Pennsylvania,1988,65550
+Pennsylvania,1989,67370
+Pennsylvania,1990,64950
+Pennsylvania,1991,65620
+Pennsylvania,1992,62970
+Pennsylvania,1993,63740
+Pennsylvania,1994,64530
+Pennsylvania,1995,67870
+Pennsylvania,1996,66840
+Pennsylvania,1997,70350
+Pennsylvania,1998,72170
+Pennsylvania,1999,68430
+Pennsylvania,2000,73890
+Pennsylvania,2001,74530
+Pennsylvania,2002,71920
+Pennsylvania,2003,71170
+Pennsylvania,2004,71330
+Pennsylvania,2005,72770
+Pennsylvania,2006,74040
+Pennsylvania,2007,72130
+Pennsylvania,2008,73840
+Pennsylvania,2009,69480
+Pennsylvania,2010,68740
+Pennsylvania,2011,68870
+Pennsylvania,2012,70270
+Pennsylvania,2013,73780
+Pennsylvania,2014,72760
+Pennsylvania,2015,79700
+Pennsylvania,2016,79770
+Pennsylvania,2017,78790
+Pennsylvania,2018,81310
+Pennsylvania,2019,87650
+Pennsylvania,2020,87000
+Pennsylvania,2021,85440
+Pennsylvania,2022,78870
+Pennsylvania,2023,83900
+Pennsylvania,2024,81600
+Pennsylvania,2025,85880
+Rhode Island,1984,59690
+Rhode Island,1985,65780
+Rhode Island,1986,69750
+Rhode Island,1987,71920
+Rhode Island,1988,73150
+Rhode Island,1989,70740
+Rhode Island,1990,71590
+Rhode Island,1991,66630
+Rhode Island,1992,64130
+Rhode Island,1993,68910
+Rhode Island,1994,64250
+Rhode Island,1995,69510
+Rhode Island,1996,70840
+Rhode Island,1997,65250
+Rhode Island,1998,75260
+Rhode Island,1999,77420
+Rhode Island,2000,73930
+Rhode Island,2001,78340
+Rhode Island,2002,71780
+Rhode Island,2003,74120
+Rhode Island,2004,77520
+Rhode Island,2005,77770
+Rhode Island,2006,82070
+Rhode Island,2007,80730
+Rhode Island,2008,76480
+Rhode Island,2009,74470
+Rhode Island,2010,73450
+Rhode Island,2011,67660
+Rhode Island,2012,75900
+Rhode Island,2013,75340
+Rhode Island,2014,77330
+Rhode Island,2015,73510
+Rhode Island,2016,80490
+Rhode Island,2017,84080
+Rhode Island,2018,78470
+Rhode Island,2019,87120
+Rhode Island,2020,98540
+Rhode Island,2021,88210
+Rhode Island,2022,88100
+Rhode Island,2023,86050
+Rhode Island,2024,93610
+Rhode Island,2025,96880
+South Carolina,1984,56090
+South Carolina,1985,53520
+South Carolina,1986,57730
+South Carolina,1987,63670
+South Carolina,1988,62590
+South Carolina,1989,55880
+South Carolina,1990,64350
+South Carolina,1991,59340
+South Carolina,1992,58120
+South Carolina,1993,53580
+South Carolina,1994,60060
+South Carolina,1995,57150
+South Carolina,1996,66390
+South Carolina,1997,64250
+South Carolina,1998,61540
+South Carolina,1999,66080
+South Carolina,2000,65820
+South Carolina,2001,64650
+South Carolina,2002,63990
+South Carolina,2003,63790
+South Carolina,2004,62570
+South Carolina,2005,63230
+South Carolina,2006,60510
+South Carolina,2007,65840
+South Carolina,2008,60560
+South Carolina,2009,59280
+South Carolina,2010,59330
+South Carolina,2011,55310
+South Carolina,2012,60110
+South Carolina,2013,58270
+South Carolina,2014,59250
+South Carolina,2015,61190
+South Carolina,2016,71080
+South Carolina,2017,70110
+South Carolina,2018,72390
+South Carolina,2019,77030
+South Carolina,2020,74160
+South Carolina,2021,73580
+South Carolina,2022,67470
+South Carolina,2023,72640
+South Carolina,2024,77920
+South Carolina,2025,82320
+South Dakota,1984,53610
+South Dakota,1985,48460
+South Dakota,1986,52290
+South Dakota,1987,53770
+South Dakota,1988,54650
+South Dakota,1989,56610
+South Dakota,1990,55020
+South Dakota,1991,53240
+South Dakota,1992,55340
+South Dakota,1993,57040
+South Dakota,1994,59830
+South Dakota,1995,58150
+South Dakota,1996,56550
+South Dakota,1997,55680
+South Dakota,1998,60650
+South Dakota,1999,64930
+South Dakota,2000,63900
+South Dakota,2001,67970
+South Dakota,2002,64090
+South Dakota,2003,65520
+South Dakota,2004,66480
+South Dakota,2005,67820
+South Dakota,2006,69380
+South Dakota,2007,69120
+South Dakota,2008,74120
+South Dakota,2009,66090
+South Dakota,2010,64530
+South Dakota,2011,65160
+South Dakota,2012,66900
+South Dakota,2013,71440
+South Dakota,2014,69970
+South Dakota,2015,72670
+South Dakota,2016,75160
+South Dakota,2017,73170
+South Dakota,2018,74940
+South Dakota,2019,79790
+South Dakota,2020,86260
+South Dakota,2021,86930
+South Dakota,2022,73380
+South Dakota,2023,85930
+South Dakota,2024,80820
+South Dakota,2025,82460
+Tennessee,1984,46350
+Tennessee,1985,47490
+Tennessee,1986,47980
+Tennessee,1987,53840
+Tennessee,1988,51120
+Tennessee,1989,53100
+Tennessee,1990,50590
+Tennessee,1991,52840
+Tennessee,1992,51250
+Tennessee,1993,51620
+Tennessee,1994,57630
+Tennessee,1995,57040
+Tennessee,1996,58970
+Tennessee,1997,57450
+Tennessee,1998,63060
+Tennessee,1999,66190
+Tennessee,2000,59730
+Tennessee,2001,61310
+Tennessee,2002,62660
+Tennessee,2003,62200
+Tennessee,2004,61570
+Tennessee,2005,61930
+Tennessee,2006,62150
+Tennessee,2007,61350
+Tennessee,2008,57030
+Tennessee,2009,58440
+Tennessee,2010,54910
+Tennessee,2011,58340
+Tennessee,2012,58210
+Tennessee,2013,58000
+Tennessee,2014,57650
+Tennessee,2015,62470
+Tennessee,2016,67170
+Tennessee,2017,71100
+Tennessee,2018,70650
+Tennessee,2019,70320
+Tennessee,2020,67570
+Tennessee,2021,73130
+Tennessee,2022,71420
+Tennessee,2023,76420
+Tennessee,2024,77320
+Tennessee,2025,75250
+Texas,1984,63590
+Texas,1985,63420
+Texas,1986,63500
+Texas,1987,62840
+Texas,1988,61190
+Texas,1989,60790
+Texas,1990,63210
+Texas,1991,59930
+Texas,1992,58910
+Texas,1993,59070
+Texas,1994,61890
+Texas,1995,62990
+Texas,1996,63340
+Texas,1997,65770
+Texas,1998,66190
+Texas,1999,70120
+Texas,2000,67640
+Texas,2001,70010
+Texas,2002,67940
+Texas,2003,65100
+Texas,2004,66950
+Texas,2005,65100
+Texas,2006,66140
+Texas,2007,68580
+Texas,2008,66780
+Texas,2009,68470
+Texas,2010,67250
+Texas,2011,67680
+Texas,2012,70300
+Texas,2013,68760
+Texas,2014,71050
+Texas,2015,74530
+Texas,2016,76070
+Texas,2017,77250
+Texas,2018,75340
+Texas,2019,83750
+Texas,2020,84070
+Texas,2021,79300
+Texas,2022,81520
+Texas,2023,83110
+Texas,2024,83290
+Texas,2025,85060
+Utah,1984,63680
+Utah,1985,67410
+Utah,1986,69060
+Utah,1987,67440
+Utah,1988,64500
+Utah,1989,72130
+Utah,1990,67500
+Utah,1991,60540
+Utah,1992,72180
+Utah,1993,73590
+Utah,1994,71870
+Utah,1995,71720
+Utah,1996,70940
+Utah,1997,80210
+Utah,1998,81950
+Utah,1999,83460
+Utah,2000,83310
+Utah,2001,81110
+Utah,2002,80990
+Utah,2003,81680
+Utah,2004,82270
+Utah,2005,86150
+Utah,2006,83440
+Utah,2007,79710
+Utah,2008,89830
+Utah,2009,84360
+Utah,2010,80670
+Utah,2011,76580
+Utah,2012,78980
+Utah,2013,81650
+Utah,2014,83590
+Utah,2015,87450
+Utah,2016,88280
+Utah,2017,89720
+Utah,2018,97120
+Utah,2019,105000
+Utah,2020,103200
+Utah,2021,103100
+Utah,2022,104600
+Utah,2023,106400
+Utah,2024,105900
+Utah,2025,102900
+Vermont,1984,62360
+Vermont,1985,69450
+Vermont,1986,64640
+Vermont,1987,64600
+Vermont,1988,71060
+Vermont,1989,73490
+Vermont,1990,69640
+Vermont,1991,63000
+Vermont,1992,69020
+Vermont,1993,63880
+Vermont,1994,72050
+Vermont,1995,66490
+Vermont,1996,61980
+Vermont,1997,65730
+Vermont,1998,72830
+Vermont,1999,75370
+Vermont,2000,69370
+Vermont,2001,69890
+Vermont,2002,72760
+Vermont,2003,71710
+Vermont,2004,76540
+Vermont,2005,79690
+Vermont,2006,79390
+Vermont,2007,70570
+Vermont,2008,72840
+Vermont,2009,75460
+Vermont,2010,79570
+Vermont,2011,71570
+Vermont,2012,75250
+Vermont,2013,87630
+Vermont,2014,80060
+Vermont,2015,78520
+Vermont,2016,79590
+Vermont,2017,81870
+Vermont,2018,88300
+Vermont,2019,92270
+Vermont,2020,82660
+Vermont,2021,89500
+Vermont,2022,78850
+Vermont,2023,89550
+Vermont,2024,86560
+Vermont,2025,95290
+Virginia,1984,73260
+Virginia,1985,75940
+Virginia,1986,78090
+Virginia,1987,76250
+Virginia,1988,80030
+Virginia,1989,80120
+Virginia,1990,78540
+Virginia,1991,78090
+Virginia,1992,80500
+Virginia,1993,74920
+Virginia,1994,75760
+Virginia,1995,71210
+Virginia,1996,75100
+Virginia,1997,80550
+Virginia,1998,80200
+Virginia,1999,82810
+Virginia,2000,82630
+Virginia,2001,86080
+Virginia,2002,83990
+Virginia,2003,90810
+Virginia,2004,82700
+Virginia,2005,81590
+Virginia,2006,87240
+Virginia,2007,88100
+Virginia,2008,89040
+Virginia,2009,87260
+Virginia,2010,85890
+Virginia,2011,86410
+Virginia,2012,87500
+Virginia,2013,88160
+Virginia,2014,87250
+Virginia,2015,81150
+Virginia,2016,86930
+Virginia,2017,91040
+Virginia,2018,97230
+Virginia,2019,101000
+Virginia,2020,101000
+Virginia,2021,94430
+Virginia,2022,93030
+Virginia,2023,101400
+Virginia,2024,99930
+Virginia,2025,100000
+Washington,1984,69100
+Washington,1985,64110
+Washington,1986,70640
+Washington,1987,69440
+Washington,1988,79240
+Washington,1989,75050
+Washington,1990,71910
+Washington,1991,73400
+Washington,1992,71440
+Washington,1993,73320
+Washington,1994,67480
+Washington,1995,69920
+Washington,1996,70250
+Washington,1997,83560
+Washington,1998,87720
+Washington,1999,82410
+Washington,2000,74500
+Washington,2001,72800
+Washington,2002,76460
+Washington,2003,78750
+Washington,2004,80730
+Washington,2005,79600
+Washington,2006,83580
+Washington,2007,86490
+Washington,2008,81350
+Washington,2009,87100
+Washington,2010,79910
+Washington,2011,78450
+Washington,2012,84190
+Washington,2013,85500
+Washington,2014,77900
+Washington,2015,88750
+Washington,2016,91980
+Washington,2017,91970
+Washington,2018,100500
+Washington,2019,102400
+Washington,2020,99990
+Washington,2021,103100
+Washington,2022,97680
+Washington,2023,98220
+Washington,2024,98340
+Washington,2025,112600
+West Virginia,1984,46520
+West Virginia,1985,42690
+West Virginia,1986,43270
+West Virginia,1987,43740
+West Virginia,1988,47440
+West Virginia,1989,50900
+West Virginia,1990,49570
+West Virginia,1991,50020
+West Virginia,1992,42720
+West Virginia,1993,46110
+West Virginia,1994,47420
+West Virginia,1995,48910
+West Virginia,1996,48360
+West Virginia,1997,51540
+West Virginia,1998,49400
+West Virginia,1999,53100
+West Virginia,2000,51530
+West Virginia,2001,50840
+West Virginia,2002,49680
+West Virginia,2003,54310
+West Virginia,2004,53970
+West Virginia,2005,57280
+West Virginia,2006,58680
+West Virginia,2007,62680
+West Virginia,2008,54580
+West Virginia,2009,58400
+West Virginia,2010,60860
+West Virginia,2011,57710
+West Virginia,2012,58960
+West Virginia,2013,57610
+West Virginia,2014,52160
+West Virginia,2015,56520
+West Virginia,2016,58020
+West Virginia,2017,60370
+West Virginia,2018,63730
+West Virginia,2019,66690
+West Virginia,2020,63870
+West Virginia,2021,55100
+West Virginia,2022,57300
+West Virginia,2023,63500
+West Virginia,2024,64350
+West Virginia,2025,61770
+Wisconsin,1984,57290
+Wisconsin,1985,62090
+Wisconsin,1986,69460
+Wisconsin,1987,67030
+Wisconsin,1988,72500
+Wisconsin,1989,68390
+Wisconsin,1990,68770
+Wisconsin,1991,67270
+Wisconsin,1992,70190
+Wisconsin,1993,65320
+Wisconsin,1994,71210
+Wisconsin,1995,80510
+Wisconsin,1996,76610
+Wisconsin,1997,74250
+Wisconsin,1998,76450
+Wisconsin,1999,82770
+Wisconsin,2000,78990
+Wisconsin,2001,77690
+Wisconsin,2002,77680
+Wisconsin,2003,76700
+Wisconsin,2004,73960
+Wisconsin,2005,70180
+Wisconsin,2006,78950
+Wisconsin,2007,76360
+Wisconsin,2008,73550
+Wisconsin,2009,73900
+Wisconsin,2010,71640
+Wisconsin,2011,71840
+Wisconsin,2012,71860
+Wisconsin,2013,69190
+Wisconsin,2014,76600
+Wisconsin,2015,73150
+Wisconsin,2016,78250
+Wisconsin,2017,81610
+Wisconsin,2018,78930
+Wisconsin,2019,83640
+Wisconsin,2020,82840
+Wisconsin,2021,82280
+Wisconsin,2022,80100
+Wisconsin,2023,83770
+Wisconsin,2024,84160
+Wisconsin,2025,88020
+Wyoming,1984,65780
+Wyoming,1985,58980
+Wyoming,1986,61910
+Wyoming,1987,70130
+Wyoming,1988,64760
+Wyoming,1989,69320
+Wyoming,1990,65970
+Wyoming,1991,62770
+Wyoming,1992,63660
+Wyoming,1993,60540
+Wyoming,1994,66690
+Wyoming,1995,61980
+Wyoming,1996,59290
+Wyoming,1997,62670
+Wyoming,1998,65210
+Wyoming,1999,67510
+Wyoming,2000,69430
+Wyoming,2001,68050
+Wyoming,2002,67290
+Wyoming,2003,70540
+Wyoming,2004,73420
+Wyoming,2005,70280
+Wyoming,2006,71850
+Wyoming,2007,72590
+Wyoming,2008,76620
+Wyoming,2009,75680
+Wyoming,2010,74270
+Wyoming,2011,75220
+Wyoming,2012,77860
+Wyoming,2013,90210
+Wyoming,2014,73450
+Wyoming,2015,80410
+Wyoming,2016,75650
+Wyoming,2017,76540
+Wyoming,2018,78810
+Wyoming,2019,80890
+Wyoming,2020,80440
+Wyoming,2021,83590
+Wyoming,2022,79840
+Wyoming,2023,81160
+Wyoming,2024,80270
+Wyoming,2025,81030

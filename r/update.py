@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 COPIES = {
     **{p: ROOT / "r/inst/python/statcrash" / p.name for p in sorted((ROOT / "src/statcrash").glob("*.py"))},
-    **{ROOT / "examples" / f: ROOT / "r/inst/extdata" / f for f in ("classes.csv", "sea_ice.csv")},
+    **{ROOT / "examples" / f: ROOT / "r/inst/extdata" / f for f in ("classes.csv", "sea_ice.csv", "state_income.csv")},
 }
 
 if __name__ == "__main__":

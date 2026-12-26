@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from dataclasses import asdict
 
 import numpy as np
 
@@ -12,7 +13,8 @@ from .report import _grid, _wrapped
 
 def _cap(name):
     """The name at the start of a sentence."""
-    return name[:1].upper() + name[1:] if name.replace(" ", "").isalpha() and name.islower() else name
+    first = name.split(" (")[0]  # "income (Ohio)"
+    return name[:1].upper() + name[1:] if first.replace(" ", "").isalpha() and first.islower() else name
 
 
 def _n(v, like=None, sig=4):
@@ -381,6 +383,92 @@ def _three(rep):
     return out
 
 
+STANDS = {"shared": "No, others show much the same", "yes": "Yes", "perhaps": "Perhaps", "no": "Not clearly", "too few": "Too few years to tell"}
+
+
+def _part_of(names, most=6):
+    return ", ".join(names[:most]) + (f" and {len(names) - most} more" if len(names) > most else "")
+
+
+def _apart(rep):
+    """The part of the result that is about the other groups: (words against the claim, words for it)."""
+    g = rep.group
+    if g is None or g.answer is None:
+        return None, None
+    if g.n == 2 and g.average is not None:
+        other, _, _, change = next(r for r in g.rows if r[0] != g.name)
+        if g.answer == "shared":
+            return f"much of it is not special to {g.name}: {other} {_went(change, _unit(rep))}", None
+        return (f"ordinary ups and downs easily give such a difference from {other}", None) if g.answer == "no" else (
+            None, f"It is different for {other}" if g.answer == "yes" else None)
+    if g.answer == "shared":
+        return (f"much of it is not special to {g.name}: the average of all {g.n} {g.words} {_went(g.average, _unit(rep))}" if g.average is not None else
+                f"the same is true of {len(g.same)} of the {g.n - 1} other {g.words}" if g.n > 2 else f"the same is true of {g.same[0]}"), None
+    if g.answer == "no" and g.same:
+        return f"the same is true of {len(g.same)} of the {g.n - 1} other {g.words}" if g.n > 2 else f"the same is true of {g.same[0]}", None
+    if g.answer == "no":
+        return f"with {g.n} {g.words} to choose from, ordinary ups and downs easily give one like this", None
+    return None, f"It stands out among the {g.n} {g.words}" if g.answer == "yes" else None
+
+
+def _went(v, unit):
+    """ "went up 4%", or "did not change"."""
+    text = _change(v, unit)
+    return f"went {text}" if text.startswith(("up", "down")) else "did not change"
+
+
+def _group(rep):
+    """One group among the others: the comparison, how often one of so many strays this far, and a table."""
+    g, c, unit = rep.group, rep.claim, _unit(rep)
+    a, b = _when(rep)
+    out, table = [], []
+    if c.kind == "level":
+        out.append(f"{g.name} is number {g.rank} of {g.n} from the top. The average of all {g.n} {g.words} is {_n(g.average)}.")
+        rows = [(k, _n(v)) for k, _, v, _ in g.rows]
+        table = _grid([g.word, b], _choose(rows, g.name))
+    elif c.kind != "change":
+        if g.same:
+            out.append(f"The same is true of {len(g.same)} of the {g.n - 1} other {g.words}: {_part_of(g.same)}." if g.n > 2 else f"The same is true of {g.same[0]}.")
+        else:
+            out.append(f"It is true of none of the {g.n - 1} other {g.words}." if g.n > 2 else f"It is not true of the other {g.word}.")
+        if g.expected is not None:
+            few = "less than one" if g.expected < 0.95 else f"about {g.expected:.0f}"
+            out.append(f"If nothing lasting happens anywhere, ordinary ups and downs give {few} of {g.n} {g.words} one like this"
+                       + (f", in {_often(1 - math.exp(-g.expected))} of cases at least one" if g.expected < 0.95 else " at any time") + ".")
+    else:
+        d = _way(rep)
+        way = "rise" if d > 0 else "fall"
+        mine = next(r[3] for r in g.rows if r[0] == g.name)
+        if g.n == 2:
+            other = next(r for r in g.rows if r[0] != g.name)
+            out.append(f"{_cap(g.name)} {_went(mine, unit)}, and {other[0]} {_went(other[3], unit)}." if math.isfinite(other[3]) else f"{_cap(other[0])} went from zero to {_n(other[2])}.")
+        elif d * mine > 0:
+            out.append(f"This is the largest {way} of all {g.n} {g.words}." if g.rank == 1 else f"This {way} is number {g.rank} of the {g.n} {g.words}.")
+        if g.n > 2:
+            out.append(f"The average of all {g.n} {g.words} {_went(g.average, unit)}."
+                       + (f" The middle half of them went from {_change(g.middle[0], unit)} to {_change(g.middle[1], unit)}." if g.middle else ""))
+        if math.isfinite(g.apart) and g.n > 2:
+            out.append(f"Compared with the average of the others, {g.name} {_went(g.apart, unit)}.")
+        if g.chance is not None and not (g.answer == "shared" and g.chance > 0.2):
+            if g.n > 2:
+                out.append(f"In made-up tables in which no {g.word} moves away from the others for good, the one that stands out most strays this far in "
+                           f"{_often(g.chance)} of cases. Each {g.word} is measured by its own ups and downs, because some jump about more than others.")
+            else:
+                out.append(f"In made-up tables in which the two do not move apart for good, they differ this much in {_often(g.chance)} of cases.")
+        rows = [(k, _n(x, z), _n(z, x), _change(v, unit) if math.isfinite(v) else "?") for k, x, z, v in g.rows]
+        table = _grid([g.word, a, b, "change"], _choose(rows, g.name))
+    out += [f"{_part_of(names)} {why}." for names, why in g.left_out]
+    return out, table
+
+
+def _choose(rows, name, most=9):
+    """The first rows, the last ones, and those around the claim."""
+    here = next(i for i, r in enumerate(rows) if r[0] == name)
+    n = len(rows)
+    keep = set(range(n)) if n <= most else {0, 1, 2, here - 1, here, here + 1, n // 2, n - 2, n - 1} & set(range(n))
+    return [(f"{i + 1}. {r[0]}" + (" <- the claim" if i == here else ""), *r[1:]) for i, r in enumerate(rows) if i in keep]
+
+
 def _result(rep):
     c, s = rep.claim, rep.series
     if rep.number == "cannot be checked":
@@ -416,16 +504,23 @@ def _result(rep):
         more.append(f"divided by {rep.adjusted[0]}, it went {_change(rep.adjusted[1], 'percent')}")
     if rep.ups_and_downs == "ordinary":
         more.append("it does not show that an earlier change stopped" if c.kind == "flat" else "ordinary ups and downs give this easily")
+    against, good = _apart(rep)
+    if against:
+        if rep.ups_and_downs == "ordinary" and rep.group.answer == "no" and not rep.group.same:
+            more[-1] += f", the more so with {rep.group.n} {rep.group.words} to choose from"
+        else:
+            more.append(against)
+    good = f" {good}." if good else ""
     if more:
-        return f"{first}, but {', '.join(more[:-1])}{', and ' if len(more) > 1 else ''}{more[-1]}."
+        return f"{first}, but {', '.join(more[:-1])}{', and ' if len(more) > 1 else ''}{more[-1]}.{good}"
     if rep.ups_and_downs == "more":
         tail = "it is more than ordinary ups and downs" if c.kind != "flat" else "the earlier change did stop or slow down"
-        return f"{first}, and {tail}."
+        return f"{first}, and {tail}.{good}"
     if rep.ups_and_downs == "unless picked":
-        return f"{first}, and it is more than ordinary ups and downs, unless the start was picked to suit it."
+        return f"{first}, and it is more than ordinary ups and downs, unless the start was picked to suit it.{good}"
     if rep.ups_and_downs == "unclear":
-        return f"{first}. Ordinary ups and downs could explain it, but would not do so often."
-    return first + "."
+        return f"{first}. Ordinary ups and downs could explain it, but would not do so often.{good}"
+    return f"{first}.{good}"
 
 
 def _fair(rep):
@@ -470,6 +565,9 @@ def _fair(rep):
         text += f", and {_change(_way(rep) * rep.around, unit)} from the average of {lo} to {hi}"
     if rep.adjusted:
         text += f". Divided by {rep.adjusted[0]}, that is {_change(rep.adjusted[1], 'percent')}"
+    if rep.group is not None and rep.group.average is not None:
+        g = rep.group
+        text += f". The average of all {g.n} {g.words} {_went(g.average, unit)}" if g.n > 2 else "".join(f". {_cap(r[0])} {_went(r[3], unit)}" for r in g.rows if r[0] != g.name and math.isfinite(r[3]))
     if rep.ups_and_downs == "ordinary" and c.kind != "flat":
         text += ". Changes like this are common in this series"
     return text + "."
@@ -502,6 +600,18 @@ def claim_text(rep):
         out += ["", f"{k}. {'DID AN EARLIER CHANGE STOP' if flat else 'COULD IT BE ORDINARY UPS AND DOWNS'}? {answer}."]
         for x in _three(rep):
             out += _wrapped(x, "   ", "   ")
+    if rep.group is not None:
+        g = rep.group
+        k = 2 + bool(rep.others) + bool(rep.ups_and_downs)
+        lines, table = _group(rep)
+        others = f"THE {g.n} {g.words.upper()}"
+        head = f"{k}. " + (f"HOW DOES IT COMPARE AMONG {others}?" if c.kind == "level" else f"IS THE OTHER {g.word.upper()} DIFFERENT?" if g.n == 2 else
+                           f"DOES IT STAND OUT AMONG {others}?")
+        answer = f" {STANDS[g.answer]}." if g.answer else ""
+        out += ["", *_wrapped(head + answer, "", "   ")]
+        for x in lines:
+            out += _wrapped(x, "   ", "   ")
+        out += ([""] + [" " + x for x in table]) if table else []
     fair = _fair(rep)
     if fair:
         out += ["", "A FAIR WAY TO SAY IT", *_wrapped(fair, "   ", "   ")]
@@ -534,4 +644,4 @@ def claim_dict(rep):
         "claimed": c.amount, "unit": c.unit, "every": c.every, "actual": rep.actual, "start": a, "end": b, "values": rep.values, "instead": rep.instead,
         "start_year": rep.start_year, "from_years_around": rep.around, "line": rep.line, "other_starts": rep.others,
         "ups_and_downs": rep.ups_and_downs, "chance": rep.chance, "chance_line": rep.line_chance, "chance_if_picked": rep.picked, "divided": rep.adjusted,
-        "later": rep.later, "fair": _fair(rep), "notes": rep.notes})
+        "later": rep.later, "fair": _fair(rep), "notes": rep.notes, "group": None if rep.group is None else asdict(rep.group)})
