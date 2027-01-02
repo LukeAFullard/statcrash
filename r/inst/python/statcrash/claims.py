@@ -432,6 +432,7 @@ class ClaimReport:
     others: list = field(default_factory=list)  # (label, value, change) for every other start
     ups_and_downs: str | None = None  # "ordinary", "unclear", "unless picked", "more", "too few" or None
     chance: float | None = None  # how often two years differ this much without a lasting change
+    one_sided: float | None = None  # the same, counting only a change in the direction of the claim
     line_chance: float | None = None  # how often a line through all years from start to end is this steep
     picked: float | None = None  # the same if the start could be picked to suit
     record: dict = field(default_factory=dict)
@@ -967,6 +968,9 @@ def _luck(rep, seed, y):
     seen = abs(y[e] - y[b]) / size
     chosen = c.start is not None  # "since 2012" can be picked to suit, "in the last year" hardly
     tests = {"two": lambda x: np.abs(x[:, e] - x[:, b]) >= seen}
+    if c.kind == "change" and c.direction:  # only a rise (or fall) this large; the verdict keeps both ways, as the direction may be picked after the fact
+        moved = d * (y[e] - y[b]) / size
+        tests["one"] = lambda x: d * (x[:, e] - x[:, b]) >= moved
     if chosen and c.end is None:
         tests["two picked"] = lambda x: np.nanmax(np.abs(x[:, [e]] - x[:, :e]), axis=1) >= seen
     elif chosen:
@@ -999,7 +1003,7 @@ def _sum_up(rep, y, tests, seed, drift=0.0):
     if got is None:
         rep.ups_and_downs = "too few"
         return
-    rep.chance, rep.line_chance = got["two"], got.get("line")
+    rep.chance, rep.line_chance, rep.one_sided = got["two"], got.get("line"), got.get("one")
     rep.picked = got.get("line picked", got.get("two picked"))
     _verdict(rep, rep.line_chance if rep.line_chance is not None else rep.chance)
 
