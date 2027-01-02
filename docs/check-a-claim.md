@@ -3,7 +3,7 @@
 Use this when someone quotes a statistic, such as "up 30% since 2012", and you have the public numbers that it comes from.
 
 **On this page:** [the idea](#the-idea) · [step by step](#step-by-step) · [read the report](#read-the-report) · [see it in a chart](#see-it-in-a-chart) ·
-[what you can ask](#what-you-can-ask) · [when something is left open](#when-something-is-left-open) · [one region out of many](#one-region-out-of-many) · [other things that mislead](#other-things-that-mislead) · [when it will not run](#when-it-will-not-run) ·
+[what you can ask](#what-you-can-ask) · [when something is left open](#when-something-is-left-open) · [one region out of many](#one-region-out-of-many) · [a claim from the news](#a-claim-from-the-news-road-deaths) · [several claims at once](#several-claims-at-once) · [other things that mislead](#other-things-that-mislead) · [when it will not run](#when-it-will-not-run) ·
 [good to know](#good-to-know) · [options](#options)
 
 ## The idea
@@ -226,6 +226,73 @@ would expect from ordinary ups and downs alone.
 add `group="Otago Region"`.
 
 **Keep all regions in the table**, also the ones that nobody talks about. The answer depends on how many there were to choose from. A row such as "Total" is left out, and the report says so.
+
+## A claim from the news: road deaths
+
+On 1 January 2027, NZ Police said that 311 people died on New Zealand roads in 2026: 40 more than in 2025, the first rise since 2022, and "a concerning reversal of the progress made in recent years". `examples/nz_road_deaths.csv` holds the yearly counts of the Ministry of Transport (2025 and 2026 are still provisional). The script `examples/nz_road_deaths.py` checks the whole story at once: see [several claims at once](#several-claims-at-once).
+
+```python
+deaths = pd.read_csv("examples/nz_road_deaths.csv")      # columns: year, deaths
+
+print(sc.check_claim("Road deaths rose by 15% in 2026", deaths))
+```
+
+```text
+RESULT: The number is right, but ordinary ups and downs give this easily.
+```
+
+The number is right. But 6 of the 15 earlier changes from one year to the next were as large, and ordinary ups and downs give one this size in 35% of cases. So the rise is real, and it is not by itself a sign of a turn.
+
+The start matters too. The same change, told as "up 15% since 2025", rests on a year that was low:
+
+```python
+print(sc.check_claim("Road deaths are up 15% since 2025", deaths))
+```
+
+```text
+RESULT: The number is right, but it depends on the start: counted from the average of 2022 to 2024, it is down
+        7.2%, and ordinary ups and downs give this easily.
+```
+
+A claim that starts at the peak in 2018 gives the opposite picture: down 18%. Neither a rise nor a fall is clear from 17 yearly counts. The Police statement is accurate, and it is one-sided.
+
+The report also gives the chance for a rise only: 17%, against 35% for a change in either direction. The verdict uses both directions, because a news story can pick whichever way the change went. Use the smaller figure only if the direction was set before anyone looked at the data.
+
+Two things the table cannot settle. It cannot say whether the provisional counts of 2025 and 2026 will change, and the earlier years are final, so the comparison is not quite like for like. And statcrash checks numbers only: the other claims in the Police statement, such as "over 50% of fatal crashes on roads of 80 km/h or more", need other tables.
+
+## Several claims at once
+
+A story has several claims. `check_article` checks each one against its own table and gives a short report, with the evidence:
+
+```python
+source = sc.Source("Ministry of Transport", provisional=[2025, 2026])     # optional: where the table comes from
+
+story = [
+    "Road deaths rose by 15% in 2026",
+    "Road deaths are up 15% since 2025",
+    {"claim": "Over 60% of fatal crashes involved speed", "data": None, "why": "needs the table of causes, which was not published"},
+]
+print(sc.check_article(story, deaths, source=source, title="NZ road deaths in 2026"))
+```
+
+```text
+ARTICLE CHECK: NZ road deaths in 2026
+```
+
+Each claim gets one verdict, from rules that are the same for everyone:
+
+| Verdict | When |
+|---|---|
+| **supported** | The number is right, and nothing speaks against the claim. |
+| **supported, unclear whether unusual** | The number is right, and a change like this shows in 5% to 20% of series with no lasting change. |
+| **supported, not unusual** | The number is right, and such a series shows a change like this in more than 20% of cases. |
+| **supported, but misleading** | The number is right, but the start decides it, a season or growth elsewhere makes it, or other groups show the same. |
+| **not supported** | The table gives another number. |
+| **not checkable** | There is no table, or the claim cannot be read with certainty. The claim stays in the report. |
+
+Under each verdict are the numbers, how often ordinary ups and downs give such a change, and the source. Years that you call provisional are flagged when a claim rests on them. Without a `source`, the report says so.
+
+A sentence is checked against the `table` that you give. List only claims that it can answer, and say `"data": None` for the others: a claim about something else can match the wrong numbers by accident. Each claim can also have a table of its own, as `(sentence, table)` or as `{"claim": ..., "data": ..., "source": ...}`, and the options of `check_claim` (`value=`, `by=`, `per=` and so on) work in the dictionary too. `report.rows[0].report` is the full report of `check_claim`, `report.to_dict()` and `report.save("story.json")` keep it as data, and `report.save("story.txt")` as text.
 
 ## Other things that mislead
 

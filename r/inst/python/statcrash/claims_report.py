@@ -373,6 +373,8 @@ def _three(rep):
         out.append(f"{made}these {s.word}s are a run like this, up or down, in {_often(rep.chance)} of cases.")
     else:
         out.append(f"{made}two {s.word}s this far apart differ this much, up or down, in {_often(rep.chance)} of cases.")
+        if rep.one_sided is not None:
+            out.append(f"Only a {'rise' if c.direction > 0 else 'fall'} this large: {_often(rep.one_sided)} of cases. The answer counts both ways, because the direction can be picked after the fact.")
     if rep.line_chance is not None:
         out.append(f"All {s.word}s from {a} to {b} together tell more than two of them: a line as steep as theirs appears in "
                    f"{_often(rep.line_chance)} of cases.")
@@ -680,5 +682,5 @@ def claim_dict(rep):
         "claim": c.text, "read_as": _reading(rep), "left_out": c.ignored, "result": _result(rep), "ok": bool(rep.ok), "number": rep.number, "why": rep.why,
         "claimed": c.amount, "unit": c.unit, "every": c.every, "actual": rep.actual, "start": a, "end": b, "values": rep.values, "instead": rep.instead,
         "start_year": rep.start_year, "from_years_around": rep.around, "line": rep.line, "other_starts": rep.others,
-        "ups_and_downs": rep.ups_and_downs, "chance": rep.chance, "chance_line": rep.line_chance, "chance_if_picked": rep.picked, "divided": rep.adjusted,
+        "ups_and_downs": rep.ups_and_downs, "chance": rep.chance, "chance_one_sided": rep.one_sided, "chance_line": rep.line_chance, "chance_if_picked": rep.picked, "divided": rep.adjusted,
         "later": rep.later, "fair": _fair(rep), "notes": rep.notes, "group": None if rep.group is None else {k: v for k, v in vars(rep.group).items() if k != "lines"}})
