@@ -439,9 +439,9 @@ class Scramble:
     def _shift(a, by):
         if not is_date(a):
             return a + by
-        month = a.astype("M8[M]")
-        new = (month + 12 * by).astype(a.dtype) + (a - month.astype(a.dtype))
-        spilled = new.astype("M8[M]") != month + 12 * by  # 29 February in an ordinary year
+        month, months = a.astype("M8[M]"), np.asarray(12 * by, "m8[M]")
+        new = (month + months).astype(a.dtype) + (a - month.astype(a.dtype))
+        spilled = new.astype("M8[M]") != month + months  # 29 February in an ordinary year
         return np.where(spilled, new - np.timedelta64(1, "D"), new).astype(a.dtype)
 
     @property

@@ -4,7 +4,7 @@ import json
 import pytest
 
 import statcrash as sc
-from statcrash.article import MISLEADING, NOT_CHECKABLE, SUPPORTED, UNUSUAL_NOT, WRONG
+from statcrash.article import MISLEADING, NOT_CHECKABLE, UNUSUAL_NOT, WRONG
 
 pytest.importorskip("numpy")
 
@@ -38,7 +38,44 @@ def test_each_claim_can_have_its_own_table_and_source():
     rep = sc.check_article([("Road deaths rose by 15% in 2026", DEATHS), {"claim": "up 32% since 2010", "data": other, "source": "Somewhere"}],
                            source=SOURCE)
     assert rep.rows[0].source is SOURCE and rep.rows[1].source.name == "Somewhere"
-    assert rep.rows[1].verdict in (SUPPORTED, UNUSUAL_NOT, sc.article.UNCLEAR, MISLEADING)
+    assert rep.rows[1].verdict == sc.article.UNCLEAR
+    assert "Too few years in a row" in rep.rows[1].evidence
+
+
+def test_source_dict_with_float_provisional_years_and_why_without_data():
+    rep = sc.check_article(
+        ["Road deaths rose by 15% in 2026", {"claim": "Over 60% involved speed", "why": "needs another table"}],
+        DEATHS,
+        source={"name": "MoT", "provisional": [2025.0, 2026.0]},
+    )
+    assert rep.rows[0].source.provisional == ("2025", "2026")
+    assert "2025 and 2026" in rep.rows[0].warnings[0]
+    assert rep.rows[1].verdict == NOT_CHECKABLE and rep.rows[1].report is None
+    assert rep.rows[1].evidence == "needs another table"
+
+
+def test_unless_picked_formats_small_chance_and_picked_caveat():
+    import pandas as pd
+    from pathlib import Path
+
+    states = pd.read_csv(Path(__file__).parents[1] / "examples/state_income.csv")
+    maine = states[states["state"] == "Maine"][["year", "income"]]
+    rep = sc.check_article(["Household income in Maine is up 42% since 2015"], maine, source="US Census Bureau")
+    assert rep.rows[0].report.ups_and_downs == "unless picked"
+    assert "less than 1%" in rep.rows[0].evidence and " 0%" not in rep.rows[0].evidence
+    assert "if the start was picked to suit" in rep.rows[0].evidence
+
+
+def test_scramble_shift_emits_no_deprecation_warning():
+    import warnings
+    import numpy as np
+    from statcrash.table import Scramble
+
+    a = np.array(["2020-02-29", "2020-06-15", "2021-03-01"], dtype="M8[D]")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", DeprecationWarning)
+        out = Scramble._shift(a, np.array([1, -1, 4]))
+    assert list(out.astype(str)) == ["2021-02-28", "2019-06-15", "2025-03-01"]
 
 
 def test_provisional_years_warn_only_when_the_claim_rests_on_them():

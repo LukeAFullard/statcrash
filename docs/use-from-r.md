@@ -109,6 +109,22 @@ report$save("sea-ice.svg")    # only the chart
 
 [Check a claim](check-a-claim.md) explains the report. The series can be a data frame, a yearly, quarterly or monthly `ts` such as `AirPassengers`, or a vector with years as names.
 
+To check several claims from one article at once:
+
+```r
+deaths <- read.csv(system.file("extdata", "nz_road_deaths.csv", package = "statcrash"))
+check_article(
+  list(
+    "Road deaths rose by 15% in 2026",
+    "Road deaths are up 15% since 2025",
+    list(claim = "Over 60% of fatal crashes involved speed", data = NULL, why = "needs the table of causes")
+  ),
+  deaths,
+  source = list(name = "Ministry of Transport", provisional = c(2025, 2026)),
+  title = "NZ road deaths in 2026"
+)
+```
+
 ## Check a test
 
 ```r

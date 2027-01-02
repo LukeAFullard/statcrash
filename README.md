@@ -9,12 +9,12 @@ is 20% or 40%, and nothing in the output tells you. statcrash measures it.
 
 | Your question | Use | Guide |
 |---|---|---|
-| "I analysed my data. Can I trust the result?" | `check_analysis` | [Check your analysis](docs/check-your-analysis.md) |
-| "I report an interval, such as *a rise of 3, 95% interval 1 to 5*. Is it wide enough?" | `check_interval` | [Check an interval](docs/check-an-interval.md) |
-| "I wrote, or want to use, a statistical test. Is it reliable?" | `crash_test` | [Check a test](docs/check-a-test.md) |
-| "Somebody says *up 30% since 2012*. Is that right, and is it fair?" | `check_claim` | [Check a claim](docs/check-a-claim.md) |
+| "I analysed my data. Can I trust the result?" | `check_analysis` | [Check your analysis](https://github.com/LukeAFullard/statcrash/blob/main/docs/check-your-analysis.md) |
+| "I report an interval, such as *a rise of 3, 95% interval 1 to 5*. Is it wide enough?" | `check_interval` | [Check an interval](https://github.com/LukeAFullard/statcrash/blob/main/docs/check-an-interval.md) |
+| "I wrote, or want to use, a statistical test. Is it reliable?" | `crash_test` | [Check a test](https://github.com/LukeAFullard/statcrash/blob/main/docs/check-a-test.md) |
+| "Somebody says *up 30% since 2012*. Is that right, and is it fair?" | `check_claim`, `check_article` | [Check a claim](https://github.com/LukeAFullard/statcrash/blob/main/docs/check-a-claim.md) |
 
-Do you work in R? [It checks R functions and models too](docs/use-from-r.md).
+Do you work in R? [It checks R functions and models too](https://github.com/LukeAFullard/statcrash/blob/main/docs/use-from-r.md).
 
 ## Install
 
@@ -32,9 +32,6 @@ pip install "statcrash[examples] @ git+https://github.com/LukeAFullard/statcrash
 install.packages("remotes")
 remotes::install_github("LukeAFullard/statcrash", subdir = "r")
 ```
-
-This repository is private for now, so both commands need access to it: `git` signed in to GitHub, and for R also a
-[GitHub token](https://usethis.r-lib.org/articles/git-credentials.html).
 
 It runs on Linux, Mac and Windows. To try the examples below, also download this repository, because they read files from its `examples` folder:
 
@@ -90,10 +87,10 @@ class share a teacher. Comparing class averages keeps the promised 5% and finds 
 Is 40% correct? Because the table is made up, we can check: in 1,500 new tables made the same way, the first analysis was fooled in 38%.
 
 Your own table can stay as it is: numbers, yes/no, categories, values such as `<0.01` and dates written as text all work. You can also return a
-whole result, such as a fitted regression. [The guide](docs/check-your-analysis.md) explains every line.
+whole result, such as a fitted regression. [The guide](https://github.com/LukeAFullard/statcrash/blob/main/docs/check-your-analysis.md) explains every line.
 
 **Asking the same question in many schools, clinics or sites?** Add `by="school"`. You get one verdict on the analysis, a fair p-value for each school, and
-the list of schools that still stand out after allowing for how many you looked at. [More](docs/check-your-analysis.md#many-tables-at-once)
+the list of schools that still stand out after allowing for how many you looked at. [More](https://github.com/LukeAFullard/statcrash/blob/main/docs/check-your-analysis.md#many-tables-at-once)
 
 ## Check an interval
 
@@ -120,7 +117,7 @@ RESULT: 1 of 2 intervals is sound on this table: 'class averages'.
 ```
 
 statcrash added known changes to shuffled copies of the table. The first "95%" interval contained the change only 60% of the time. The *fair interval*
-keeps the promise even when the analysis does not. It works for differences, ratios, percentages, slopes and odds ratios. [The guide](docs/check-an-interval.md)
+keeps the promise even when the analysis does not. It works for differences, ratios, percentages, slopes and odds ratios. [The guide](https://github.com/LukeAFullard/statcrash/blob/main/docs/check-an-interval.md)
 has the full report.
 
 ## Check a test
@@ -133,7 +130,7 @@ print(sc.crash_test(st.cramervonmises_2samp))
 ```
 
 statcrash makes up thousands of realistic data sets with nothing to find, and looks for the kinds that fool the test. It takes about a
-minute. Here it finds a real fault in SciPy: false alarms when many values are tied. [The guide](docs/check-a-test.md) has the
+minute. Here it finds a real fault in SciPy: false alarms when many values are tied. [The guide](https://github.com/LukeAFullard/statcrash/blob/main/docs/check-a-test.md) has the
 full report.
 
 ## Check a claim
@@ -157,12 +154,12 @@ RESULT: The number is right, but it depends on the start: counted from the avera
 
 `report.save("claim.html")` puts the result in a page with a chart that you can send to someone:
 
-![The chart of this claim. The ice shrank from 7 to below 5 since 1979. 2012 is the lowest year of all, and the claim starts there.](docs/images/sea-ice.svg)
+![The chart of this claim. The ice shrank from 7 to below 5 since 1979. 2012 is the lowest year of all, and the claim starts there.](https://raw.githubusercontent.com/LukeAFullard/statcrash/main/docs/images/sea-ice.svg)
 
 If the claim is about one region, school or product of many, add `by="region"`. The report then says whether that one stands out, or whether you would find one like it anyway among so many.
 
 The full report shows the working: the numbers behind the claim, the same change from other start years, how often ordinary ups and downs give such a change, and a fair way
-to say it. [The guide](docs/check-a-claim.md) explains every part.
+to say it. To check several claims from one article at once, use `check_article` ([more](https://github.com/LukeAFullard/statcrash/blob/main/docs/check-a-claim.md#several-claims-at-once)). [The guide](https://github.com/LukeAFullard/statcrash/blob/main/docs/check-a-claim.md) explains every part.
 
 ## What it cannot do
 
@@ -173,8 +170,8 @@ to say it. [The guide](docs/check-a-claim.md) explains every part.
 
 ## More
 
-- [How it works](docs/how-it-works.md)
-- [The evidence that it works](docs/evidence.md). For p-values, 1 of 328 sound analyses was accused, and 0 of 113 bad ones were called sound. For intervals, that was 2 of 1,553
+- [How it works](https://github.com/LukeAFullard/statcrash/blob/main/docs/how-it-works.md)
+- [The evidence that it works](https://github.com/LukeAFullard/statcrash/blob/main/docs/evidence.md). For p-values, 1 of 328 sound analyses was accused, and 0 of 113 bad ones were called sound. For intervals, that was 2 of 1,553
   and 1 of 399. For claims, 8,356 of 8,361 made-up ones were judged correctly, and 1% to 3% of chance movements were taken for a real change. A region that was only picked was said to stand out in 11 of 729 cases
 - Folders: `src` is the Python package, `r` is the R package (after a change in `src`, run `python r/update.py`), `examples` holds the example data, `validation` and `audit` hold the scripts and results behind the evidence,
   `page` is the results page, and `drafts` holds an unposted report for SciPy and ideas for later
