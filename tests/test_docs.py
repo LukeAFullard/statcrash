@@ -22,6 +22,11 @@ def anchors(page):
 @pytest.mark.parametrize("page", PAGES, ids=lambda p: p.name)
 def test_links_lead_somewhere(page):
     for link in re.findall(r"\]\(([^)]+)\)", page.read_text(encoding="utf-8")):
+        for prefix in ("https://github.com/LukeAFullard/statcrash/blob/main/",
+                       "https://raw.githubusercontent.com/LukeAFullard/statcrash/main/"):
+            if link.startswith(prefix):
+                link = link.removeprefix(prefix)
+                break
         if link.startswith("http"):
             continue
         path, _, place = link.partition("#")

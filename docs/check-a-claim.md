@@ -284,7 +284,7 @@ Each claim gets one verdict, from rules that are the same for everyone:
 | Verdict | When |
 |---|---|
 | **supported** | The number is right, and nothing speaks against the claim. |
-| **supported, unclear whether unusual** | The number is right, and a change like this shows in 5% to 20% of series with no lasting change. |
+| **supported, unclear whether unusual** | The number is right, and a change like this shows in 5% to 20% of series with no lasting change, or the series is too short to tell. |
 | **supported, not unusual** | The number is right, and such a series shows a change like this in more than 20% of cases. |
 | **supported, but misleading** | The number is right, but the start decides it, a season or growth elsewhere makes it, or other groups show the same. |
 | **not supported** | The table gives another number. |

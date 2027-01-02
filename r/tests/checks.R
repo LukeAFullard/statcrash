@@ -116,6 +116,30 @@ air <- check_claim("up between July 1950 and July 1960", AirPassengers)
 near(unlist(air$values), c(170, 622))
 stopifnot(air$number == "right", inherits(try(check_claim("it is up", ice), silent = TRUE), "try-error"))
 
+deaths <- read.csv(system.file("extdata", "nz_road_deaths.csv", package = "statcrash"))
+story <- check_article(
+  list(
+    "Road deaths rose by 15% in 2026",
+    "Road deaths are up 15% since 2025",
+    list(claim = "Over 60% of crashes involved speed", data = NULL, why = "needs another table")
+  ),
+  deaths,
+  source = list(name = "Ministry of Transport", provisional = c(2025, 2026)),
+  title = "NZ road deaths"
+)
+print(story)
+stopifnot(
+  story$rows[[1]]$verdict == "supported, not unusual",
+  story$rows[[2]]$verdict == "supported, but misleading",
+  story$rows[[3]]$verdict == "not checkable",
+  grepl("2025 and 2026", story$rows[[1]]$warnings[[1]])
+)
+one_claim <- check_article("Road deaths rose by 15% in 2026", deaths)
+stopifnot(length(one_claim$rows) == 1, one_claim$rows[[1]]$verdict == "supported, not unusual")
+saved <- file.path(tempdir(), "story.json")
+story$save(saved)
+stopifnot(file.exists(saved), grepl("NZ road deaths", paste(readLines(saved, encoding = "UTF-8"), collapse = "\n")))
+
 # A single test.
 good <- crash_test(function(x, y) wilcox.test(x, y, exact = FALSE), "two-sample", sims = 3000, witness = FALSE, name = "wilcox.test")
 print(good)

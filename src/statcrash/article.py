@@ -10,20 +10,43 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .claims import ClaimReport, check_claim
+from .claims_report import _often
 from .reading import NotUnderstood
 
 SUPPORTED, UNUSUAL_NOT, UNCLEAR, MISLEADING, WRONG, NOT_CHECKABLE = (
-    "supported", "supported, not unusual", "supported, unclear whether unusual", "supported, but misleading", "not supported", "not checkable")
+    "supported", "supported, not unusual", "supported, unclear whether unusual",
+    "supported, but misleading", "not supported", "not checkable",
+)
 
-#: The rules, in the order in which they apply. They are fixed on purpose: the same report gives the same verdict for everyone.
+#: The rules, in the order in which they apply. Fixed on purpose: the same report gives the same verdict.
 VERDICTS = {
     NOT_CHECKABLE: "There is no table for the claim, it cannot be read with certainty, or the table cannot answer it.",
     WRONG: "The table gives another number than the claim.",
     MISLEADING: "The number is right, but the start decides it, a season or growth elsewhere makes it, or other groups show the same.",
     UNUSUAL_NOT: "The number is right, but a series in which nothing lasting happens often shows a change like this (more than 20% of cases).",
-    UNCLEAR: "The number is right, and such a change is neither common nor rare in such a series (5% to 20%).",
+    UNCLEAR: "The number is right, and such a change is neither common nor rare in such a series (5% to 20%), or the series is too short to tell.",
     SUPPORTED: "The number is right, and nothing speaks against the claim.",
 }
+
+
+def _prov_str(x):
+    try:
+        f = float(x)
+        if not isinstance(x, (str, bytes, bool)) and f.is_integer():
+            return str(int(f))
+    except (TypeError, ValueError):
+        pass
+    return str(x)
+
+
+def _as_source(src):
+    if src is None or isinstance(src, Source):
+        return src
+    if isinstance(src, str):
+        return Source(src)
+    if isinstance(src, dict):
+        return Source(**src)
+    raise TypeError("source must be a Source, a dict, or a name")
 
 
 @dataclass
@@ -40,7 +63,10 @@ class Source:
     note: str | None = None
 
     def __post_init__(self):
-        self.provisional = tuple(str(x) for x in (self.provisional if isinstance(self.provisional, (list, tuple, set)) else [self.provisional]))
+        raw = ([self.provisional]
+               if isinstance(self.provisional, (str, bytes)) or not hasattr(self.provisional, "__iter__")
+               else self.provisional)
+        self.provisional = tuple(_prov_str(x) for x in raw)
 
     def line(self):
         out = self.name + (f" ({self.url})" if self.url else "") + (f", retrieved {self.retrieved}" if self.retrieved else "")
@@ -76,7 +102,9 @@ def _verdict(rep):
     if (rep.start_year in ("decides", "helps") or rep.seasonal or rep.turned
             or (rep.group is not None and rep.group.answer in ("no", "shared"))):
         return MISLEADING
-    return {"ordinary": UNUSUAL_NOT, "unclear": UNCLEAR}.get(rep.ups_and_downs, SUPPORTED)
+    if rep.group is not None and rep.group.answer in ("perhaps", "too few"):
+        return UNCLEAR
+    return {"ordinary": UNUSUAL_NOT, "unclear": UNCLEAR, "too few": UNCLEAR}.get(rep.ups_and_downs, SUPPORTED)
 
 
 def _evidence(rep, d):
@@ -85,8 +113,14 @@ def _evidence(rep, d):
         return d["result"]
     bits = [d["fair"] or d["result"]]
     if rep.chance is not None:
-        one = "" if rep.one_sided is None else f"; {100 * rep.one_sided:.0f}% counting only a change in that direction"
-        bits.append(f"Chance that a series with no lasting change shows one this large: {100 * rep.chance:.0f}% (up or down){one}.")
+        one = "" if rep.one_sided is None else f"; {_often(rep.one_sided)} counting only a change in that direction"
+        pick = (f"; {_often(rep.picked)} if the start was picked to suit"
+                if rep.ups_and_downs == "unless picked" and rep.picked is not None else "")
+        bits.append(
+            f"Chance that a series with no lasting change shows one this large: {_often(rep.chance)} (up or down){one}{pick}."
+        )
+    elif rep.ups_and_downs == "too few":
+        bits.append(f"Too few {rep.series.word}s in a row to tell whether ordinary ups and downs could give it.")
     return " ".join(bits)
 
 
@@ -97,7 +131,7 @@ def _item(x, table, source):
     if isinstance(x, (tuple, list)):
         return {"claim": x[0], "data": x[1] if len(x) > 1 else table, "source": source}
     x = dict(x)
-    x.setdefault("data", table)  # "data": None says outright that no table covers this claim
+    x.setdefault("data", None if "why" in x else table)  # "data": None or "why" marks no covering table
     x.setdefault("source", source)
     return x
 
@@ -183,8 +217,7 @@ def check_article(claims, table=None, *, source=None, title=None, seed=0):
     rows = []
     for x in claims:
         it = _item(x, table, source)
-        src = it["source"]
-        src = Source(src) if isinstance(src, str) else src
+        src = _as_source(it["source"])
         text, data = it["claim"], it["data"]
         if data is None:
             rows.append(Row(text, NOT_CHECKABLE, it.get("why") or "No table was given for this claim."))

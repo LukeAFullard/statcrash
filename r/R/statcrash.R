@@ -186,6 +186,21 @@ check_claim <- function(claim, data, value = NULL, time = NULL, by = NULL, group
                            said = said, seed = as.integer(seed))
 }
 
+.article_item <- function(x) {
+  if (is.character(x) && length(x) == 1) return(x)
+  if (is.list(x) && is.null(names(x))) return(if (length(x) > 1) list(x[[1]], .series(x[[2]])) else list(x[[1]]))
+  if (!is.list(x)) stop("each claim must be a sentence or a list")
+  if (!is.null(x$data)) x$data <- .series(x$data)
+  if (!is.null(x$per)) x$per <- .series(x$per)
+  if (length(x$by) > 1) x$by <- as.list(x$by)
+  x
+}
+
+check_article <- function(claims, table = NULL, source = NULL, title = NULL, seed = 0) {
+  items <- if (is.character(claims)) as.list(claims) else lapply(claims, .article_item)
+  .statcrash()$check_article(items, .series(table), source = source, title = title, seed = as.integer(seed))
+}
+
 crash_test <- function(test, design = NULL, ..., name = deparse(substitute(test))[1]) {
   sc <- .statcrash()
   call <- function(...) .seeded(p_value(do.call(test, lapply(list(...), function(x) as.vector(if (is.atomic(x)) x else reticulate::py_to_r(x))))))

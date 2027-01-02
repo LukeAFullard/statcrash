@@ -5,13 +5,13 @@ build-backend = "hatchling.build"
 [project]
 name = "statcrash"
 version = "0.1.0"
-description = "Checks whether your statistics cry wolf: how often an analysis or a test finds something when nothing is there"
+description = "Checks whether your statistics cry wolf: p-values, confidence intervals, statistical tests, and numbers quoted in the news"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "LukeAFullard" }]
-keywords = ["statistics", "p-value", "false positives", "permutation test", "pseudoreplication"]
+keywords = ["statistics", "p-value", "confidence interval", "false positives", "permutation test", "pseudoreplication", "fact-checking"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",

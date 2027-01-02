@@ -2,9 +2,10 @@ Package: statcrash
 Title: Check Whether Your Statistics Cry Wolf
 Version: 0.1.0
 Authors@R: person("LukeAFullard", role = c("aut", "cre"), email = "LukeAFullard@users.noreply.github.com")
-Description: Measures how often a whole analysis, or a single statistical test, reports a significant result when there is
-    nothing to find. It shuffles your own table many times, keeps rows that belong together in one piece, and runs your
-    analysis again each time. The work is done by the Python package of the same name, which is included. Python itself is
+Description: Measures how often a whole analysis, a confidence interval, or a single statistical test
+    cries wolf when there is nothing to find, by shuffling your own table while keeping rows that belong
+    together in one piece. Also checks quoted statistics and multi-claim articles against public time
+    series. The work is done by the Python package of the same name, which is included. Python itself is
     fetched by 'reticulate' when needed.
 License: MIT + file LICENSE
 URL: https://github.com/LukeAFullard/statcrash
